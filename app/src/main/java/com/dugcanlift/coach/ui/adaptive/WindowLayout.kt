@@ -147,6 +147,19 @@ object AdaptiveLayout {
         if (availableWidthDp < WindowWidth.MEDIUM_MIN_DP) 1
         else fit(availableWidthDp, MIN_DAY_DP).coerceIn(2, MAX_DAY_COLUMNS)
 
+    /**
+     * The room one section tab needs for a label like "Shopping" at the default font size, with the
+     * tab's own padding: what decides whether a row of them fits or has to scroll.
+     */
+    const val MIN_TAB_DP = 96f
+
+    /**
+     * Whether a row of [count] section tabs scrolls rather than dividing [availableWidthDp] between
+     * them. Five of Cook's do not fit a 360 dp phone (328 dp of content: 65 dp a tab, and
+     * "Shopping" alone is wider), so there they scroll; from a tablet's width they sit fixed.
+     */
+    fun sectionTabsScroll(availableWidthDp: Float, count: Int): Boolean = availableWidthDp < count * MIN_TAB_DP
+
     /** The shopping list: one column on a phone, two otherwise. */
     fun shoppingColumns(availableWidthDp: Float): Int =
         if (availableWidthDp < WindowWidth.MEDIUM_MIN_DP) 1 else 2
