@@ -311,7 +311,7 @@ class SetTypesTest {
     /* ---------------- storage and the backup ---------------- */
 
     @Test fun `round trip through the backup - group and kind as Coach web and iOS spell them`() {
-        val out = JSONObject(BackupCodec.export(emptyList(), null, emptyList(), emptyList(), listOf(typedRoutine), emptyList(), emptyMap(), emptyList()))
+        val out = JSONObject(BackupCodec.export(emptyList(), null, emptyList(), emptyList(), listOf(typedRoutine), emptyList(), emptyMap(), emptyList(), emptyList(), emptyList()))
         val exercises = out.getJSONArray("routines").getJSONObject(0).getJSONArray("exercises")
         fun e(i: Int) = exercises.getJSONObject(i)
         assertFalse("not grouped is never written", e(0).has("group"))

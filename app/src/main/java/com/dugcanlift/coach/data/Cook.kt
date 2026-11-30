@@ -3,6 +3,7 @@ package com.dugcanlift.coach.data
 import com.dugcanlift.kit.IngredientParser
 import com.dugcanlift.kit.RecipeIngredient
 import com.dugcanlift.kit.RecipeNutrition
+import com.dugcanlift.kit.ShoppingAmountFormat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -134,13 +135,20 @@ data class PlannedMeal(
     val unknownKeys: JSONObject? = null
 )
 
-/** One line of a shopping list: an ingredient, and how much of it across the week. */
+/**
+ * One line of a shopping list: an ingredient, and how much of it.
+ *
+ * The shape of the kit's `ShoppingListLine` on iOS: [key] is the lowercased, trimmed name, which
+ * joins "Flour" and "flour" into one line and is what a tick or a note on the line is stored
+ * under; [name] is the spelling the line was first met in.
+ */
 data class ShoppingLine(
+    val key: String,
     val name: String,
-    /** Keyed by unit, because "2 cups flour" and "100 g flour" cannot be added. */
+    /** Keyed by unit, because "2 cups flour" and "100 g flour" cannot be added. Unrounded. */
     val amounts: Map<String, Double>,
-    /** Lines the parser could not read a quantity from, kept so they still appear. */
-    val unquantified: Int = 0
+    /** The raw text of lines the parser could not read a quantity from, kept so they still appear. */
+    val unparsed: List<String> = emptyList()
 )
 
 object CoachShoppingList {
@@ -153,33 +161,68 @@ object CoachShoppingList {
      * recipe is missing contributes nothing rather than throwing -- a deleted
      * recipe must not make the whole list un-renderable.
      */
-    fun build(meals: List<PlannedMeal>, recipes: Map<String, Recipe>): List<ShoppingLine> {
-        val byName = LinkedHashMap<String, MutableMap<String, Double>>()
-        val unreadable = LinkedHashMap<String, Int>()
+    fun build(meals: List<PlannedMeal>, recipes: Map<String, Recipe>): List<ShoppingLine> =
+        aggregate(meals.mapNotNull { meal -> recipes[meal.recipeId]?.let { it to meal.servings } })
 
-        for (meal in meals) {
-            val recipe = recipes[meal.recipeId] ?: continue
-            val factor = meal.servings / recipe.safeServings
+    /**
+     * One recipe at [servings]: what "Add ingredients to the list" adds. The same [aggregate] as
+     * the plan's list, so a recipe added at two servings gives exactly the lines a meal planned at
+     * two servings does -- the two cannot disagree (spec section 1.1).
+     */
+    fun build(recipe: Recipe, servings: Double): List<ShoppingLine> = aggregate(listOf(recipe to servings))
+
+    /**
+     * The text an added item is stored as: "Chicken thigh, 600 g". A line with no amounts is its
+     * name alone, which for a line that never parsed is the raw text as written. Text that never
+     * parsed under a parsed name follows the amounts, joined with " + " -- "olive oil, 1 tbsp +
+     * olive oil" -- as the list prints it, so nothing the recipe said is dropped. The kit's
+     * `ShoppingList.addedItemText` on iOS, word for word.
+     */
+    fun addedItemText(line: ShoppingLine): String {
+        if (line.amounts.isEmpty()) return line.name
+        val parts = listOf(ShoppingAmountFormat.label(line.amounts)) + line.unparsed
+        return "${line.name}, ${parts.joinToString(" + ")}"
+    }
+
+    /**
+     * Both lists come through here, so they cannot disagree on scaling, keys, which spelling names
+     * a line, or what counts as unparsed. A port of the iOS kit's `ShoppingList.aggregate`.
+     */
+    private fun aggregate(portions: List<Pair<Recipe, Double>>): List<ShoppingLine> {
+        val amounts = HashMap<String, MutableMap<String, Double>>()
+        val names = HashMap<String, String>()
+        val unparsed = HashMap<String, MutableList<String>>()
+
+        for ((recipe, servings) in portions) {
+            val factor = servings / recipe.safeServings
             for (ingredient in recipe.parsedIngredients) {
+                if (ingredient.optional) continue
                 // `item` is the parsed name; when the parse failed it is null and
-                // the raw line is all there is. Keyed lowercase so "Flour" and
-                // "flour" are one line, which is the point of a shopping list.
-                val name = (ingredient.item ?: ingredient.rawText).trim().lowercase()
-                if (name.isEmpty()) continue
+                // the raw line is all there is.
+                val name = (ingredient.item ?: ingredient.rawText).trim()
+                val key = name.lowercase()
+                if (key.isEmpty()) continue
+                names.getOrPut(key) { name }
                 val quantity = ingredient.qty
-                if (quantity == null) {
-                    unreadable[name] = (unreadable[name] ?: 0) + 1
-                    byName.getOrPut(name) { linkedMapOf() }
-                    continue
+                val unit = ingredient.unit
+                if (quantity != null && unit != null) {
+                    val bucket = amounts.getOrPut(key) { HashMap() }
+                    bucket[unit] = (bucket[unit] ?: 0.0) + quantity * factor
+                } else {
+                    // An unreadable quantity still earns a line. "a pinch of salt" is on the
+                    // list; the parser not knowing how much is not a reason to shop for none.
+                    unparsed.getOrPut(key) { mutableListOf() } += ingredient.rawText
                 }
-                val unit = ingredient.unit.orEmpty()
-                val bucket = byName.getOrPut(name) { linkedMapOf() }
-                bucket[unit] = (bucket[unit] ?: 0.0) + quantity * factor
             }
         }
 
-        return byName.map { (name, amounts) ->
-            ShoppingLine(name = name, amounts = amounts, unquantified = unreadable[name] ?: 0)
+        return names.keys.sorted().map { key ->
+            ShoppingLine(
+                key = key,
+                name = names.getValue(key),
+                amounts = amounts[key].orEmpty(),
+                unparsed = unparsed[key].orEmpty()
+            )
         }
     }
 }

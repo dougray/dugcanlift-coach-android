@@ -31,7 +31,10 @@ private const val FOUNDATION_EPOCH_OFFSET_SECONDS = 978_307_200L
  * this set applies at the top level, one layer down. A file written by a newer Coach iOS with a
  * field Cook has never heard of still round-trips through this app intact.
  */
-private val ENVELOPE_KEYS = setOf("v", "clients", "recipes", "meals", "routines", "sessions", "roadPicks", "sentPlans")
+private val ENVELOPE_KEYS = setOf(
+    "v", "clients", "recipes", "meals", "routines", "sessions", "roadPicks", "sentPlans",
+    "shoppingItems", "shoppingNotes"
+)
 
 // optStringOrNull and optLongOrNull live in JsonExtensions.kt -- shared with Models.kt.
 
@@ -77,7 +80,14 @@ data class RestoreResult(
      * which must restore as "this file has no sends", never as "forget what this device sent";
      * see [SentPlans.mergeBackup].
      */
-    val sentPlans: List<SentPlan> = emptyList()
+    val sentPlans: List<SentPlan> = emptyList(),
+    /**
+     * Decoded from `shoppingItems` and `shoppingNotes` (BACKUP-FORMAT.md). Empty when the file
+     * carried none, which restores as "nothing to add", never as "clear this device's lists" --
+     * see [ShoppingState.mergeBackup].
+     */
+    val shoppingItems: List<AddedShoppingItem> = emptyList(),
+    val shoppingNotes: List<ShoppingNote> = emptyList()
 )
 
 /**
@@ -126,6 +136,9 @@ object BackupCodec {
             .mapObjectsOrEmpty(::scheduledSessionFromJson).filterNotNull()
         val roadPicks = RoadPickRepository.decode(root.optJSONObject("roadPicks"))
         val sentPlans = SentPlans.decode(root.optJSONArray("sentPlans"))
+        // A missing `addedAt` reads as the time of the restore. Junk rows are skipped.
+        val shoppingItems = ShoppingJson.decodeItems(root.optJSONArray("shoppingItems"), System.currentTimeMillis())
+        val shoppingNotes = ShoppingJson.decodeNotes(root.optJSONArray("shoppingNotes"))
 
         var preserved: JSONObject? = null
         for (key in root.keys()) {
@@ -133,7 +146,10 @@ object BackupCodec {
             val library = preserved ?: JSONObject().also { preserved = it }
             library.put(key, root.get(key))
         }
-        return RestoreResult(clients, preserved, recipes, meals, routines, sessions, roadPicks, sentPlans)
+        return RestoreResult(
+            clients, preserved, recipes, meals, routines, sessions, roadPicks, sentPlans,
+            shoppingItems, shoppingNotes
+        )
     }
 
     /**
@@ -163,7 +179,9 @@ object BackupCodec {
         routines: List<Routine>,
         sessions: List<ScheduledSession>,
         roadPicks: Map<String, List<String>>,
-        sentPlans: List<SentPlan>
+        sentPlans: List<SentPlan>,
+        shoppingItems: List<AddedShoppingItem>,
+        shoppingNotes: List<ShoppingNote>
     ): String {
         val root = JSONObject()
         root.put("v", 2)
@@ -179,6 +197,10 @@ object BackupCodec {
         // routines do. Omitted when there are none, so a coach who has never sent a plan writes
         // the file they always did.
         SentPlans.encode(sentPlans)?.let { root.put("sentPlans", it) }
+        // Top level beside the library keys, each row naming its client, each omitted when empty.
+        // Ticks are not backed up: they are one week's shop, as on Coach iPhone.
+        ShoppingJson.encodeItems(shoppingItems)?.let { root.put("shoppingItems", it) }
+        ShoppingJson.encodeNotes(shoppingNotes)?.let { root.put("shoppingNotes", it) }
         if (preservedLibrary != null) {
             // Every preserved key, not a fixed list -- and never one of this codec's own envelope
             // keys, which are written above and must not be sourced from the cargo.

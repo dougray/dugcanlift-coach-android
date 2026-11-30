@@ -17,7 +17,9 @@ import org.json.JSONObject
 data class StoredCookLibrary(
     val recipes: List<Recipe>,
     val meals: List<PlannedMeal>,
-    val unreadable: Throwable? = null
+    val unreadable: Throwable? = null,
+    /** The shopping list's added items, notes and ticks, every client's. See [ShoppingState]. */
+    val shopping: ShoppingState = ShoppingState()
 ) {
     val isUnreadable: Boolean get() = unreadable != null
 }
@@ -35,6 +37,11 @@ data class StoredCookLibrary(
  * LIFT for themselves. The browser build already draws that line by storing
  * them under `coach.recipes` rather than `lift.recipes` on a shared origin,
  * and on iOS they are different apps entirely.
+ *
+ * **The shopping list's own data lives here too** -- `shoppingItems`, `shoppingNotes` and
+ * `shoppingTicks`, each a flat array whose rows name their client ([ShoppingState]). A file written
+ * before them has none of the three keys and loads with an empty list, unchanged. Every write of
+ * the recipes or meals carries the shopping data across, so a meal booked never drops a note.
  */
 class CookRepository(root: File) {
 
@@ -46,7 +53,12 @@ class CookRepository(root: File) {
             val root = JSONObject(file.readText())
             StoredCookLibrary(
                 recipes = root.optJSONArray("recipes").mapObjects(::recipeFromJson),
-                meals = root.optJSONArray("meals").mapObjects(::plannedMealFromJson)
+                meals = root.optJSONArray("meals").mapObjects(::plannedMealFromJson),
+                shopping = ShoppingState(
+                    items = ShoppingJson.decodeItems(root.optJSONArray("shoppingItems"), System.currentTimeMillis()),
+                    notes = ShoppingJson.decodeNotes(root.optJSONArray("shoppingNotes")),
+                    ticks = ShoppingJson.decodeTicks(root.optJSONArray("shoppingTicks"))
+                )
             )
         } catch (t: Throwable) {
             // Not an empty library. See StoredCookLibrary.unreadable.
@@ -54,11 +66,33 @@ class CookRepository(root: File) {
         }
     }
 
-    fun save(recipes: List<Recipe>, meals: List<PlannedMeal>) {
+    /**
+     * Writes the library. [shopping] null keeps the shopping data already on disk, so the many
+     * writes that only touch recipes or meals cannot drop a coach's list; an unreadable file has
+     * none to keep (and every caller but a restore refuses to write over one).
+     */
+    fun save(recipes: List<Recipe>, meals: List<PlannedMeal>, shopping: ShoppingState? = null) {
+        val list = shopping ?: load().shopping
         val root = JSONObject()
             .put("recipes", JSONArray(recipes.map { it.toJson() }))
             .put("meals", JSONArray(meals.map { it.toJson() }))
+        // Each left out when empty, so a coach who never writes on a list keeps the file they had.
+        ShoppingJson.encodeItems(list.items)?.let { root.put("shoppingItems", it) }
+        ShoppingJson.encodeNotes(list.notes)?.let { root.put("shoppingNotes", it) }
+        ShoppingJson.encodeTicks(list.ticks)?.let { root.put("shoppingTicks", it) }
         writeTextAtomically(file, root.toString())
+    }
+
+    /**
+     * One edit to the shopping list, read-modify-write, refusing an unreadable file as every other
+     * write here does. Returns the state written.
+     */
+    fun updateShopping(edit: (ShoppingState) -> ShoppingState): ShoppingState {
+        val current = load()
+        if (current.isUnreadable) throw current.unreadable!!
+        val next = edit(current.shopping)
+        if (next != current.shopping) save(current.recipes, current.meals, next)
+        return next
     }
 
     /** Adds or replaces one recipe, leaving the rest of the library alone. */
@@ -98,7 +132,10 @@ class CookRepository(root: File) {
         save(current.recipes, current.meals.filterNot { it.id == id })
     }
 
-    /** Replaces the whole library, as a restore does. */
+    /**
+     * Replaces the recipes and meals, as a restore does. The shopping list is not replaced: a
+     * restore merges it afterwards ([ShoppingState.mergeBackup]) and sweeps it to the new roster.
+     */
     fun replaceAll(recipes: List<Recipe>, meals: List<PlannedMeal>) = save(recipes, meals)
 
     companion object {

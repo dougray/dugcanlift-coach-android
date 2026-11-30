@@ -99,7 +99,9 @@ class BackupService(
                 trainLibrary.routines,
                 trainLibrary.sessions,
                 storedPicks.byClient,
-                storedSends.rows
+                storedSends.rows,
+                library.shopping.items,
+                library.shopping.notes
             )
             val stream = openOutput() ?: throw IllegalStateException("Couldn't open that location.")
             stream.use { it.write(json.toByteArray()) }
@@ -164,6 +166,13 @@ class BackupService(
             // By id, additively: an older backup must never delete a newer send, and a file
             // written before sent plans existed has no key at all and changes nothing.
             sentPlans.merge(decoded.sentPlans)
+            // Items by id and notes by (key, client), this device's copy winning; then, because
+            // the roster was just replaced, anything naming a client no longer here goes, with
+            // the `added:` ticks of items that went.
+            val onDevice = decoded.clients.map { it.id }.toSet()
+            cook.updateShopping {
+                it.mergeBackup(decoded.shoppingItems, decoded.shoppingNotes).keepClients(onDevice)
+            }
         } catch (e: Exception) {
             return@withContext BackupOutcome(
                 "Restored ${decoded.clients.size} clients, but couldn't save this backup's recipes: " +

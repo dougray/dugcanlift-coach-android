@@ -63,7 +63,7 @@ class RecipeFiberTest {
             nutritionPerServing = RecipeNutrition(calories = 320.0, proteinG = 12.0, carbsG = 52.0, fatG = 8.0))
         val meal = PlannedMeal(recipeId = "r1", dayKey = "2026-09-14", snapshotNutrition = recipe.nutritionPerServing)
         val restored = BackupCodec.restore(
-            BackupCodec.export(emptyList(), null, listOf(recipe), listOf(meal), emptyList(), emptyList(), emptyMap(), emptyList())
+            BackupCodec.export(emptyList(), null, listOf(recipe), listOf(meal), emptyList(), emptyList(), emptyMap(), emptyList(), emptyList(), emptyList())
         )
         assertNull(restored.recipes.single().nutritionPerServing!!.fiberG)
         assertNull(restored.meals.single().snapshotNutrition!!.fiberG)
