@@ -254,14 +254,14 @@ class RoadPicksTest {
             BackupCodec.export(
                 emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(),
                 mapOf("jordan" to listOf("wendys-large-chili", "snack-rxbar-blueberry")), emptyList()
-            )
+            , emptyList(), emptyList())
         )
         assertEquals(
             JSONArray(listOf("wendys-large-chili", "snack-rxbar-blueberry")).toString(),
             out.getJSONObject("roadPicks").getJSONArray("jordan").toString()
         )
         val none = JSONObject(
-            BackupCodec.export(emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), emptyList())
+            BackupCodec.export(emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), emptyList(), emptyList(), emptyList())
         )
         assertFalse("omitted, never an empty object", none.has("roadPicks"))
     }
@@ -270,7 +270,7 @@ class RoadPicksTest {
         val picks = mapOf("jordan" to listOf("a", "b"), "sam" to listOf("c"))
         val json = BackupCodec.export(
             emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), picks, emptyList()
-        )
+        , emptyList(), emptyList())
         assertEquals(picks, BackupCodec.restore(json).roadPicks)
 
         val older = """{"v":2,"clients":[]}"""
@@ -288,7 +288,7 @@ class RoadPicksTest {
             BackupCodec.export(
                 restored.clients, restored.preservedLibrary, restored.recipes, restored.meals,
                 restored.routines, restored.sessions, restored.roadPicks, restored.sentPlans
-            )
+            , emptyList(), emptyList())
         )
         assertEquals(
             JSONArray(listOf("a")).toString(),

@@ -204,7 +204,8 @@ class CookTest {
         val recipes = mapOf("r1" to recipe("r1", 1.0, "a pinch of salt"))
         val meals = listOf(PlannedMeal(recipeId = "r1", dayKey = "2026-09-14"))
         val line = CoachShoppingList.build(meals, recipes).single()
-        assertTrue("it must be on the list even unquantified", line.unquantified > 0)
+        // Its own words, not "as needed": the kit's ShoppingListText prints the raw line.
+        assertEquals(listOf("a pinch of salt"), line.unparsed)
     }
 
     @Test fun `a meal whose recipe was deleted does not break the list`() {

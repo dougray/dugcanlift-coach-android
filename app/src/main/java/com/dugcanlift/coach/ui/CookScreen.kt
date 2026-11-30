@@ -62,6 +62,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -75,6 +76,17 @@ import androidx.compose.ui.unit.dp
 import com.dugcanlift.coach.data.Client
 import com.dugcanlift.coach.data.ClientRepository
 import com.dugcanlift.coach.data.CoachShoppingList
+import com.dugcanlift.coach.data.CoachShopping
+import com.dugcanlift.coach.data.ShoppingState
+import com.dugcanlift.coach.data.ShownShoppingLine
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextDecoration
 import com.dugcanlift.coach.data.CookPlanEncoder
 import com.dugcanlift.coach.data.CookPlanWeek
 import com.dugcanlift.coach.data.PlanWeek
@@ -101,7 +113,6 @@ import com.dugcanlift.coach.data.SentPlans
 import com.dugcanlift.coach.data.forClient
 import com.dugcanlift.coach.data.hasMacros
 import com.dugcanlift.kit.CaptionRecipe
-import com.dugcanlift.kit.IngredientParser
 import com.dugcanlift.kit.Split
 import com.dugcanlift.coach.data.RecipeWeightUnit
 import com.dugcanlift.coach.data.DoughForm
@@ -211,6 +222,15 @@ fun CookScreen(
     }
 
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The recipe whose "Add ingredients to the list" is open, by id.
+    var addingIngredientsId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // One edit to the shopping list, written at once like every other Cook write.
+    val editShopping: ((ShoppingState) -> ShoppingState) -> Unit = { edit ->
+        runCatching { cook.updateShopping(edit) }
+            .onSuccess { revision++ }
+            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the shopping list. Nothing was changed.") } }
+    }
     val editing = editingId?.let { id -> library.recipes.firstOrNull { it.id == id } ?: Recipe(id = id, name = "") }
     var confirmingDelete by remember { mutableStateOf<Recipe?>(null) }
 
@@ -309,7 +329,10 @@ fun CookScreen(
                     // The recipe as plain text, the kit's RecipeText: the share sheet, or
                     // paper. Neither is a send and neither records anything.
                     onShare = { shareText(context, recipeText(it), "Share ${it.name.ifBlank { "this recipe" }}") },
-                    onPrint = { TextPrintDocument.printText(context, it.name.ifBlank { "Recipe" }, recipeText(it)) }
+                    onPrint = { TextPrintDocument.printText(context, it.name.ifBlank { "Recipe" }, recipeText(it)) },
+                    // To the plan's client; with no clients at all the action is off.
+                    canAddIngredients = clients.isNotEmpty(),
+                    onAddIngredients = { addingIngredientsId = it.id }
                 )
 
                 CookSection.PLAN -> PlanList(
@@ -382,11 +405,37 @@ fun CookScreen(
                     }
                 )
 
-                CookSection.SHOPPING -> ShoppingList(
-                    caption = clientName?.let { "For $it, ${week.label().replaceFirstChar { c -> c.lowercase() }}." },
-                    lines = CoachShoppingList.build(weekMeals, recipesById),
-                    columns = AdaptiveLayout.shoppingColumns(available)
-                )
+                CookSection.SHOPPING -> {
+                    // The week's derived lines and this client's added items, one list. Notes and
+                    // added items never reach the plan link: the Send above reads meals and picks.
+                    val shown = clientId?.let {
+                        CoachShopping.lines(CoachShoppingList.build(weekMeals, recipesById), library.shopping, it)
+                    }.orEmpty()
+                    ShoppingList(
+                        clients = clients,
+                        selectedClientId = clientId,
+                        onPickClient = { planClientId = it },
+                        clientName = clientName,
+                        // The planned lines are the week's; an added item is not week-scoped (spec 1.1).
+                        caption = clientName?.let { "For $it, ${week.label().replaceFirstChar { c -> c.lowercase() }}. Items you add stay until you remove them." },
+                        lines = shown,
+                        hasTicks = clientId != null && library.shopping.ticksFor(clientId).isNotEmpty(),
+                        columns = AdaptiveLayout.shoppingColumns(available),
+                        onAdd = { text ->
+                            clientId?.let { id -> editShopping { it.add(id, listOf(text), System.currentTimeMillis()) } }
+                        },
+                        onToggle = { line -> clientId?.let { id -> editShopping { it.toggle(id, line.key) } } },
+                        onNote = { line, text ->
+                            clientId?.let { id -> editShopping { it.setNote(id, line.key, line.addedItemId, text) } }
+                        },
+                        onRemove = { line -> line.addedItemId?.let { item -> editShopping { it.remove(item) } } },
+                        onClearTicks = { clientId?.let { id -> editShopping { it.clearTicks(id) } } },
+                        onShare = { shareText(context, CoachShopping.text(shown), "Share this list") },
+                        onPrint = {
+                            TextPrintDocument.printText(context, "Shopping list, ${clientName.orEmpty()}", CoachShopping.text(shown))
+                        }
+                    )
+                }
 
                 CookSection.ROAD -> RoadList(
                     clients = clients,
@@ -476,6 +525,21 @@ fun CookScreen(
         }
     }
 
+    addingIngredientsId?.let { id -> library.recipes.firstOrNull { it.id == id } }?.let { recipe ->
+        AddIngredientsDialog(
+            recipe = recipe,
+            clients = clients,
+            selectedClientId = planClientId,
+            onPickClient = { planClientId = it },
+            onDismiss = { addingIngredientsId = null },
+            onAdd = { id, texts ->
+                addingIngredientsId = null
+                editShopping { it.add(id, texts, System.currentTimeMillis()) }
+                scope.launch { snackbar.showSnackbar(CoachShopping.addedMessage(texts.size)) }
+            }
+        )
+    }
+
     if (confirmingClearPicks) {
         val name = clients.firstOrNull { it.id == planClientId }?.name ?: "this client"
         AlertDialog(
@@ -535,7 +599,9 @@ private fun RecipeList(
     onEdit: (Recipe) -> Unit,
     onDelete: (Recipe) -> Unit,
     onShare: (Recipe) -> Unit,
-    onPrint: (Recipe) -> Unit
+    onPrint: (Recipe) -> Unit,
+    canAddIngredients: Boolean,
+    onAddIngredients: (Recipe) -> Unit
 ) {
     Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a recipe") }
     Spacer(Modifier.height(12.dp))
@@ -593,6 +659,19 @@ private fun RecipeList(
                         colors = dclTextButtonColors()
                     ) { Text("Print") }
                     TextButton(onClick = { onDelete(recipe) }, colors = dclTextButtonColors()) { Text("Delete") }
+                }
+                TextButton(
+                    onClick = { onAddIngredients(recipe) },
+                    enabled = canAddIngredients,
+                    modifier = Modifier.semantics { contentDescription = "Add ingredients of $name to the list" },
+                    colors = dclTextButtonColors()
+                ) { Text("Add ingredients to the list") }
+                if (!canAddIngredients) {
+                    Text(
+                        CoachShopping.NO_CLIENTS_LINE,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -1158,59 +1237,316 @@ private fun RoadPickRow(
     }
 }
 
+/**
+ * One client's shopping list, the one you can write on (spec section 1): the week's derived lines
+ * and the coach's added items in one list ([CoachShopping.lines]), each with a tick and a note, an
+ * added one with Remove (and a swipe). Clear ticks is this client's only. Share and Print write the
+ * kit's `ShoppingListText`, ungrouped, in the order shown; neither is a send and nothing travels in
+ * the plan link.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShoppingList(
-    lines: List<com.dugcanlift.coach.data.ShoppingLine>,
-    columns: Int = 1,
+    clients: List<Client>,
+    selectedClientId: String?,
+    onPickClient: (String) -> Unit,
+    clientName: String?,
     /** Whose week this adds up, so a list read from Shopping is never a mystery week. */
-    caption: String? = null
+    caption: String?,
+    lines: List<ShownShoppingLine>,
+    hasTicks: Boolean,
+    columns: Int,
+    onAdd: (String) -> Unit,
+    onToggle: (ShownShoppingLine) -> Unit,
+    onNote: (ShownShoppingLine, String) -> Unit,
+    onRemove: (ShownShoppingLine) -> Unit,
+    onClearTicks: () -> Unit,
+    onShare: () -> Unit,
+    onPrint: () -> Unit
 ) {
-    caption?.let {
-        Text(it, style = MaterialTheme.typography.bodySmall,
-             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
-    }
-    if (lines.isEmpty()) {
-        Text("Nothing planned for this week yet, so there is nothing to buy.",
-             style = MaterialTheme.typography.bodyMedium)
+    if (clients.isEmpty()) {
+        Text(
+            "No clients yet. A shopping list is made for one person, so import a client from " +
+                "the roster first.",
+            style = MaterialTheme.typography.bodyMedium
+        )
         return
     }
-    val line: @Composable (com.dugcanlift.coach.data.ShoppingLine, Modifier) -> Unit = { line, modifier ->
-        Text(shoppingLineText(line), style = MaterialTheme.typography.bodyMedium, modifier = modifier)
+    var draft by rememberSaveable(selectedClientId) { mutableStateOf("") }
+    var notingKey by rememberSaveable(selectedClientId) { mutableStateOf<String?>(null) }
+    val submit = {
+        if (draft.isNotBlank()) {
+            onAdd(draft)
+            draft = ""
+        }
     }
-    // Two columns of short lines drift apart across a whole tablet; keep them within reading distance.
+
+    val lineRow: @Composable (ShownShoppingLine, Modifier) -> Unit = { line, modifier ->
+        val row: @Composable () -> Unit = {
+            ShoppingLineRow(
+                line = line,
+                onToggle = { onToggle(line) },
+                onNote = { notingKey = line.key },
+                onRemove = { onRemove(line) },
+                modifier = modifier
+            )
+        }
+        if (line.addedItemId == null) row() else {
+            // Swipe either way to remove an added line; Remove beside it does the same for
+            // anyone who cannot swipe. A derived line has neither: the plan makes it.
+            val state = rememberSwipeToDismissBoxState()
+            SwipeToDismissBox(
+                state = state,
+                onDismiss = { onRemove(line) },
+                backgroundContent = {
+                    Box(
+                        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        Text("Remove", style = MaterialTheme.typography.labelLarge, color = DclAccentText)
+                    }
+                }
+            ) {
+                Box(Modifier.background(MaterialTheme.colorScheme.background)) { row() }
+            }
+        }
+    }
+
     val listModifier = if (columns == 1) Modifier else Modifier.widthIn(max = AdaptiveLayout.MAX_FORM_DP.dp * 1.25f)
     LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (columns == 1) {
-            items(lines, key = { it.name }) { line(it, Modifier) }
-        } else {
-            // Read down each column, as a list is, rather than across.
-            items(columnMajor(lines, columns), key = { row -> "shop-${row.first().name}" }) { row ->
-                GridRow(row, columns, gap = 24f) { line(it, Modifier) }
+        item(key = "shop-header") {
+            Column {
+                Text("Shopping for", style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                ) {
+                    clients.forEach { client ->
+                        FilterChip(
+                            selected = client.id == selectedClientId,
+                            onClick = { onPickClient(client.id) },
+                            label = { Text(client.name) }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                if (clientName == null) {
+                    Text("Pick a client to see their list.", style = MaterialTheme.typography.bodyMedium)
+                    return@Column
+                }
+                caption?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall,
+                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.wideButton(columns)) {
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        placeholder = { Text("Add an item") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { submit() }),
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "Add an item" },
+                        colors = dclTextFieldColors()
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = submit, enabled = draft.isNotBlank()) { Text("Add") }
+                }
+                Spacer(Modifier.height(8.dp))
+                if (lines.isEmpty()) {
+                    Text("Nothing planned for this week yet, so there is nothing to buy.",
+                         style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onShare, colors = dclOutlinedButtonColors(),
+                            modifier = Modifier.semantics { contentDescription = "Share this list" }) { Text("Share") }
+                        OutlinedButton(onClick = onPrint, colors = dclOutlinedButtonColors(),
+                            modifier = Modifier.semantics { contentDescription = "Print this list" }) { Text("Print") }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
             }
+        }
+        if (clientName != null && lines.isNotEmpty()) {
+            if (columns == 1) {
+                items(lines, key = { it.key }) { lineRow(it, Modifier) }
+            } else {
+                // Read down each column, as a list is, rather than across.
+                items(columnMajor(lines, columns), key = { row -> "shop-${row.first().key}" }) { row ->
+                    GridRow(row, columns, gap = 24f) { lineRow(it, Modifier) }
+                }
+            }
+            item(key = "shop-footer") {
+                Column(Modifier.padding(top = 8.dp, bottom = 16.dp)) {
+                    OutlinedButton(onClick = onClearTicks, enabled = hasTicks, colors = dclOutlinedButtonColors()) {
+                        Text("Clear ticks")
+                    }
+                    Text(
+                        CoachShopping.CLEAR_TICKS_FOOTNOTE,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+
+    val noting = notingKey?.let { key -> lines.firstOrNull { it.key == key } }
+    if (noting != null) {
+        NoteDialog(
+            line = noting,
+            onDismiss = { notingKey = null },
+            onSave = { onNote(noting, it); notingKey = null }
+        )
+    }
+}
+
+/** One line: the tick, the text with its note under it, Note, and Remove for an added line. */
+@Composable
+private fun ShoppingLineRow(
+    line: ShownShoppingLine,
+    onToggle: () -> Unit,
+    onNote: () -> Unit,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).toggleable(value = line.checked, role = Role.Checkbox, onValueChange = { onToggle() }),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(checked = line.checked, onCheckedChange = null)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.padding(vertical = 6.dp)) {
+                Text(
+                    line.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textDecoration = if (line.checked) TextDecoration.LineThrough else null,
+                    color = if (line.checked) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified
+                )
+                line.note?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        TextButton(
+            onClick = onNote,
+            modifier = Modifier.semantics { contentDescription = "Note on ${line.name}" },
+            colors = dclTextButtonColors()
+        ) { Text("Note") }
+        if (line.addedItemId != null) {
+            TextButton(
+                onClick = onRemove,
+                modifier = Modifier.semantics { contentDescription = "Remove ${line.name}" },
+                colors = dclTextButtonColors()
+            ) { Text("Remove") }
         }
     }
 }
 
+/** A one-line note. Saving it empty removes the note. */
+@Composable
+private fun NoteDialog(line: ShownShoppingLine, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var text by rememberSaveable(line.key) { mutableStateOf(line.note.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Note") },
+        text = {
+            Column {
+                Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    placeholder = { Text("Add a note") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onSave(text) }),
+                    colors = dclTextFieldColors()
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }, colors = dclTextButtonColors()) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("Cancel") } }
+    )
+}
+
 /**
- * "lean beef mince — 450 g", "peppers — 3". The count sentinel ([IngredientParser.COUNT_UNIT])
- * keeps "3 peppers" apart from any real unit when adding up, but it is not a unit and never reaches
- * the screen. It used to, as an invisible NUL followed by "count" -- which also made
- * `uiautomator dump` crash on this screen.
+ * "Add ingredients to the list" for one recipe: a servings stepper from the recipe's own servings,
+ * by 0.5 and never below 0.5, then Add. The lines are [CoachShoppingList.build] at those servings
+ * -- the plan's own aggregation -- each stored as [CoachShoppingList.addedItemText]. They go to the
+ * plan's client; with none picked, the client chips show here first.
  */
-internal fun shoppingLineText(line: com.dugcanlift.coach.data.ShoppingLine): String {
-    val amounts = line.amounts.entries
-        .joinToString(" + ") { (unit, value) ->
-            val shownUnit = if (unit == IngredientParser.COUNT_UNIT) "" else unit
-            listOf(value.trimZeros(), shownUnit).filter { it.isNotBlank() }.joinToString(" ")
-        }
-    // An unreadable quantity still earns a line. "a pinch of salt" is on
-    // the list; the parser not knowing how much is not a reason to shop
-    // for none of it.
-    val suffix = if (line.unquantified > 0) {
-        if (amounts.isBlank()) "as needed" else "$amounts + as needed"
-    } else amounts
-    return "${line.name} — $suffix"
+@Composable
+private fun AddIngredientsDialog(
+    recipe: Recipe,
+    clients: List<Client>,
+    selectedClientId: String?,
+    onPickClient: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onAdd: (clientId: String, texts: List<String>) -> Unit
+) {
+    var servings by rememberSaveable(recipe.id) { mutableDoubleStateOf(CoachShopping.startingServings(recipe)) }
+    val client = clients.firstOrNull { it.id == selectedClientId }
+    val texts = CoachShoppingList.build(recipe, servings).map(CoachShoppingList::addedItemText)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add ingredients to the list") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(recipe.name.ifBlank { "Untitled" }, style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                if (client == null) {
+                    Text("Whose list?", style = MaterialTheme.typography.labelMedium)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.horizontalScroll(rememberScrollState())
+                    ) {
+                        clients.forEach { c ->
+                            FilterChip(selected = false, onClick = { onPickClient(c.id) }, label = { Text(c.name) })
+                        }
+                    }
+                } else {
+                    Text("To ${client.name}'s list.", style = MaterialTheme.typography.bodyMedium)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = { servings = CoachShopping.stepServings(servings, up = false) },
+                        enabled = servings > CoachShopping.SERVINGS_STEP,
+                        modifier = Modifier.semantics { contentDescription = "Fewer servings" },
+                        colors = dclOutlinedButtonColors()
+                    ) { Text("−") }
+                    Text(
+                        CookPlanWeek.servingsLabel(servings),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                    OutlinedButton(
+                        onClick = { servings = CoachShopping.stepServings(servings, up = true) },
+                        modifier = Modifier.semantics { contentDescription = "More servings" },
+                        colors = dclOutlinedButtonColors()
+                    ) { Text("+") }
+                }
+                Spacer(Modifier.height(8.dp))
+                if (texts.isEmpty()) {
+                    Text("This recipe has no ingredients to add.", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    texts.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { client?.let { onAdd(it.id, texts) } },
+                enabled = client != null && texts.isNotEmpty(),
+                colors = dclTextButtonColors()
+            ) { Text("Add") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("Cancel") } }
+    )
 }
 
 /** A "Send to Coach" link waiting in [CookScreen]'s review queue. */

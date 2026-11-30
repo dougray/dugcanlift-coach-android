@@ -216,8 +216,8 @@ about it are easy to get backwards:
   number still looks like a plausible timestamp — it doesn't crash, it just
   quietly lies. Both directions are pinned by `BackupCodecTest`.
 - **Every top-level key this codec does not model is carried opaquely** —
-  anything outside `v`, `clients`, `recipes`, `meals`, `routines` and
-  `sessions` (`ENVELOPE_KEYS`): the web build's `plans`/`workouts`/`settings`,
+  anything outside `v`, `clients`, `recipes`, `meals`, `routines`,
+  `sessions`, `roadPicks`, `sentPlans`, `shoppingItems` and `shoppingNotes` (`ENVELOPE_KEYS`): the web build's `plans`/`workouts`/`settings`,
   and anything a newer Coach iOS file adds. Preservation is by *exclusion*,
   not by an enumerated list: a list only protects the keys someone remembered
   to add to it, and a `programs` array from a future iOS build would be read,
@@ -566,11 +566,53 @@ section in `app.js` are the sibling build this matches in behavior and wording.
   Neither is a send and nothing is recorded.
 - **Five tabs do not fit a phone**, so below `AdaptiveLayout.sectionTabsScroll` (96 dp a tab) Cook's
   tab row scrolls; from a tablet's width it is the fixed row it always was.
-- **The shopping list keeps its own amount text for now.** `shoppingLineText` prints with
-  `trimZeros` (six significant figures, so "416.667 g"), in the order units were met, and an
-  unparsed line as "as needed"; the kit's `ShoppingAmountFormat` rounds to two places ("416.67 g")
-  and sorts units. They are not the same, so the list was not switched in this change; Phase B of
-  the plan, which rebuilds the list, is where it moves to the kit's.
+- **The shopping list prints amounts with the kit's `ShoppingAmountFormat`** since Phase B (see
+  the next section): two decimals, units sorted, and a line that never parsed in its own words.
+
+## The shopping list you can write on
+
+Spec: the same design, section 1 and "Storage"; the plan's Phase B and its **"Shared details,
+settled 2026-11-30"**, which fix the words, the backup shape, the tick keys and the order for all six
+Cook builds. The rules are `data/ShoppingAdded.kt`, values with no Compose in them, pinned by
+`ShoppingListTest` (whose test names are the plan's, so the six suites read side by side). Coach has
+no Scan.
+
+- **One list per client** (Cook -> Shopping, with its own "Shopping for" chips on the same
+  `planClientId` as Plan and Road): the week's derived lines (`CoachShoppingList.build`) and the
+  client's added items, sorted by lowercased name, a derived line before an added one of the same
+  name, added ones by `addedAt`. An added item is just text and an optional note, and is **not
+  week-scoped**: it stays until removed (Remove, or a swipe) or ticked and cleared.
+- **Ticks are per client** and keyed by the derived line's `ShoppingLine.key` (lowercased, trimmed
+  name) or `added:<lowercase id>`, so an added "oats" never ticks the planned oats. **Clear ticks**
+  is the selected client's only: it unticks everything and deletes their ticked added items, with
+  the footnote "Ticked items you added are removed." Coach Android had no ticks before this.
+- **A note** on a derived line is keyed as its tick is; it is hidden, never deleted, while the plan
+  does not make the line. A note on an added line is part of the item. An empty note removes it.
+- **"Add ingredients to the list"** on every recipe card: a stepper from the recipe's servings, by
+  0.5, never below 0.5, then Add, to the plan's client (chips in the dialog when none is picked; the
+  action is off with "Add a client first." when there are no clients). It uses
+  `CoachShoppingList.build(recipe, servings)`, **the same aggregate the plan's list uses** (a port of
+  the iOS kit's `ShoppingList.aggregate`), and stores each line as `addedItemText`: "chicken thigh,
+  600 g", the name alone with no amounts. Adding twice adds twice.
+- **Share and Print** write the kit's `ShoppingListText`, ungrouped, in the screen's order, with
+  notes; the screen line is the same text without its box (`ShownShoppingLine.text`). A line that
+  never parsed is its own raw text twice ("salt to taste, salt to taste"), because the kit appends
+  the unparsed text after the name and the name of an unparsed line is that text; every build does
+  the same, so change it in the kit or nowhere. **Nothing here reaches the plan link**
+  (`planLinkByteIdenticalWithNotesAndItems`).
+- **Storage is the cook library file**: `shoppingItems`, `shoppingNotes` and `shoppingTicks`, flat
+  arrays whose rows name their `clientId`, each left out when empty, so an older file loads
+  unchanged. `CookRepository.save(recipes, meals)` keeps whatever list is on disk; edits go through
+  `updateShopping`, which refuses an unreadable file as every other write does.
+- **The backup** has top-level `shoppingItems: [{id, text, note?, addedAt, clientId}]` (epoch ms)
+  and `shoppingNotes: [{key, text, clientId}]`, omitted when empty; ticks are not backed up. Ids are
+  written lowercase and read case-insensitively; a row with no id, blank text or no client is
+  skipped; a missing `addedAt` reads as the restore's time. A restore **merges** (items by id, notes
+  by `(key, clientId)`, this device's copy winning, an older file deleting nothing) and then, since
+  the roster was replaced, sweeps items, notes and ticks whose client is not on the device and
+  `added:` ticks whose item is gone. Both keys are in `ENVELOPE_KEYS`.
+- **A client removal takes their items, notes and ticks** in the same write as their meals. The
+  confirmation sentence does not change.
 
 ## Road picks
 
@@ -939,8 +981,9 @@ before anything does; `data/ClientRemoval.kt` does the work. It deletes the
 client's file under `ShareLinkImporter`'s import lock, then the planned meals and
 booked sessions carrying that client's id -- invisible and unsendable once the
 client is gone, yet still written into every backup. Recipes and routines stay.
-It also takes the client's road picks and the record
-of the plans sent to them, neither of which is in the confirmation sentence.
+It also takes the client's road picks, the record
+of the plans sent to them and their shopping list (added items, notes, ticks), none of which is in
+the confirmation sentence.
 An unreadable cook or train library is left untouched (rewriting it would
 destroy it) and the message says what stayed. Coach web removes only the
 client; the privacy policy promises the client's data leaves the device, which
