@@ -89,6 +89,14 @@ data class Recipe(
 }
 
 /**
+ * A box of lines as the recipe editor's Save stores it: one entry a line, each trimmed, blank ones
+ * left out, nothing else touched. The raw text is the contract -- [Recipe.parsedIngredients] reads
+ * it when a quantity is needed -- so anything that writes a recipe (the editor, Dough's Save as
+ * recipe) goes through this and cannot drift from what Save would have stored.
+ */
+fun editorLines(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+
+/**
  * Whether any of the five macros was entered. A [RecipeNutrition] can exist
  * with none of them -- a coach who knows a dish's sodium but not its calories --
  * and then carries zeros in the four non-null macro fields and no fiber, the

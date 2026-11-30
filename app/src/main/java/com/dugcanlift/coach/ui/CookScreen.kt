@@ -104,6 +104,16 @@ import com.dugcanlift.kit.CaptionRecipe
 import com.dugcanlift.kit.IngredientParser
 import com.dugcanlift.kit.Split
 import com.dugcanlift.coach.data.RecipeWeightUnit
+import com.dugcanlift.coach.data.DoughForm
+import com.dugcanlift.coach.data.DoughSave
+import com.dugcanlift.coach.data.RecipeSearch
+import com.dugcanlift.coach.data.doughUnit
+import com.dugcanlift.coach.data.editorLines
+import com.dugcanlift.kit.RecipeText
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.ui.text.input.ImeAction
 import com.dugcanlift.kit.RecipeNutrition
 import com.dugcanlift.kit.trimZeros
 import kotlinx.coroutines.Dispatchers
@@ -111,10 +121,10 @@ import kotlinx.coroutines.launch
 
 /**
  * COOK for Coach: the recipes a coach writes, the week they build for one
- * client, the shopping list that falls out of it, and the Road Food items the
- * coach is happy with for that client.
+ * client, the shopping list that falls out of it, the Road Food items the
+ * coach is happy with for that client, and the Dough calculator.
  *
- * Four sections behind one chip row rather than four routes, matching Coach
+ * Five sections behind one tab row rather than five routes, matching Coach
  * iOS's `CookView` and Coach web's own chip row. The week and the shopping
  * list are two views of the same planned meals, and a coach moves between them
  * constantly while planning; Road sits beside them on the same client picker
@@ -122,7 +132,10 @@ import kotlinx.coroutines.launch
  * Train was the other candidate and is the wrong half of the app: this is food.
  */
 private enum class CookSection(val label: String) {
-    RECIPES("Recipes"), PLAN("Plan"), SHOPPING("Shopping"), ROAD("Road")
+    RECIPES("Recipes"), PLAN("Plan"), SHOPPING("Shopping"), ROAD("Road"),
+
+    /** Last, after the sections every Coach build already had, as Coach web and iPhone place it. */
+    DOUGH("Dough")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,6 +162,20 @@ fun CookScreen(
     val library = remember(revision) { cook.load() }
 
     var section by rememberSaveable { mutableStateOf(CookSection.RECIPES) }
+    // The recipe search is a filter for the moment, not a setting: nothing is
+    // stored, and moving to another section clears it (Coach web's setCookSection).
+    var recipeQuery by rememberSaveable { mutableStateOf("") }
+    val showSection: (CookSection) -> Unit = { next ->
+        if (next != section) recipeQuery = ""
+        section = next
+    }
+
+    // Dough: in memory only, Neapolitan's defaults to start, held here so a trip to
+    // Recipes and back keeps the coach's numbers. The unit is the recipe editor's own
+    // preference, read and written under the same key.
+    val cookPrefs = remember { context.getSharedPreferences("cook", android.content.Context.MODE_PRIVATE) }
+    var weightUnit by remember { mutableStateOf(RecipeWeightUnit.fromKey(cookPrefs.getString("recipeWeightUnit", null))) }
+    var doughForm by rememberSaveable(stateSaver = DoughFormSaver) { mutableStateOf(DoughForm.start(weightUnit.doughUnit)) }
 
     // Held here rather than inside the Plan section: each section is its own
     // subtree, so state living below would be torn down and rebuilt on every
@@ -196,7 +223,7 @@ fun CookScreen(
         if (reviewQueue.none { it.link == link }) {
             reviewQueue.add(PendingReview(java.util.UUID.randomUUID().toString(), link))
         }
-        section = CookSection.RECIPES
+        showSection(CookSection.RECIPES)
         onRecipeLinkHandled()
     }
     val reviewing = reviewQueue.firstOrNull()
@@ -231,20 +258,33 @@ fun CookScreen(
             }
 
             // Tabs, not filter chips: these switch between views rather than filter one list,
-            // and a tab announces itself as selected to TalkBack.
-            PrimaryTabRow(
-                selectedTabIndex = section.ordinal,
-                containerColor = MaterialTheme.colorScheme.background,
-                // The labels are text: the readable rust. The indicator keeps the brand fill.
-                contentColor = DclAccentText
-            ) {
+            // and a tab announces itself as selected to TalkBack. Five do not fit a phone's
+            // width at a readable size, so there the row scrolls rather than squeezing a label.
+            val tabs: @Composable () -> Unit = {
                 CookSection.entries.forEach { entry ->
                     Tab(
                         selected = section == entry,
-                        onClick = { section = entry },
+                        onClick = { showSection(entry) },
                         text = { Text(entry.label, maxLines = 1) }
                     )
                 }
+            }
+            if (AdaptiveLayout.sectionTabsScroll(available, CookSection.entries.size)) {
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = section.ordinal,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    contentColor = DclAccentText,
+                    edgePadding = 0.dp,
+                    tabs = tabs
+                )
+            } else {
+                PrimaryTabRow(
+                    selectedTabIndex = section.ordinal,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    // The labels are text: the readable rust. The indicator keeps the brand fill.
+                    contentColor = DclAccentText,
+                    tabs = tabs
+                )
             }
             Spacer(Modifier.height(12.dp))
 
@@ -260,10 +300,16 @@ fun CookScreen(
             when (section) {
                 CookSection.RECIPES -> RecipeList(
                     recipes = library.recipes,
+                    query = recipeQuery,
+                    onQuery = { recipeQuery = it },
                     columns = AdaptiveLayout.cardColumns(available),
                     onAdd = { editingId = Recipe(name = "").id },
                     onEdit = { editingId = it.id },
-                    onDelete = { confirmingDelete = it }
+                    onDelete = { confirmingDelete = it },
+                    // The recipe as plain text, the kit's RecipeText: the share sheet, or
+                    // paper. Neither is a send and neither records anything.
+                    onShare = { shareText(context, recipeText(it), "Share ${it.name.ifBlank { "this recipe" }}") },
+                    onPrint = { TextPrintDocument.printText(context, it.name.ifBlank { "Recipe" }, recipeText(it)) }
                 )
 
                 CookSection.PLAN -> PlanList(
@@ -357,6 +403,31 @@ fun CookScreen(
                         pickRevision++
                     },
                     onClearAll = { confirmingClearPicks = true }
+                )
+
+                CookSection.DOUGH -> DoughSection(
+                    form = doughForm,
+                    onForm = { doughForm = it },
+                    weightUnit = weightUnit,
+                    onWeightUnit = {
+                        weightUnit = it
+                        cookPrefs.edit().putString("recipeWeightUnit", it.name).apply()
+                    },
+                    availableWidthDp = available,
+                    onShare = { shareText(context, it, "Share this dough") },
+                    onPrint = { title, text -> TextPrintDocument.printText(context, title, text) },
+                    onSave = {
+                        // An ordinary recipe, written as the editor's Save writes one, and then
+                        // opened in the editor so the coach can cost it.
+                        val saved = runCatching { DoughSave.save(doughForm.input, weightUnit.doughUnit, cook) }
+                        saved.onSuccess { recipe ->
+                            revision++
+                            showSection(CookSection.RECIPES)
+                            editingId = recipe.id
+                        }.onFailure {
+                            scope.launch { snackbar.showSnackbar("Couldn't save the recipe. Nothing was changed.") }
+                        }
+                    }
                 )
             }
         }
@@ -453,13 +524,18 @@ fun CookScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecipeList(
     recipes: List<Recipe>,
+    query: String,
+    onQuery: (String) -> Unit,
     columns: Int,
     onAdd: () -> Unit,
     onEdit: (Recipe) -> Unit,
-    onDelete: (Recipe) -> Unit
+    onDelete: (Recipe) -> Unit,
+    onShare: (Recipe) -> Unit,
+    onPrint: (Recipe) -> Unit
 ) {
     Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a recipe") }
     Spacer(Modifier.height(12.dp))
@@ -473,14 +549,49 @@ private fun RecipeList(
         return
     }
 
+    // Title or any ingredient line, ignoring case: RecipeSearch. Nothing is stored.
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQuery,
+        label = { Text("Search by name or ingredient") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                TextButton(onClick = { onQuery("") }, colors = dclTextButtonColors()) { Text("Clear") }
+            }
+        } else null,
+        modifier = Modifier.wideButton(columns),
+        colors = dclTextFieldColors()
+    )
+    Spacer(Modifier.height(8.dp))
+
+    val shown = RecipeSearch.filter(recipes, query)
+    if (shown.isEmpty()) {
+        Text("No recipe matches \"${query.trim()}\".", style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+
     val card: @Composable (Recipe, Modifier) -> Unit = { recipe, modifier ->
+        val name = recipe.name.ifBlank { "Untitled" }
         Card(modifier.fillMaxWidth(), border = dclCardBorder()) {
             Column(Modifier.padding(12.dp)) {
-                Text(recipe.name.ifBlank { "Untitled" }, style = MaterialTheme.typography.titleMedium)
+                Text(name, style = MaterialTheme.typography.titleMedium)
                 Text(recipeCardLine(recipe), style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Flows onto a second line on a phone rather than squeezing four buttons into one.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onEdit(recipe) }, colors = dclOutlinedButtonColors()) { Text("Edit") }
+                    TextButton(
+                        onClick = { onShare(recipe) },
+                        modifier = Modifier.semantics { contentDescription = "Share $name" },
+                        colors = dclTextButtonColors()
+                    ) { Text("Share") }
+                    TextButton(
+                        onClick = { onPrint(recipe) },
+                        modifier = Modifier.semantics { contentDescription = "Print $name" },
+                        colors = dclTextButtonColors()
+                    ) { Text("Print") }
                     TextButton(onClick = { onDelete(recipe) }, colors = dclTextButtonColors()) { Text("Delete") }
                 }
             }
@@ -489,14 +600,42 @@ private fun RecipeList(
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (columns == 1) {
-            items(recipes, key = { it.id }) { recipe -> card(recipe, Modifier) }
+            items(shown, key = { it.id }) { recipe -> card(recipe, Modifier) }
         } else {
-            items(rowMajor(recipes, columns), key = { row -> row.first().id }) { row ->
+            items(rowMajor(shown, columns), key = { row -> row.first().id }) { row ->
                 GridRow(row, columns) { recipe -> card(recipe, Modifier.fillMaxHeight()) }
             }
         }
     }
 }
+
+/**
+ * A recipe as plain text, by the kit's `RecipeText`: the title, its servings, the ingredient lines
+ * as written, numbered steps, and a per-serving line only when macros were entered. Coach web's
+ * `storedRecipeText`.
+ */
+internal fun recipeText(recipe: Recipe): String = RecipeText.text(
+    title = recipe.name.ifBlank { "Untitled" },
+    servings = recipe.servings,
+    ingredients = recipe.rawIngredients,
+    steps = recipe.steps,
+    perServing = recipe.nutritionPerServing?.takeIf { it.hasMacros }
+)
+
+/** Plain text out through the system share sheet, as Cook's Send already hands a link over. */
+internal fun shareText(context: android.content.Context, text: String, chooserTitle: String) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(android.content.Intent.createChooser(send, chooserTitle))
+}
+
+/** [DoughForm] through an activity recreation, as one string. */
+private val DoughFormSaver = androidx.compose.runtime.saveable.Saver<DoughForm, String>(
+    save = { DoughForm.save(it) },
+    restore = { DoughForm.restore(it) }
+)
 
 /**
  * A library card's second line: "Serves 4 · 6 ingredient(s) · 225 kcal/serving".
@@ -1379,8 +1518,8 @@ private fun RecipeEditor(
                         recipe.copy(
                             name = name.trim(),
                             servings = servings.toDoubleOrNull() ?: recipe.servings,
-                            rawIngredients = ingredients.lines().map { it.trim() }.filter { it.isNotEmpty() },
-                            steps = steps.lines().map { it.trim() }.filter { it.isNotEmpty() },
+                            rawIngredients = editorLines(ingredients),
+                            steps = editorLines(steps),
                             nutritionPerServing = enteredMacros(
                                 calories, protein, carbs, fat, fiber, recipe.nutritionPerServing,
                                 saturatedFat = saturatedFat, sugar = sugar, sodium = sodium

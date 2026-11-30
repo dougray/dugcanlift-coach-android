@@ -524,14 +524,53 @@ reaches both on every device. It shows for any booking in the week, a removed on
   cards read it (kilograms, as this app stores them); and the exercise's note under it. A week with
   nothing booked says "Nothing is booked this week." Change these lines in all three builds or in
   none.
-- **`PlanPrintout` is a value with no Android in it**, and so is `PlanPrintout.paginate`: a block
-  that does not fit starts a new page. `PlanPrintoutTest` pins the lines and that 80 exercises run
-  onto a second page. `PlanPrintoutDocument` only measures with `StaticLayout` and draws with
-  `PdfDocument`, which Robolectric cannot run natively -- check a change there on a device.
+- **`PlanPrintout` is a value with no Android in it**, and so is the page: `data/TextPrint.kt`'s
+  `paginate` (which `PlanPrintout.paginate` now calls) puts a block that does not fit on a new
+  page. Every Coach printout -- the week, a recipe, a dough -- goes through it and through
+  `ui/TextPrintDocument.kt`, which only measures with `StaticLayout` and draws with `PdfDocument`,
+  which Robolectric cannot run natively -- check a change there on a device. `PlanPrintoutTest`
+  pins the week's lines and that 80 exercises run onto a second page; `TextPrintTest` that a long
+  recipe does, with no line lost.
 - **Dates are the reader's locale**, from `getBestDateTimePattern(locale, "EEEdMMM")`;
   `PlanPrintoutDocumentTest` checks what en-US gets so the pinned words are real ones.
 - **Printing records nothing.** No `SentPlan` row: a printout is not a plan the client's app
   received.
+
+## Dough, recipe search, and a recipe as text
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-11-13-dough-and-shopping-list-design.md`
+sections 2 and 3 and the plan beside it (Phase A). Coach web's `coach/dough.js` and its Dough
+section in `app.js` are the sibling build this matches in behavior and wording.
+
+- **Cook -> Dough, after Road** (`ui/DoughSection.kt`): baker's percentages for pizza and bread.
+  The maths, the style table and every string -- the table, the summary, the shared text, the
+  saved lines and steps -- are the kit's `DoughFormula` / `DoughStyles` (1.12.0), checked here
+  against `fixtures/dough-cases.json`, a copy of `dugcanlift-kit/data/`'s file pinned by its
+  `.sha256` (`DoughSaveTest`). Copy both over together; never regenerate them.
+- **The form's rules are `DoughForm`** (`data/DoughSave.kt`), a value with no Compose in it: a
+  style resets pieces, weight, size and percentages and keeps the yeast and fermentation; a new
+  yeast type or fermentation keeps edited water, salt, oil and sugar and converts the style's yeast
+  again; a blank, junk or negative percentage reads as 0; typing a weight unpicks the size. State is
+  in memory only, from Neapolitan's defaults. The piece weight is held in grams and shown in the
+  recipe editor's own `recipeWeightUnit` preference; switching converts through grams. The dough
+  converts ounces with the kit's 28.349523125 g -- `RecipeWeightUnit` still has its own 28.3495 for
+  the editor's dish weight, a display-only difference of under 0.0001%.
+- **Save as recipe is `DoughSave`**: an ordinary recipe written by `CookRepository.upsertRecipe`,
+  its lines through `editorLines`, the function the editor's own Save uses -- grams, no grouping,
+  so `IngredientParser` reads back the table's grams in any locale (`DoughSaveTest` runs en-US and
+  de-DE). No nutrition; the editor opens on it so the coach can cost it.
+- **Search** sits over the recipe list: a substring of the title or any ingredient line, any case
+  (`RecipeSearch`). Nothing is stored; changing section clears it.
+- **Share and Print on every recipe card**, through the kit's `RecipeText`: Share is a plain-text
+  `ACTION_SEND`, Print the system print dialog. Dough has the same two over `DoughFormula.text`.
+  Neither is a send and nothing is recorded.
+- **Five tabs do not fit a phone**, so below `AdaptiveLayout.sectionTabsScroll` (96 dp a tab) Cook's
+  tab row scrolls; from a tablet's width it is the fixed row it always was.
+- **The shopping list keeps its own amount text for now.** `shoppingLineText` prints with
+  `trimZeros` (six significant figures, so "416.667 g"), in the order units were met, and an
+  unparsed line as "as needed"; the kit's `ShoppingAmountFormat` rounds to two places ("416.67 g")
+  and sorts units. They are not the same, so the list was not switched in this change; Phase B of
+  the plan, which rebuilds the list, is where it moves to the kit's.
 
 ## Road picks
 
