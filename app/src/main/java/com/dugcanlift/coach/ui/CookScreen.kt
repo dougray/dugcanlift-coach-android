@@ -228,6 +228,8 @@ fun CookScreen(
     }
 
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The recipe open in Cook mode, by id, so a recreation reopens it.
+    var cookingId by rememberSaveable { mutableStateOf<String?>(null) }
     // The recipe whose "Add ingredients to the list" is open, by id.
     var addingIngredientsId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -331,6 +333,7 @@ fun CookScreen(
                     columns = AdaptiveLayout.cardColumns(available),
                     onAdd = { editingId = Recipe(name = "").id },
                     onEdit = { editingId = it.id },
+                    onCook = { cookingId = it.id },
                     onDelete = { confirmingDelete = it },
                     // The recipe as plain text, the kit's RecipeText: the share sheet, or
                     // paper. Neither is a send and neither records anything.
@@ -498,6 +501,15 @@ fun CookScreen(
       }
     }
 
+    cookingId?.let { id -> library.recipes.firstOrNull { it.id == id } }?.let { recipe ->
+        CookModeScreen(
+            recipe = recipe,
+            onClose = { cookingId = null },
+            // A recipe with no steps yet: close Cook mode and open the editor on it.
+            onEdit = { cookingId = null; editingId = recipe.id }
+        )
+    }
+
     editing?.let { recipe ->
         RecipeEditor(
             recipe = recipe,
@@ -612,6 +624,7 @@ private fun RecipeList(
     columns: Int,
     onAdd: () -> Unit,
     onEdit: (Recipe) -> Unit,
+    onCook: (Recipe) -> Unit,
     onDelete: (Recipe) -> Unit,
     onShare: (Recipe) -> Unit,
     onPrint: (Recipe) -> Unit,
@@ -662,6 +675,11 @@ private fun RecipeList(
                 Spacer(Modifier.height(8.dp))
                 // Flows onto a second line on a phone rather than squeezing four buttons into one.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Cook mode, one step at a time with the screen held on.
+                    Button(
+                        onClick = { onCook(recipe) },
+                        modifier = Modifier.semantics { contentDescription = "Cook $name" }
+                    ) { Text("Cook") }
                     OutlinedButton(onClick = { onEdit(recipe) }, colors = dclOutlinedButtonColors()) { Text("Edit") }
                     TextButton(
                         onClick = { onShare(recipe) },
