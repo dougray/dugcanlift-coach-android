@@ -220,9 +220,8 @@ object CoachShoppingList {
         val amounts = HashMap<String, MutableMap<String, Double>>()
         val names = HashMap<String, String>()
         val unparsed = HashMap<String, MutableList<String>>()
-        // The parsed unit of every ingredient behind a line that had a parsed item: what decides
-        // the line's aisle. A line with none files under Other.
-        val itemUnits = HashMap<String, MutableList<String?>>()
+        // Every ingredient behind a line: what the kit's ShoppingAisle.forKey reads its aisle from.
+        val contributors = HashMap<String, MutableList<RecipeIngredient>>()
 
         for ((recipe, servings) in portions) {
             val factor = servings / recipe.safeServings
@@ -234,7 +233,7 @@ object CoachShoppingList {
                 val key = name.lowercase()
                 if (key.isEmpty()) continue
                 names.getOrPut(key) { name }
-                if (!ingredient.item.isNullOrBlank()) itemUnits.getOrPut(key) { mutableListOf() } += ingredient.unit
+                contributors.getOrPut(key) { mutableListOf() } += ingredient
                 val quantity = ingredient.qty
                 val unit = ingredient.unit
                 if (quantity != null && unit != null) {
@@ -254,20 +253,12 @@ object CoachShoppingList {
                 name = names.getValue(key),
                 amounts = amounts[key].orEmpty(),
                 unparsed = unparsed[key].orEmpty(),
-                aisle = aisleOf(key, itemUnits[key].orEmpty())
+                // One aisle a line, even when it merges several ingredients: Other unless one of
+                // them parsed an item, Canned & jarred when any came in cans or jars ("1 can (14 oz)
+                // tomatoes" is not Produce), otherwise the kit's matcher on the key.
+                aisle = ShoppingAisle.forKey(key, contributors[key].orEmpty())
             )
         }
-    }
-
-    /**
-     * One aisle for a line, even when it merges several ingredients: the kit's matcher on the key,
-     * given each contributing unit, so a can or jar on any of them makes it Canned & jarred ("1 can
-     * (14 oz) tomatoes" is not Produce). No contributor with a parsed item is Other.
-     */
-    private fun aisleOf(key: String, units: List<String?>): ShoppingAisle {
-        if (units.isEmpty()) return ShoppingAisle.OTHER
-        val aisles = units.map { ShoppingAisle.of(key, it) }
-        return if (ShoppingAisle.CANNED in aisles) ShoppingAisle.CANNED else aisles.first()
     }
 }
 
