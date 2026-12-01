@@ -148,7 +148,8 @@ class ShoppingListTest {
         assertEquals("chicken thigh, 600 g", text["chicken thigh"])
         assertEquals("nothing parsed: the raw text, bare", "a handful of parsley", text["a handful of parsley"])
         assertEquals("a count prints bare", "eggs, 5", text["eggs"])
-        assertEquals("olive oil, 1 tbsp + olive oil", text["olive oil"])
+        // Kit 1.12.1: unparsed text that only repeats the name is not said twice.
+        assertEquals("olive oil, 1 tbsp", text["olive oil"])
         // The kit's rounding, at a third of a three-serving recipe.
         val third = CoachShoppingList.build(recipe("e", 3.0, "5 eggs"), 1.0)
         assertEquals(listOf("eggs, 1.67"), third.map(CoachShoppingList::addedItemText))
@@ -169,9 +170,27 @@ class ShoppingListTest {
     @Test fun screenTextUsesTheKitsAmounts() {
         val lines = shown(listOf(meal("chili", servings = 1.0)), ShoppingState())
         assertEquals(
-            listOf("a handful of parsley, a handful of parsley", "chicken thigh, 150 g", "eggs, 1.25", "olive oil, 0.25 tbsp + olive oil"),
+            listOf("a handful of parsley", "chicken thigh, 150 g", "eggs, 1.25", "olive oil, 0.25 tbsp"),
             lines.map { it.text }
         )
+    }
+
+    /** Kit 1.12.1's rule, on the list and on an added item alike: trimmed, any case, only the name. */
+    @Test fun anUnparsedLineReadsOnce() {
+        val oil = CoachShoppingList.build(recipe("oil", 1.0, "1 tbsp olive oil", "Olive Oil"), 1.0).single()
+        assertEquals(listOf("Olive Oil"), oil.unparsed)
+        assertEquals("olive oil, 1 tbsp", CoachShoppingList.addedItemText(oil))
+        // Trimmed and any case; text that says more than the name is kept.
+        val line = oil.copy(unparsed = listOf("  OLIVE oil ", "a glug of olive oil"))
+        assertEquals("olive oil, 1 tbsp + a glug of olive oil", CoachShoppingList.addedItemText(line))
+        val shownLine = CoachShopping.lines(listOf(line), ShoppingState(), "jordan").single()
+        assertEquals(CoachShoppingList.addedItemText(line), shownLine.text)
+        assertEquals("Shopping list\n[ ] " + shownLine.text, CoachShopping.text(listOf(shownLine)))
+        // A line with no amounts is still its name alone.
+        val salt = CoachShoppingList.build(recipe("s", 1.0, "salt to taste"), 1.0).single()
+        assertEquals("salt to taste", CoachShoppingList.addedItemText(salt))
+        assertEquals("Shopping list\n[ ] salt to taste",
+            CoachShopping.text(CoachShopping.lines(listOf(salt), ShoppingState(), "jordan")))
     }
 
     /* ---------------- Share and Print ---------------- */

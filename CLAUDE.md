@@ -595,10 +595,13 @@ no Scan.
   the iOS kit's `ShoppingList.aggregate`), and stores each line as `addedItemText`: "chicken thigh,
   600 g", the name alone with no amounts. Adding twice adds twice.
 - **Share and Print** write the kit's `ShoppingListText`, ungrouped, in the screen's order, with
-  notes; the screen line is the same text without its box (`ShownShoppingLine.text`). A line that
-  never parsed is its own raw text twice ("salt to taste, salt to taste"), because the kit appends
-  the unparsed text after the name and the name of an unparsed line is that text; every build does
-  the same, so change it in the kit or nowhere. **Nothing here reaches the plan link**
+  notes; the screen line is the same text without its box (`ShownShoppingLine.text`). **An
+  unparsed line reads once** (kit 1.12.1): unparsed text whose trimmed, case-insensitive value is
+  the line's own name is left out, so a line that never parsed reads "salt to taste", not "salt to
+  taste, salt to taste", and "1 tbsp olive oil" plus a bare "olive oil" reads "olive oil, 1 tbsp".
+  The kit does it for the shared text; this app owns the screen line and `addedItemText`, and both
+  go through `CoachShoppingList.unparsedBesidesName`, so the list and an added item never read
+  differently (`anUnparsedLineReadsOnce`). **Nothing here reaches the plan link**
   (`planLinkByteIdenticalWithNotesAndItems`).
 - **Storage is the cook library file**: `shoppingItems`, `shoppingNotes` and `shoppingTicks`, flat
   arrays whose rows name their `clientId`, each left out when empty, so an older file loads
@@ -613,6 +616,27 @@ no Scan.
   `added:` ticks whose item is gone. Both keys are in `ENVELOPE_KEYS`.
 - **A client removal takes their items, notes and ticks** in the same write as their meals. The
   confirmation sentence does not change.
+
+## Day totals in the plan
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`. Each day card
+in Cook -> Plan shows, under its date, two lines in the secondary text style (`bodySmall`,
+`onSurfaceVariant`, wrapped, never cut short) -- "1640 of 1748 kcal · from 3 of 4 meals" and
+"Protein 120 of 160 g · Carbs 150 of 167 g · Fat 55 of 49 g" -- or nothing.
+
+- **The words, sums and rounding are the kit's `PlanDayTotals`** (1.13.0): a meal without
+  nutrition, or with the all-zero "macros not set" shape, is left out and counted in "from N of M
+  meals", never added as zero; each number is rounded once, last, half-up, with no grouping.
+  `fixtures/plan-day-totals-cases.json` is the kit's file, pinned by its `.sha256`
+  (`CookDayTotalsTest`); copy both over together, never regenerate them.
+- **What goes in is `data/CookDayTotals.kt`**, values with no Compose in it. A meal's figures are
+  its recipe's **current** per-serving nutrition times the meal's servings -- the `u` and `q`
+  `CookPlanEncoder` sends, so the day reads what the client's LIFT will show -- never the
+  booking's snapshot. A meal whose recipe is gone has no nutrition.
+- **The goal is the selected plan client's own** `Client.goal`, from their link. None, or one whose
+  calories are 0, reads totals only. Measuring against a goal the client set is allowed; there is
+  no colour, bar, score or "over budget", and nothing is graded.
+- **Nothing is stored and the plan link does not change** (`planLinkIsByteIdenticalAndNothingIsStored`).
 
 ## Road picks
 
