@@ -124,6 +124,14 @@ import com.dugcanlift.coach.data.RecipeSearch
 import com.dugcanlift.coach.data.doughUnit
 import com.dugcanlift.coach.data.editorLines
 import com.dugcanlift.kit.RecipeText
+import com.dugcanlift.kit.PhotoRecipeText
+import com.dugcanlift.liftocr.TesseractRecipeReader
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.DisposableEffect
 import com.dugcanlift.kit.RecipeTags
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.SuggestionChip
@@ -1697,6 +1705,7 @@ private fun RecipeEditor(
     fromLink: Boolean = false,
     servingsStated: Boolean = true
 ) {
+    val context = LocalContext.current
     var name by rememberSaveable(recipe.id) { mutableStateOf(recipe.name) }
     val startingServings = if (fromLink && !servingsStated) "" else recipe.servings.trimZeros()
     var servings by rememberSaveable(recipe.id) { mutableStateOf(startingServings) }
@@ -1723,7 +1732,6 @@ private fun RecipeEditor(
 
     // Weight. The unit is the coach's own display preference, remembered
     // across recipes; the model is always grams.
-    val context = LocalContext.current
     val weightPrefs = remember { context.getSharedPreferences("cook", android.content.Context.MODE_PRIVATE) }
     var weightUnit by remember { mutableStateOf(RecipeWeightUnit.fromKey(weightPrefs.getString("recipeWeightUnit", null))) }
     var totalWeight by remember(recipe.id) {
@@ -1737,6 +1745,30 @@ private fun RecipeEditor(
     var pasting by rememberSaveable(recipe.id) { mutableStateOf(false) }
     var pasteText by rememberSaveable(recipe.id) { mutableStateOf("") }
     var splitAdvice by remember(recipe.id) { mutableStateOf<String?>(null) }
+
+    // Import from a photo: up to four pictures from the system Photo Picker (no permission), read
+    // on the device, their text put in the paste box as a paste is. The pictures are content URIs
+    // held only while read; nothing of them is stored.
+    var photo by remember(recipe.id) { mutableStateOf(PhotoImport()) }
+    val photoScope = rememberCoroutineScope()
+    val reader = remember { TesseractRecipeReader(context) }
+    DisposableEffect(reader) { onDispose { reader.close() } }
+    val pickPhotos = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(PhotoRecipeText.MAX_PICTURES)
+    ) { uris ->
+        if (uris.isEmpty()) {
+            photo = photo.cancelled()
+            return@rememberLauncherForActivityResult
+        }
+        photo = photo.picked(uris.size)
+        pasting = true
+        photoScope.launch {
+            // A picture that will not decode reads as no text, which says so; it never crashes the editor.
+            val text = runCatching { reader.text(uris) }.getOrDefault("")
+            photo = photo.finished(text)
+            photo.boxText?.let { pasteText = it }
+        }
+    }
 
     // Compared with what the recipe itself says rather than with a snapshot
     // taken on first composition, so an edit survives a rotation still counted
@@ -1812,6 +1844,13 @@ private fun RecipeEditor(
                         // does not fit on one line and the second label wrapped.
                         Column {
                             TextButton(onClick = { pasting = true }, colors = dclTextButtonColors()) { Text("Paste a recipe") }
+                            TextButton(
+                                onClick = {
+                                    pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                },
+                                enabled = photo.canPick,
+                                colors = dclTextButtonColors()
+                            ) { Text(PhotoImport.ACTION) }
                             // Only while the form is untouched: the catalogue's Add
                             // saves the recipe it shows, and would otherwise drop
                             // whatever the coach had typed here.
@@ -1831,10 +1870,20 @@ private fun RecipeEditor(
                             label = { Text("Paste the recipe's text") },
                             colors = dclTextFieldColors()
                         )
+                        // After a photo: reading, the numbers to check, or that nothing was read.
+                        photo.note?.let { line ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (!photo.canPick) {
+                                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                Text(line, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                         Text(PASTE_WEBSITE_NOTE, style = MaterialTheme.typography.bodySmall)
                         Row {
                             TextButton(
-                                enabled = pasteText.isNotBlank(),
+                                enabled = pasteText.isNotBlank() && photo.canPick,
                                 onClick = {
                                     val parsed = CaptionRecipe.parse(pasteText)
                                     if (parsed.isEmpty) {
@@ -1862,11 +1911,16 @@ private fun RecipeEditor(
                                         } else ""
                                         pasting = false
                                         pasteText = ""
+                                        photo = PhotoImport()
                                     }
                                 },
                                 colors = dclTextButtonColors()
                             ) { Text("Read it") }
-                            TextButton(onClick = { pasting = false; pasteText = "" }, colors = dclTextButtonColors()) { Text("Cancel") }
+                            TextButton(
+                                onClick = { pasting = false; pasteText = ""; photo = PhotoImport() },
+                                enabled = photo.canPick,
+                                colors = dclTextButtonColors()
+                            ) { Text("Cancel") }
                         }
                     }
                     splitAdvice?.let {

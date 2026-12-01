@@ -32,5 +32,6 @@ localProps.getProperty("kitPath")?.let { includeBuild(it) {
     dependencySubstitution {
         substitute(module("com.github.dougray.dugcanlift-kit-android:liftcore")).using(project(":liftcore"))
         substitute(module("com.github.dougray.dugcanlift-kit-android:liftmap")).using(project(":liftmap"))
+        substitute(module("com.github.dougray.dugcanlift-kit-android:liftocr")).using(project(":liftocr"))
     }
 } }
