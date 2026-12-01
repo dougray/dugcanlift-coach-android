@@ -6,6 +6,7 @@ import com.dugcanlift.kit.RecipeNutrition
 import com.dugcanlift.kit.ShoppingAmountFormat
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 import java.util.UUID
 
 /**
@@ -175,13 +176,24 @@ object CoachShoppingList {
      * The text an added item is stored as: "Chicken thigh, 600 g". A line with no amounts is its
      * name alone, which for a line that never parsed is the raw text as written. Text that never
      * parsed under a parsed name follows the amounts, joined with " + " -- "olive oil, 1 tbsp +
-     * olive oil" -- as the list prints it, so nothing the recipe said is dropped. The kit's
-     * `ShoppingList.addedItemText` on iOS, word for word.
+     * a splash of olive oil" -- as the list prints it, so nothing the recipe said is dropped,
+     * except unparsed text that only repeats the name (trimmed, any case): "1 tbsp olive oil" and
+     * a bare "olive oil" read "olive oil, 1 tbsp", as the kit's `ShoppingListText` prints the
+     * line (1.12.1). The kit's `ShoppingList.addedItemText` on iOS, word for word.
      */
     fun addedItemText(line: ShoppingLine): String {
         if (line.amounts.isEmpty()) return line.name
-        val parts = listOf(ShoppingAmountFormat.label(line.amounts)) + line.unparsed
+        val parts = listOf(ShoppingAmountFormat.label(line.amounts)) + unparsedBesidesName(line.name, line.unparsed)
         return "${line.name}, ${parts.joinToString(" + ")}"
+    }
+
+    /**
+     * [unparsed] without the text that only repeats [name], trimmed and in any case: the kit's
+     * `ShoppingListText` rule (1.12.1), which the screen line and an added item follow too.
+     */
+    fun unparsedBesidesName(name: String, unparsed: List<String>): List<String> {
+        val folded = name.trim().lowercase(Locale.ROOT)
+        return unparsed.filter { it.trim().lowercase(Locale.ROOT) != folded }
     }
 
     /**

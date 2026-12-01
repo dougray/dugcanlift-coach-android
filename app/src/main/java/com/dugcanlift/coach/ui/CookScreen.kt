@@ -87,6 +87,7 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDecoration
+import com.dugcanlift.coach.data.CookDayTotals
 import com.dugcanlift.coach.data.CookPlanEncoder
 import com.dugcanlift.coach.data.CookPlanWeek
 import com.dugcanlift.coach.data.PlanWeek
@@ -125,6 +126,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.ui.text.input.ImeAction
+import com.dugcanlift.kit.PlanDayTotals
 import com.dugcanlift.kit.RecipeNutrition
 import com.dugcanlift.kit.trimZeros
 import kotlinx.coroutines.Dispatchers
@@ -342,6 +344,8 @@ fun CookScreen(
                     clientName = clientName,
                     meals = weekMeals,
                     recipesById = recipesById,
+                    // The day totals read against this client's own goal, from their link.
+                    goal = CookDayTotals.goal(clients, clientId),
                     canPlan = clientId != null && library.recipes.isNotEmpty(),
                     roadPickCount = clientPicks.size,
                     dayColumns = AdaptiveLayout.planDayColumns(available),
@@ -790,6 +794,8 @@ private fun PlanList(
     /** This client's meals in [week], and only those. */
     meals: List<PlannedMeal>,
     recipesById: Map<String, Recipe>,
+    /** The client's own goal, or null: each day's totals read against it ([CookDayTotals]). */
+    goal: PlanDayTotals.Figures?,
     recipes: List<Recipe>,
     canPlan: Boolean,
     /** How many road picks this client has. They travel in the same link. */
@@ -889,6 +895,16 @@ private fun PlanList(
             Column(Modifier.padding(12.dp)) {
                 Text(formatShortDay(day), style = MaterialTheme.typography.titleSmall)
                 Text(day, style = MaterialTheme.typography.bodySmall)
+                // The day's calories and macros, or nothing: no meals, or none with nutrition.
+                // Secondary text, wrapped, never cut short -- no colour, no bar, no verdict.
+                CookDayTotals.lines(meals, day, recipesById, goal).forEach { line ->
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        softWrap = true
+                    )
+                }
                 CookPlanWeek.SLOTS.forEach { slot ->
                     HorizontalDivider(Modifier.padding(vertical = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

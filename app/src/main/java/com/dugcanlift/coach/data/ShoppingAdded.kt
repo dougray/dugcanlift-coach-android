@@ -183,13 +183,14 @@ data class ShownShoppingLine(
     /**
      * The line as the screen prints it -- the kit's `ShoppingListText` line without its box: the
      * name, then ", " and the amounts ([ShoppingAmountFormat]) with any unparsed text after them,
-     * joined with " + ". One formatter for the screen and the shared text.
+     * joined with " + ", leaving out unparsed text that only repeats the name, as the kit does
+     * (1.12.1). One rule for the screen and the shared text.
      */
     val text: String
         get() {
             val parts = buildList {
                 if (amounts.isNotEmpty()) add(ShoppingAmountFormat.label(amounts))
-                addAll(unparsed)
+                addAll(CoachShoppingList.unparsedBesidesName(name, unparsed))
             }.joinToString(" + ")
             return if (parts.isEmpty()) name else "$name, $parts"
         }
