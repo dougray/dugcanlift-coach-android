@@ -3,6 +3,7 @@ package com.dugcanlift.coach.data
 import com.dugcanlift.kit.IngredientParser
 import com.dugcanlift.kit.RecipeIngredient
 import com.dugcanlift.kit.RecipeNutrition
+import com.dugcanlift.kit.ShoppingAisle
 import com.dugcanlift.kit.ShoppingAmountFormat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -149,7 +150,14 @@ data class ShoppingLine(
     /** Keyed by unit, because "2 cups flour" and "100 g flour" cannot be added. Unrounded. */
     val amounts: Map<String, Double>,
     /** The raw text of lines the parser could not read a quantity from, kept so they still appear. */
-    val unparsed: List<String> = emptyList()
+    val unparsed: List<String> = emptyList(),
+    /**
+     * The aisle the line is filed under when the list is grouped. Derived each time the list is
+     * built, never stored, so the kit's table can improve without a migration. [ShoppingAisle.OTHER]
+     * unless some ingredient behind the line had a parsed item -- "Other is fine, a wrong aisle is
+     * not" -- and Canned & jarred when any of them was measured in cans or jars.
+     */
+    val aisle: ShoppingAisle = ShoppingAisle.OTHER
 )
 
 object CoachShoppingList {
@@ -204,6 +212,9 @@ object CoachShoppingList {
         val amounts = HashMap<String, MutableMap<String, Double>>()
         val names = HashMap<String, String>()
         val unparsed = HashMap<String, MutableList<String>>()
+        // The parsed unit of every ingredient behind a line that had a parsed item: what decides
+        // the line's aisle. A line with none files under Other.
+        val itemUnits = HashMap<String, MutableList<String?>>()
 
         for ((recipe, servings) in portions) {
             val factor = servings / recipe.safeServings
@@ -215,6 +226,7 @@ object CoachShoppingList {
                 val key = name.lowercase()
                 if (key.isEmpty()) continue
                 names.getOrPut(key) { name }
+                if (!ingredient.item.isNullOrBlank()) itemUnits.getOrPut(key) { mutableListOf() } += ingredient.unit
                 val quantity = ingredient.qty
                 val unit = ingredient.unit
                 if (quantity != null && unit != null) {
@@ -233,9 +245,21 @@ object CoachShoppingList {
                 key = key,
                 name = names.getValue(key),
                 amounts = amounts[key].orEmpty(),
-                unparsed = unparsed[key].orEmpty()
+                unparsed = unparsed[key].orEmpty(),
+                aisle = aisleOf(key, itemUnits[key].orEmpty())
             )
         }
+    }
+
+    /**
+     * One aisle for a line, even when it merges several ingredients: the kit's matcher on the key,
+     * given each contributing unit, so a can or jar on any of them makes it Canned & jarred ("1 can
+     * (14 oz) tomatoes" is not Produce). No contributor with a parsed item is Other.
+     */
+    private fun aisleOf(key: String, units: List<String?>): ShoppingAisle {
+        if (units.isEmpty()) return ShoppingAisle.OTHER
+        val aisles = units.map { ShoppingAisle.of(key, it) }
+        return if (ShoppingAisle.CANNED in aisles) ShoppingAisle.CANNED else aisles.first()
     }
 }
 

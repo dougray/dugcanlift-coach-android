@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material3.Switch
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -189,6 +191,8 @@ fun CookScreen(
     val cookPrefs = remember { context.getSharedPreferences("cook", android.content.Context.MODE_PRIVATE) }
     var weightUnit by remember { mutableStateOf(RecipeWeightUnit.fromKey(cookPrefs.getString("recipeWeightUnit", null))) }
     var doughForm by rememberSaveable(stateSaver = DoughFormSaver) { mutableStateOf(DoughForm.start(weightUnit.doughUnit)) }
+    // "Group by aisle": this device's choice, on until the coach turns it off. Not in a backup.
+    var groupByAisle by remember { mutableStateOf(cookPrefs.getBoolean(CoachShopping.GROUP_BY_AISLE_KEY, true)) }
 
     // Held here rather than inside the Plan section: each section is its own
     // subtree, so state living below would be torn down and rebuilt on every
@@ -434,9 +438,16 @@ fun CookScreen(
                         },
                         onRemove = { line -> line.addedItemId?.let { item -> editShopping { it.remove(item) } } },
                         onClearTicks = { clientId?.let { id -> editShopping { it.clearTicks(id) } } },
-                        onShare = { shareText(context, CoachShopping.text(shown), "Share this list") },
+                        grouped = groupByAisle,
+                        onGrouped = {
+                            groupByAisle = it
+                            cookPrefs.edit().putBoolean(CoachShopping.GROUP_BY_AISLE_KEY, it).apply()
+                        },
+                        onShare = { shareText(context, CoachShopping.text(shown, groupByAisle), "Share this list") },
                         onPrint = {
-                            TextPrintDocument.printText(context, "Shopping list, ${clientName.orEmpty()}", CoachShopping.text(shown))
+                            TextPrintDocument.printText(
+                                context, "Shopping list, ${clientName.orEmpty()}", CoachShopping.text(shown, groupByAisle)
+                            )
                         }
                     )
                 }
@@ -1272,6 +1283,8 @@ private fun ShoppingList(
     lines: List<ShownShoppingLine>,
     hasTicks: Boolean,
     columns: Int,
+    grouped: Boolean,
+    onGrouped: (Boolean) -> Unit,
     onAdd: (String) -> Unit,
     onToggle: (ShownShoppingLine) -> Unit,
     onNote: (ShownShoppingLine, String) -> Unit,
@@ -1381,17 +1394,42 @@ private fun ShoppingList(
                         OutlinedButton(onClick = onPrint, colors = dclOutlinedButtonColors(),
                             modifier = Modifier.semantics { contentDescription = "Print this list" }) { Text("Print") }
                     }
+                    // Per device, on by default; Share and Print follow it.
+                    Row(
+                        Modifier.wideButton(columns)
+                            .toggleable(value = grouped, role = Role.Switch, onValueChange = onGrouped)
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(CoachShopping.GROUP_BY_AISLE, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Switch(checked = grouped, onCheckedChange = null)
+                    }
                 }
                 Spacer(Modifier.height(4.dp))
             }
         }
         if (clientName != null && lines.isNotEmpty()) {
-            if (columns == 1) {
-                items(lines, key = { it.key }) { lineRow(it, Modifier) }
-            } else {
-                // Read down each column, as a list is, rather than across.
-                items(columnMajor(lines, columns), key = { row -> "shop-${row.first().key}" }) { row ->
-                    GridRow(row, columns, gap = 24f) { lineRow(it, Modifier) }
+            // One section per non-empty aisle, in the kit's order, each keeping the list's own
+            // order; or one untitled section when the switch is off. A line is the same row either
+            // way -- its tick, note, swipe and Remove do not know they were grouped.
+            CoachShopping.sections(lines, grouped).forEach { (aisle, shown) ->
+                if (aisle != null) {
+                    item(key = "aisle-${aisle.id}") {
+                        Text(
+                            aisle.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = DclAccentText,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() }
+                        )
+                    }
+                }
+                if (columns == 1) {
+                    items(shown, key = { it.key }) { lineRow(it, Modifier) }
+                } else {
+                    // Read down each column, as a list is, rather than across.
+                    items(columnMajor(shown, columns), key = { row -> "shop-${row.first().key}" }) { row ->
+                        GridRow(row, columns, gap = 24f) { lineRow(it, Modifier) }
+                    }
                 }
             }
             item(key = "shop-footer") {
