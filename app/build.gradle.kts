@@ -116,11 +116,11 @@ dependencies {
     implementation(libs.androidx.window)
     // Per-module JitPack coordinates, pinned exactly (never the repo-level one: from 1.11.0 that is
     // an aggregate that pulls liftmap and MapLibre into anything that names it).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:31fae355dbe9b521d2a11c2824db172389d748eb")
-    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:31fae355dbe9b521d2a11c2824db172389d748eb")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:983d0cb2af")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:983d0cb2af")
     // Import from a photo: Tesseract on the device (Tesseract4Android and the eng "fast" data, both
     // inside this module). No permission, no request; the release ships two ABIs (see buildTypes).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftocr:31fae355dbe9b521d2a11c2824db172389d748eb")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftocr:983d0cb2af")
     testImplementation(libs.junit)
     testImplementation(libs.json)
     testImplementation(libs.robolectric)
