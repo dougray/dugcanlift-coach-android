@@ -81,7 +81,7 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
 
     Dialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         HoldScreenOn()
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
