@@ -196,7 +196,13 @@ fun TrainScreen(
                     columns = columns,
                     onAdd = { editingId = Routine(name = "").id },
                     onEdit = { editingId = it.id },
-                    onDelete = { confirmingDelete = it }
+                    onDelete = { confirmingDelete = it },
+                    // A copy saved at once under the kit's copy name, then its editor: Cancel keeps it.
+                    onDuplicate = { routine ->
+                        runCatching { train.duplicate(routine.id) }
+                            .onSuccess { copy -> revision++; copy?.let { editingId = it.id } }
+                            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the copy. Nothing was changed.") } }
+                    }
                 )
 
                 TrainSection.SCHEDULE -> {
@@ -338,7 +344,8 @@ private fun RoutineList(
     columns: Int,
     onAdd: () -> Unit,
     onEdit: (Routine) -> Unit,
-    onDelete: (Routine) -> Unit
+    onDelete: (Routine) -> Unit,
+    onDuplicate: (Routine) -> Unit
 ) {
     Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a routine") }
     Spacer(Modifier.height(12.dp))
@@ -377,6 +384,11 @@ private fun RoutineList(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onEdit(routine) }, colors = dclOutlinedButtonColors()) { Text("Edit") }
+                    TextButton(
+                        onClick = { onDuplicate(routine) },
+                        modifier = Modifier.semantics { contentDescription = "Duplicate ${routine.name.ifBlank { "Untitled" }}" },
+                        colors = dclTextButtonColors()
+                    ) { Text("Duplicate") }
                     TextButton(onClick = { onDelete(routine) }, colors = dclTextButtonColors()) { Text("Delete") }
                 }
             }
