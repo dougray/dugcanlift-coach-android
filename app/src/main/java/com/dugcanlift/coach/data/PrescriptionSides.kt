@@ -1,5 +1,7 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.kit.Effort
+import com.dugcanlift.kit.EffortScale
 import com.dugcanlift.kit.trimZeros
 import java.text.NumberFormat
 import java.util.Locale
@@ -113,7 +115,7 @@ object PrescriptionSides {
      * pounds, and to one decimal here rather than rounded whole, because 22.5 kg
      * is an ordinary dumbbell.
      */
-    fun prescriptionText(set: PrescribedSet): String {
+    fun prescriptionText(set: PrescribedSet, effort: EffortScale = EffortScale.RPE): String {
         val bits = mutableListOf<String>()
         val kg = set.targetWeightKg
         val reps = set.targetReps
@@ -127,7 +129,7 @@ object PrescriptionSides {
             val minutes = sec / 60
             bits += if (minutes > 0) "$minutes:${(sec % 60).toString().padStart(2, '0')}" else "${sec}s"
         }
-        set.targetRpe?.let { bits += "@${it.trimZeros()}" }
+        set.targetRpe?.let { bits += Effort.inline(it, effort) }
         return bits.joinToString(" · ").ifEmpty { "as written" }
     }
 
@@ -138,11 +140,11 @@ object PrescriptionSides {
      * The same, with the side it names and then its kind: "30 × 8 L", "50 × 10 drop",
      * "30 × 12 L drop". Nothing added for both, or straight.
      */
-    fun setText(set: PrescribedSet): String =
-        prescriptionText(set) + (set.side?.let { " ${it.short}" } ?: "") + kindSuffix(set)
+    fun setText(set: PrescribedSet, effort: EffortScale = EffortScale.RPE): String =
+        prescriptionText(set, effort) + (set.side?.let { " ${it.short}" } ?: "") + kindSuffix(set)
 
     /** A set's numbers and its kind, without its side -- the each-side line's unit, where the side is said once for the exercise. */
-    private fun plainSetText(set: PrescribedSet): String = prescriptionText(set) + kindSuffix(set)
+    private fun plainSetText(set: PrescribedSet, effort: EffortScale): String = prescriptionText(set, effort) + kindSuffix(set)
 
     /** Sets compare on what they prescribe, not on keys a newer writer added. */
     private fun same(a: PrescribedSet, b: PrescribedSet) = a.copy(unknownKeys = null) == b.copy(unknownKeys = null)
@@ -157,21 +159,21 @@ object PrescriptionSides {
      * "3 × 30 × 8 each side + 1 L", "60 × 8, 60 × 8, 40 × 10 R". An exercise
      * with no side anywhere reads as a plain list, as it always would.
      */
-    fun summary(exercise: RoutineExercise): String {
+    fun summary(exercise: RoutineExercise, effort: EffortScale = EffortScale.RPE): String {
         val sets = exercise.sets
         if (sets.isEmpty()) return "no sets yet"
         val plain = sets.filter { it.side == null }
-        if (!exercise.eachSide || plain.isEmpty()) return listText(sets, ::setText)
+        if (!exercise.eachSide || plain.isEmpty()) return listText(sets) { setText(it, effort) }
 
-        val plainText = listText(plain, ::plainSetText)
-        val sameText = if (plain.all { same(it, plain[0]) }) plainSetText(plain[0]) else null
+        val plainText = listText(plain) { plainSetText(it, effort) }
+        val sameText = if (plain.all { same(it, plain[0]) }) plainSetText(plain[0], effort) else null
 
         // The named extras, grouped by what they say, in the order they appear.
         data class Group(val side: SetSide, val text: String, val kind: String, var count: Int)
         val groups = mutableListOf<Group>()
         sets.forEach { s ->
             val side = s.side ?: return@forEach
-            val text = prescriptionText(s)
+            val text = prescriptionText(s, effort)
             val kind = kindSuffix(s)
             groups.firstOrNull { it.side == side && it.text == text && it.kind == kind }?.let { it.count++ }
                 ?: groups.add(Group(side, text, kind, 1))

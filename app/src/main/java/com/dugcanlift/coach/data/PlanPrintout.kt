@@ -1,6 +1,7 @@
 package com.dugcanlift.coach.data
 
 import com.dugcanlift.kit.DayKey
+import com.dugcanlift.kit.EffortScale
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -49,7 +50,8 @@ object PlanPrintout {
         week: PlanWeek,
         clientId: String,
         sessions: List<ScheduledSession>,
-        routines: List<Routine>
+        routines: List<Routine>,
+        effort: EffortScale = EffortScale.RPE
     ): List<Day> {
         val byId = routines.associateBy { it.id }
         val mine = sessions.filter { it.clientId == clientId }
@@ -64,7 +66,7 @@ object PlanPrintout {
                     routine.exercises.map { exercise ->
                         Exercise(
                             name = exerciseName(exercise),
-                            prescription = PrescriptionSides.summary(exercise),
+                            prescription = PrescriptionSides.summary(exercise, effort),
                             note = exercise.note?.takeIf { it.isNotBlank() }
                         )
                     }

@@ -2,6 +2,7 @@ package com.dugcanlift.coach.data
 
 import com.dugcanlift.kit.DayKey
 import com.dugcanlift.kit.ShareSide
+import com.dugcanlift.kit.TapeSite
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -340,7 +341,12 @@ data class TrainingDay(
     /** A day's `o`, in start order. A day holding only this is still a day. */
     val outdoor: List<OutdoorActivity> = emptyList(),
     /** A day's `fx`: saturated fat, sugar and sodium with their coverage. Null when none was recorded. */
-    val nutrientTotals: DayNutrientTotals? = null
+    val nutrientTotals: DayNutrientTotals? = null,
+    /**
+     * A day's `tm`: tape measurements, inches, by site -- see [Tape]. Empty when none was taken. A
+     * day holding only this is still a day, but not a session and not food: it is in no count.
+     */
+    val tape: Map<TapeSite, Double> = emptyMap()
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("dayKey", dayKey)
@@ -357,6 +363,7 @@ data class TrainingDay(
         put("foodEntries", JSONArray(foodEntries.map { it.toJson() }))
         put("outdoor", JSONArray(outdoor.map { it.toJson() }))
         nutrientTotals?.let { put("nutrientTotals", it.toJson()) }
+        Tape.toJson(tape)?.let { put("tape", it) }
     }
 
     companion object {
@@ -374,7 +381,8 @@ data class TrainingDay(
             sets = json.optJSONArray("sets")?.let { arr -> (0 until arr.length()).map { ExerciseSet.fromJson(arr.getJSONObject(it)) } }.orEmpty(),
             foodEntries = json.optJSONArray("foodEntries")?.let { arr -> (0 until arr.length()).map { ClientFoodEntry.fromJson(arr.getJSONObject(it)) } }.orEmpty(),
             outdoor = json.optObjectList("outdoor", OutdoorActivity::fromJson),
-            nutrientTotals = DayNutrientTotals.fromJson(json.optJSONObject("nutrientTotals"))
+            nutrientTotals = DayNutrientTotals.fromJson(json.optJSONObject("nutrientTotals")),
+            tape = Tape.fromJson(json.opt("tape"))
         )
     }
 }

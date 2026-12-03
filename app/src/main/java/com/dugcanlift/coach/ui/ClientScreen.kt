@@ -58,6 +58,8 @@ import com.dugcanlift.coach.data.PlanLog
 import com.dugcanlift.coach.data.SentPlan
 import com.dugcanlift.coach.data.SentPlanRepository
 import com.dugcanlift.coach.data.SetSide
+import com.dugcanlift.coach.data.EffortStore
+import com.dugcanlift.coach.data.Tape
 import com.dugcanlift.coach.data.LastRoute
 import com.dugcanlift.coach.data.OutdoorBest
 import com.dugcanlift.coach.data.RemovalOutcome
@@ -78,6 +80,7 @@ import com.dugcanlift.coach.ui.theme.DclMuted
 import com.dugcanlift.coach.ui.theme.dclCardBorder
 import com.dugcanlift.coach.ui.theme.dclOutlinedButtonColors
 import com.dugcanlift.coach.ui.theme.dclTextButtonColors
+import com.dugcanlift.kit.EffortScale
 import com.dugcanlift.kit.OutdoorShare
 import com.dugcanlift.liftmap.MapBounds
 import com.dugcanlift.liftmap.RouteMap
@@ -219,6 +222,9 @@ private fun ClientDetailContent(
 ) {
     val today = remember { DayKey.today() }
     val unit = client.displayUnit
+    // Connect's "Show effort as RIR": how a logged set and a Booked row say effort. Display only.
+    val context = LocalContext.current
+    val effort by remember(context) { EffortStore.get(context) }.scale.collectAsState()
 
     // Past MAX_CONTENT_DP the page stops growing and centres, so text lines stay readable.
     val contentWidth = AdaptiveLayout.clientContentWidth(paneWidth.value).dp
@@ -294,14 +300,15 @@ private fun ClientDetailContent(
     // page draws what it returns and decides nothing of its own. Absent entirely for a client
     // never sent a plan: plans sent before this existed cannot be reconstructed, and a line saying
     // so is a line every coach reads once and never again.
-    val booked = remember(client, sentPlans, today) {
+    val booked = remember(client, sentPlans, today, effort) {
         PlanLog.compare(
             clientId = client.id,
             sentPlans = sentPlans,
             days = client.days.associateBy { it.dayKey },
             coverage = client.coveredFrom?.let { from -> client.coveredTo?.let { from to it } },
             unit = unit,
-            today = today
+            today = today,
+            effort = effort
         )
     }
     var bookedByLift by rememberSaveable(client.id) { mutableStateOf(false) }
@@ -310,6 +317,10 @@ private fun ClientDetailContent(
     val sessionDays = remember(client) { client.days.filter { it.sets.isNotEmpty() || it.outdoor.isNotEmpty() }.sortedByDescending { it.dayKey } }
     val recentOutdoor = remember(client) { recentOutdoorDays(client.days) }
     val hasOutdoor = client.lastRoute != null || client.outdoorBests != null || recentOutdoor.isNotEmpty()
+
+    // Tape measurements, beside body weight, when any day the client sent has them. The date is the
+    // reader's short date, as the chart axes write one.
+    val tapeLines = remember(client, unit) { Tape.lines(client.days, unit) { formatShortDay(it) } }
 
     val volumeSection: @Composable () -> Unit = {
         SectionTitle("Training Volume")
@@ -457,6 +468,7 @@ private fun ClientDetailContent(
             item { Column(wide) { volumeSection() } }
             item { Column(wide) { fuelSection(true) } }
             item { Column(wide) { bodyweightSection() } }
+            if (tapeLines.isNotEmpty()) item { Column(wide) { TapeCard(tapeLines) } }
             item { Column(wide) { e1rmHeading() } }
             items(e1rmByLift, key = { it.key }) { lift ->
                 Column(wide) { liftChart(lift) }
@@ -482,7 +494,10 @@ private fun ClientDetailContent(
             // with eight lifts does not leave the left column empty for a whole screen.
             item {
                 Row(wide, verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) { bodyweightSection() }
+                    Column(Modifier.weight(1f)) {
+                        bodyweightSection()
+                        if (tapeLines.isNotEmpty()) TapeCard(tapeLines)
+                    }
                     Column(Modifier.weight(1f)) {
                         e1rmHeading()
                         e1rmByLift.firstOrNull()?.let { lift -> liftChart(lift) }
@@ -598,7 +613,7 @@ private fun ClientDetailContent(
         }
         items(sessionDays, key = { it.dayKey }) { day ->
             Column(wide) {
-                DayLogCard(day = day, unit = unit)
+                DayLogCard(day = day, unit = unit, effort = effort)
                 HorizontalDivider()
             }
         }
@@ -902,7 +917,7 @@ private fun TableRow(cells: List<String>, bold: Boolean = false, modifier: Modif
 }
 
 @Composable
-private fun DayLogCard(day: TrainingDay, unit: String, modifier: Modifier = Modifier) {
+private fun DayLogCard(day: TrainingDay, unit: String, effort: EffortScale, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable(day.dayKey) { mutableStateOf(false) }
 
     Column(
@@ -927,7 +942,7 @@ private fun DayLogCard(day: TrainingDay, unit: String, modifier: Modifier = Modi
 
         if (expanded) {
             Spacer(modifier = Modifier.height(8.dp))
-            day.sets.forEach { set -> SetLine(set = set, unit = unit) }
+            day.sets.forEach { set -> SetLine(set = set, unit = unit, effort = effort) }
             day.outdoor.forEach { activity ->
                 Text(
                     text = "${outdoorTypeLabel(activity.type) ?: "Activity"} · ${activitySummary(activity, distanceUnitFor(unit))}",
@@ -948,13 +963,30 @@ private fun DayLogCard(day: TrainingDay, unit: String, modifier: Modifier = Modi
 }
 
 @Composable
-private fun SetLine(set: ExerciseSet, unit: String, modifier: Modifier = Modifier) {
+private fun SetLine(set: ExerciseSet, unit: String, effort: EffortScale, modifier: Modifier = Modifier) {
     Text(
-        text = formatSetLine(set, unit),
+        text = formatSetLine(set, unit, effort),
         style = MaterialTheme.typography.bodyMedium,
         color = if (set.isWarmup) DclMuted else MaterialTheme.colorScheme.onSurface,
         modifier = modifier.padding(vertical = 2.dp)
     )
+}
+
+/**
+ * A client's tape measurements: the latest per site and the earliest beside it, in their unit
+ * ([Tape.lines]). Shown, never graded -- plain text in the ordinary text style, with nothing saying
+ * which way a measurement went, and no roster column anywhere.
+ */
+@Composable
+private fun TapeCard(lines: List<String>) {
+    SectionTitle("Tape measurements")
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), border = dclCardBorder()) {
+        Column(Modifier.padding(16.dp)) {
+            lines.forEach { line ->
+                Text(text = line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp))
+            }
+        }
+    }
 }
 
 @Composable

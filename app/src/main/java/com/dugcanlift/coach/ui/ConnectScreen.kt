@@ -4,6 +4,11 @@ import com.dugcanlift.coach.ui.adaptive.BackArrowButton
 
 import com.dugcanlift.coach.data.AppAppearance
 import com.dugcanlift.coach.data.AppearanceStore
+import com.dugcanlift.coach.data.EffortStore
+import com.dugcanlift.kit.EffortScale
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Row
@@ -106,6 +111,8 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
     val appearanceStore = remember { AppearanceStore.get(context) }
     val appearance by appearanceStore.appearance.collectAsState()
+    val effortStore = remember { EffortStore.get(context) }
+    val effort by effortStore.scale.collectAsState()
 
     var coachName by remember { mutableStateOf(prefs.getString(PREF_COACH_NAME, "") ?: "") }
     var coachEmail by remember { mutableStateOf(prefs.getString(PREF_COACH_EMAIL, "") ?: "") }
@@ -212,6 +219,30 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
             }
             Text(
                 "System follows your phone's light or dark setting.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // How effort reads on every screen here: a client's logged sets, Booked, the workout
+            // cards and the printout. Only the words change; what is stored and sent stays RPE.
+            Text("Training", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = effort == EffortScale.RIR,
+                        role = Role.Switch,
+                        onValueChange = { effortStore.set(if (it) EffortScale.RIR else EffortScale.RPE) }
+                    ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Show effort as RIR", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Switch(checked = effort == EffortScale.RIR, onCheckedChange = null)
+            }
+            Text(
+                EffortStore.FOOTER,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

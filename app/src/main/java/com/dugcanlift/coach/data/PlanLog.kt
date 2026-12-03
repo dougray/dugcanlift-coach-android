@@ -1,6 +1,8 @@
 package com.dugcanlift.coach.data
 
 import com.dugcanlift.kit.DayKey
+import com.dugcanlift.kit.Effort
+import com.dugcanlift.kit.EffortScale
 import com.dugcanlift.kit.trimZeros
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -420,7 +422,7 @@ object PlanLog {
      *
      * Blank stays blank. `[null, 5]` is "5 reps", never "0 × 5".
      */
-    fun setText(set: PlanSet, unit: String): String {
+    fun setText(set: PlanSet, unit: String, effort: EffortScale = EffortScale.RPE): String {
         val bits = mutableListOf<String>()
         val weight = set.weightLb
         val reps = set.reps
@@ -435,13 +437,13 @@ object PlanLog {
             val minutes = total / 60
             bits += if (minutes > 0) "$minutes:${pad2(total % 60)}" else "${total}s"
         }
-        set.rpe?.let { bits += "@${it.trimZeros()}" }
+        set.rpe?.let { bits += Effort.inline(it, effort) }
         return bits.joinToString(" · ").ifEmpty { "as written" }
     }
 
     /** The same set, said. `×` is the only difference that matters: read out it is the name of a
      *  character, and "225 by 5" is what a trainer says aloud anyway. */
-    fun spokenSetText(set: PlanSet, unit: String): String {
+    fun spokenSetText(set: PlanSet, unit: String, effort: EffortScale = EffortScale.RPE): String {
         val bits = mutableListOf<String>()
         val weight = set.weightLb
         val reps = set.reps
@@ -456,7 +458,7 @@ object PlanLog {
             val minutes = total / 60
             bits += if (minutes > 0) "$minutes:${pad2(total % 60)}" else "${total}s"
         }
-        set.rpe?.let { bits += "@${it.trimZeros()}" }
+        set.rpe?.let { bits += Effort.inline(it, effort) }
         return bits.joinToString(", ").ifEmpty { "as written" }
     }
 
@@ -486,17 +488,17 @@ object PlanLog {
      * the asked row: if they did three of four sets, Coach cannot say which one they dropped, so
      * it does not.
      */
-    fun setGroups(sets: List<PlanSet>, unit: String): List<SetGroup> {
+    fun setGroups(sets: List<PlanSet>, unit: String, effort: EffortScale = EffortScale.RPE): List<SetGroup> {
         if (sets.none { it.side != null }) {
             if (sets.isEmpty()) return emptyList()
-            return listOf(SetGroup("", sets.joinToString(" · ") { setText(it, unit) },
-                sets.joinToString(", ") { spokenSetText(it, unit) }))
+            return listOf(SetGroup("", sets.joinToString(" · ") { setText(it, unit, effort) },
+                sets.joinToString(", ") { spokenSetText(it, unit, effort) }))
         }
         return SERIES.mapNotNull { side ->
             val mine = sets.filter { it.side == side }
             if (mine.isEmpty()) null
-            else SetGroup(side?.short ?: "Both", mine.joinToString(" · ") { setText(it, unit) },
-                mine.joinToString(", ") { spokenSetText(it, unit) })
+            else SetGroup(side?.short ?: "Both", mine.joinToString(" · ") { setText(it, unit, effort) },
+                mine.joinToString(", ") { spokenSetText(it, unit, effort) })
         }
     }
 
@@ -596,7 +598,8 @@ object PlanLog {
         logged: PlanExercise?,
         unit: String,
         substituted: Boolean,
-        absentWord: String
+        absentWord: String,
+        effort: EffortScale = EffortScale.RPE
     ): ExerciseLines {
         val side = sideLine(asked, logged)
         val askedSets = asked.sets
@@ -619,8 +622,8 @@ object PlanLog {
             // already says the session was not logged, and repeating the prescription under every
             // lift of a missed day turns a fact into a recital of what someone did not do.
             asked = if (logged != null && askedSets.isNotEmpty())
-                SetRow("Asked", setGroups(askedSets, unit), if (asked.eachSide) " each side" else "") else null,
-            logged = if (logged != null) SetRow("Logged", setGroups(loggedSets, unit), "") else null
+                SetRow("Asked", setGroups(askedSets, unit, effort), if (asked.eachSide) " each side" else "") else null,
+            logged = if (logged != null) SetRow("Logged", setGroups(loggedSets, unit, effort), "") else null
         )
     }
 
@@ -642,7 +645,7 @@ object PlanLog {
      *      labelled.
      * Never by position: a client who skips the second exercise would shift every pairing after it.
      */
-    private fun joinExercises(asked: List<PlanExercise>, logged: List<PlanExercise>, unit: String): Joined {
+    private fun joinExercises(asked: List<PlanExercise>, logged: List<PlanExercise>, unit: String, effort: EffortScale): Joined {
         val remaining = logged.toMutableList()
         fun take(predicate: (PlanExercise) -> Boolean): PlanExercise? {
             val i = remaining.indexOfFirst(predicate)
@@ -659,7 +662,7 @@ object PlanLog {
             // A pair whose keys differ was found on the second pass: same name, other equipment.
             exercises = asked.mapIndexed { i, ex ->
                 val match = matched[i]
-                pairLines(ex, match, unit, match != null && match.key != ex.key, "not logged")
+                pairLines(ex, match, unit, match != null && match.key != ex.key, "not logged", effort)
             },
             // Working sets are the claim everywhere else here, so a lift nobody asked for that came
             // back as warmups alone is not "0 sets" on screen.
@@ -922,6 +925,8 @@ object PlanLog {
      * @param unit the client's display unit; both rows convert from pounds through it.
      * @param weeks how far back to look -- eight, the Weeks table's own window, so the card and the
      *   table look at the same stretch.
+     * @param effort how effort reads on both rows, "@8" or "RIR 2" (Connect's setting). The stored
+     *   payload and the wire stay RPE either way.
      */
     fun compare(
         clientId: String,
@@ -930,7 +935,8 @@ object PlanLog {
         coverage: Pair<String, String>?,
         unit: String,
         today: String = DayKey.today(),
-        weeks: Int = 8
+        weeks: Int = 8,
+        effort: EffortScale = EffortScale.RPE
     ): Result {
         val display = if (unit == "kg") "kg" else "lb"
         val from = shiftKey(today, -(7 * weeks - 1))
@@ -1023,7 +1029,7 @@ object PlanLog {
                     else -> ""
                 }
                 val joined = when (state) {
-                    "logged" -> joinExercises(booking.exercises, loggedIn(day), display)
+                    "logged" -> joinExercises(booking.exercises, loggedIn(day), display, effort)
                     "notBooked" -> Joined(
                         emptyList(),
                         loggedIn(day).filter { it.sets.isNotEmpty() }.map(::alsoLogged)
@@ -1056,7 +1062,7 @@ object PlanLog {
                     meals = meals,
                     foodContext = if (meals.isNotEmpty() && food != null) foodContext(food) else null,
                     booked = if (state == "logged") emptyList()
-                    else booking.exercises.map { pairLines(it, null, display, false, word) }
+                    else booking.exercises.map { pairLines(it, null, display, false, word, effort) }
                 )
             }.sortedBy { it.key }
 
