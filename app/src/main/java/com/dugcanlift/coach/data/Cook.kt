@@ -100,6 +100,24 @@ data class Recipe(
 }
 
 /**
+ * Duplicate (Cook week tools, spec 31): a new record with [id] and [name] and everything else this
+ * recipe stores -- servings, lines, steps, nutrition, weight, tags, and the keys this app has no
+ * field for (a source's credit, its minutes, its transcript), which ride in [Recipe.unknownKeys]
+ * and [Recipe.nutritionUnknownKeys] and are copied as new objects so the two never share one. The
+ * name is the kit's `CopyName.next`, chosen by the caller ([CookRepository.duplicate]). Nothing that
+ * books the recipe is copied: planned meals, shopping lines and sent plans name the original.
+ */
+fun Recipe.duplicated(id: String, name: String): Recipe = copy(
+    id = id,
+    name = name,
+    rawIngredients = rawIngredients.toList(),
+    steps = steps.toList(),
+    tags = tags.toList(),
+    nutritionUnknownKeys = nutritionUnknownKeys?.deepCopy(),
+    unknownKeys = unknownKeys?.deepCopy()
+)
+
+/**
  * A box of lines as the recipe editor's Save stores it: one entry a line, each trimmed, blank ones
  * left out, nothing else touched. The raw text is the contract -- [Recipe.parsedIngredients] reads
  * it when a quantity is needed -- so anything that writes a recipe (the editor, Dough's Save as
@@ -187,6 +205,14 @@ object CoachShoppingList {
      * two servings does -- the two cannot disagree (spec section 1.1).
      */
     fun build(recipe: Recipe, servings: Double): List<ShoppingLine> = aggregate(listOf(recipe to servings))
+
+    /**
+     * Several recipes, each at its own servings, as one set of lines: "Add all to the list" (Cook
+     * week tools, spec 30). The same [aggregate] as the plan's list and "Add ingredients", so one
+     * portion gives exactly the lines [build] (recipe, servings) gives, and two recipes that both
+     * use onions give one onion line.
+     */
+    fun build(portions: List<Pair<Recipe, Double>>): List<ShoppingLine> = aggregate(portions)
 
     /**
      * The text an added item is stored as: "Chicken thigh, 600 g". A line with no amounts is its

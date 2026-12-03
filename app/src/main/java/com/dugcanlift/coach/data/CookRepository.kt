@@ -1,6 +1,8 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.kit.CopyName
 import java.io.File
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -118,6 +120,46 @@ class CookRepository(root: File) {
             current.recipes.filterNot { it.id == id },
             current.meals.filterNot { it.recipeId == id }
         )
+    }
+
+    /**
+     * Duplicate (spec 31): a copy of recipe [id] under a new id and the kit's copy name
+     * ("Turkey chili copy"), saved at once and returned so its editor can open on it. Null when
+     * there is no such recipe. Nothing that books the original -- a planned meal, a shopping line,
+     * a sent plan -- is copied.
+     */
+    fun duplicate(id: String, newId: String = UUID.randomUUID().toString()): Recipe? {
+        val current = load()
+        if (current.isUnreadable) throw current.unreadable!!
+        val original = current.recipes.firstOrNull { it.id == id } ?: return null
+        val copy = original.duplicated(newId, CopyName.next(original.name, current.recipes.map { it.name }))
+        save(current.recipes + copy, current.meals)
+        return copy
+    }
+
+    /**
+     * Several bookings in one write: Fill this week's Add. All of them or none of them -- a
+     * read-modify-write like every other here, refusing an unreadable file.
+     */
+    fun addMeals(meals: List<PlannedMeal>) {
+        if (meals.isEmpty()) return
+        val current = load()
+        if (current.isUnreadable) throw current.unreadable!!
+        val ids = meals.map { it.id }.toSet()
+        save(current.recipes, current.meals.filterNot { it.id in ids } + meals)
+    }
+
+    /**
+     * Moves planned meal [id] to [day] at [slot] ([CookPlanWeek.move]). Returns the moved meal, or
+     * null when nothing changed -- no such meal, or its own slot -- and then nothing is written.
+     */
+    fun moveMeal(id: String, day: String, slot: String): PlannedMeal? {
+        val current = load()
+        if (current.isUnreadable) throw current.unreadable!!
+        val moved = CookPlanWeek.move(current.meals, id, day, slot)
+        if (moved === current.meals) return null
+        save(current.recipes, moved)
+        return moved.firstOrNull { it.id == id }
     }
 
     fun upsertMeal(meal: PlannedMeal) {

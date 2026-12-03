@@ -268,6 +268,27 @@ object CoachShopping {
     /** The Add ingredients action's line when there is nobody to add for. */
     const val NO_CLIENTS_LINE = "Add a client first."
 
+    /** Under a selected tag chip (not All): every recipe shown, to one list. The spec's words. */
+    const val ADD_ALL = "Add all to the list"
+
+    /** The line under a disabled Add all (and Add ingredients): nobody to add for. Null when there is someone. */
+    fun noClientLine(clients: List<Client>): String? = if (clients.isEmpty()) NO_CLIENTS_LINE else null
+
+    /** Beside a recipe in Add all that adds nothing. */
+    const val NO_INGREDIENTS = "No ingredients"
+
+    /** Add all's second line: "Thanksgiving · 5 recipes" / "Thanksgiving · 1 recipe". */
+    fun addAllHeading(tag: String, count: Int): String =
+        "$tag \u00B7 $count ${if (count == 1) "recipe" else "recipes"}"
+
+    /**
+     * What Add all adds: the recipes shown, each at its stepper's servings, as one aggregate
+     * ([CoachShoppingList.build]), each line stored as [CoachShoppingList.addedItemText] exactly as
+     * "Add ingredients" stores one. They never merge with what is already on the list.
+     */
+    fun addAllTexts(portions: List<Pair<Recipe, Double>>): List<String> =
+        CoachShoppingList.build(portions).map(CoachShoppingList::addedItemText)
+
     /** The stepper's rule: by 0.5, never below 0.5. */
     const val SERVINGS_STEP = 0.5
 
