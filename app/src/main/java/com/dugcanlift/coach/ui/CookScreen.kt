@@ -90,6 +90,7 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDecoration
 import com.dugcanlift.coach.data.CookDayTotals
+import com.dugcanlift.coach.data.FillWeekInput
 import com.dugcanlift.coach.data.CookPlanEncoder
 import com.dugcanlift.coach.data.CookPlanWeek
 import com.dugcanlift.coach.data.PlanWeek
@@ -246,6 +247,10 @@ fun CookScreen(
     var cookingId by rememberSaveable { mutableStateOf<String?>(null) }
     // The recipe whose "Add ingredients to the list" is open, by id.
     var addingIngredientsId by rememberSaveable { mutableStateOf<String?>(null) }
+    // "Add all to the list" open over the recipes the chip and search leave shown.
+    var addingAll by rememberSaveable { mutableStateOf(false) }
+    // Fill this week open for the plan's client.
+    var filling by rememberSaveable { mutableStateOf(false) }
 
     // One edit to the shopping list, written at once like every other Cook write.
     val editShopping: ((ShoppingState) -> ShoppingState) -> Unit = { edit ->
@@ -362,7 +367,14 @@ fun CookScreen(
                     onPrint = { TextPrintDocument.printText(context, it.name.ifBlank { "Recipe" }, recipeText(it)) },
                     // To the plan's client; with no clients at all the action is off.
                     canAddIngredients = clients.isNotEmpty(),
-                    onAddIngredients = { addingIngredientsId = it.id }
+                    onAddIngredients = { addingIngredientsId = it.id },
+                    // A copy saved at once under the kit's copy name, then its editor: Cancel keeps it.
+                    onDuplicate = { recipe ->
+                        runCatching { cook.duplicate(recipe.id) }
+                            .onSuccess { copy -> revision++; copy?.let { editingId = it.id } }
+                            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the copy. Nothing was changed.") } }
+                    },
+                    onAddAll = { addingAll = true }
                 )
 
                 CookSection.PLAN -> PlanList(
@@ -389,6 +401,14 @@ fun CookScreen(
                     },
                     recipes = library.recipes,
                     onRemove = { cook.deleteMeal(it.id); revision++ },
+                    // A move by the Move dialog or a drop: only its day and meal change.
+                    onMove = { mealId, day, slot ->
+                        val moved = runCatching { cook.moveMeal(mealId, day, slot) }.getOrNull()
+                        if (moved != null) revision++
+                        moved
+                    },
+                    fillLine = FillWeekInput.disabledLine(clients, clientId, library.recipes),
+                    onFill = { filling = true },
                     onSend = {
                         // The client's own id is the plan's `l`: the decoder
                         // refuses a fragment addressed to anyone else, which is
@@ -590,6 +610,50 @@ fun CookScreen(
         )
     }
 
+    if (addingAll) {
+        val tag = RecipeTags.selection(selectedTag, RecipeTags.chips(library.recipes.map { it.tags }))
+        val shownForAll = recipesShown(library.recipes, recipeQuery, tag)
+        if (tag == null || shownForAll.isEmpty()) {
+            addingAll = false
+        } else {
+            AddAllDialog(
+                tag = tag,
+                recipes = shownForAll,
+                clients = clients,
+                selectedClientId = planClientId,
+                onPickClient = { planClientId = it },
+                onDismiss = { addingAll = false },
+                onAdd = { id, texts ->
+                    addingAll = false
+                    editShopping { it.add(id, texts, System.currentTimeMillis()) }
+                    scope.launch { snackbar.showSnackbar(CoachShopping.addedMessage(texts.size)) }
+                }
+            )
+        }
+    }
+
+    if (filling) {
+        val fillClient = clients.firstOrNull { it.id == planClientId }
+        if (fillClient == null) {
+            filling = false
+        } else {
+            FillWeekDialog(
+                client = fillClient,
+                clients = clients,
+                week = PlanWeek(weekStart),
+                recipes = library.recipes,
+                meals = library.meals,
+                onCancel = { filling = false },
+                onAdd = { booked ->
+                    // One write, every meal or none.
+                    runCatching { cook.addMeals(booked) }
+                        .onSuccess { filling = false; revision++ }
+                        .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the plan. Nothing was changed.") } }
+                }
+            )
+        }
+    }
+
     if (confirmingClearPicks) {
         val name = clients.firstOrNull { it.id == planClientId }?.name ?: "this client"
         AlertDialog(
@@ -655,7 +719,9 @@ private fun RecipeList(
     onShare: (Recipe) -> Unit,
     onPrint: (Recipe) -> Unit,
     canAddIngredients: Boolean,
-    onAddIngredients: (Recipe) -> Unit
+    onAddIngredients: (Recipe) -> Unit,
+    onDuplicate: (Recipe) -> Unit,
+    onAddAll: () -> Unit
 ) {
     Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a recipe") }
     Spacer(Modifier.height(12.dp))
@@ -706,6 +772,21 @@ private fun RecipeList(
     }
 
     val shown = recipesShown(recipes, query, selectedTag)
+    // A collection is a tag (spec 30): under a selected chip, every recipe shown goes to one list.
+    if (selectedTag != null) {
+        TextButton(
+            onClick = onAddAll,
+            enabled = canAddIngredients && shown.isNotEmpty(),
+            colors = dclTextButtonColors()
+        ) { Text(CoachShopping.ADD_ALL) }
+        if (!canAddIngredients) {
+            Text(
+                CoachShopping.NO_CLIENTS_LINE,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
     if (shown.isEmpty()) {
         Text("No recipe matches \"${query.trim()}\".", style = MaterialTheme.typography.bodyMedium)
         return
@@ -738,6 +819,11 @@ private fun RecipeList(
                         modifier = Modifier.semantics { contentDescription = "Share $name" },
                         colors = dclTextButtonColors()
                     ) { Text("Share") }
+                    TextButton(
+                        onClick = { onDuplicate(recipe) },
+                        modifier = Modifier.semantics { contentDescription = "Duplicate $name" },
+                        colors = dclTextButtonColors()
+                    ) { Text("Duplicate") }
                     TextButton(
                         onClick = { onPrint(recipe) },
                         modifier = Modifier.semantics { contentDescription = "Print $name" },
@@ -894,8 +980,23 @@ private fun PlanList(
     onBook: (Recipe, String, String) -> Unit,
     onServings: (PlannedMeal, Double) -> Unit,
     onRemove: (PlannedMeal) -> Unit,
+    /** Moves a meal; the moved meal, or null when nothing changed. */
+    onMove: (mealId: String, day: String, slot: String) -> PlannedMeal?,
+    /** Why Fill this week is off, or null when it can run. */
+    fillLine: String?,
+    onFill: () -> Unit,
     onSend: () -> Unit
 ) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    var moving by remember { mutableStateOf<PlannedMeal?>(null) }
+    // Every move, by the dialog or a drop, ends here, and TalkBack hears where the meal went.
+    val move: (String, String, String) -> Unit = { mealId, day, slot ->
+        onMove(mealId, day, slot)?.let { moved ->
+            val name = moved.recipeName.ifBlank { recipesById[moved.recipeId]?.name ?: "Deleted recipe" }
+            @Suppress("DEPRECATION")
+            view.announceForAccessibility(CookPlanWeek.movedLine(name, formatShortDay(day), slot))
+        }
+    }
     if (clients.isEmpty()) {
         Text(
             "No clients yet. A week is planned for someone, so import a client " +
@@ -965,6 +1066,18 @@ private fun PlanList(
         Spacer(Modifier.height(12.dp))
     }
 
+    // Fill this week: off, with one line, when the client sent no goal or no recipe has macros.
+    OutlinedButton(
+        onClick = onFill,
+        enabled = fillLine == null && canPlan,
+        modifier = Modifier.wideButton(dayColumns),
+        colors = dclOutlinedButtonColors()
+    ) { Text(FillWeekInput.BUTTON) }
+    fillLine?.let {
+        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Spacer(Modifier.height(12.dp))
+
     if (recipes.isEmpty()) {
         Text(
             if (roadPickCount > 0)
@@ -995,6 +1108,9 @@ private fun PlanList(
                 }
                 CookPlanWeek.SLOTS.forEach { slot ->
                     HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                    // A meal dragged here moves to this day and meal, beside what is there.
+                    androidx.compose.runtime.key(slot) {
+                    MealSlotDropTarget(day, slot, onDropMeal = move) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Text(
                             CookPlanWeek.slotLabel(slot),
@@ -1012,21 +1128,30 @@ private fun PlanList(
                     }
                     CookPlanWeek.at(meals, day, slot).forEach { meal ->
                         val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: "Deleted recipe" }
+                        // A long press on the name drags the meal; Move below does it without one.
                         Text(
                             name,
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth().mealDragSource(meal, name)
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ServingsMenu(meal = meal, recipeName = name, onServings = { onServings(meal, it) })
                             Spacer(Modifier.weight(1f))
+                            TextButton(
+                                onClick = { moving = meal },
+                                modifier = Modifier.semantics { contentDescription = CookPlanWeek.moveTitle(name) },
+                                colors = dclTextButtonColors()
+                            ) { Text("Move") }
                             TextButton(
                                 onClick = { onRemove(meal) },
                                 modifier = Modifier.semantics { contentDescription = "Remove $name" },
                                 colors = dclTextButtonColors()
                             ) { Text("Remove") }
                         }
+                    }
+                    }
                     }
                 }
             }
@@ -1043,18 +1168,29 @@ private fun PlanList(
             }
         }
     }
+
+    moving?.let { meal ->
+        val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: "Deleted recipe" }
+        MoveMealDialog(
+            meal = meal,
+            name = name,
+            days = days,
+            onDismiss = { moving = null },
+            onMove = { day, slot -> moving = null; move(meal.id, day, slot) }
+        )
+    }
 }
 
 /** "Add" on one meal slot, and the recipes it can add, as one menu -- Train's Book. */
 @Composable
-private fun AddMealMenu(recipes: List<Recipe>, description: String, onBook: (Recipe) -> Unit) {
+internal fun AddMealMenu(recipes: List<Recipe>, description: String, onBook: (Recipe) -> Unit, label: String = "Add") {
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(
             onClick = { open = true },
             modifier = Modifier.semantics { contentDescription = description },
             colors = dclTextButtonColors()
-        ) { Text("Add") }
+        ) { Text(label) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             recipes.forEach { recipe ->
                 DropdownMenuItem(
