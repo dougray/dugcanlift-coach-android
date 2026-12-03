@@ -54,13 +54,9 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             resValue("string", "app_name", "Coach (debug)")
-            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         }
         release {
             resValue("string", "app_name", "Coach")
-            // Tesseract is native code: the release carries the two ARM ABIs every phone this app
-            // supports runs, and nothing else. A debug build adds x86_64 for the emulator.
-            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             optimization {
                 enable = false
             }
@@ -71,7 +67,10 @@ android {
     }
     // One APK per CPU type next to the universal one: IzzyOnDroid takes an APK
     // under 30 MB, and MapLibre's native library alone is ~10 MB per CPU type.
-    // The universal APK is still the one the website links to.
+    // The universal APK is still the one the website links to. Every CPU type ships, so x86
+    // Chromebooks keep working (Doug, 2026-12-03, as on LIFT). No ndk abiFilters anywhere: beside
+    // these splits AGP still builds the x86 APKs, but strips x86 from the universal one, which is
+    // the APK the website links to (checked on AGP 9.5, 2026-12-03). PhotoImportTest pins it.
     splits {
         abi {
             isEnable = true
@@ -137,7 +136,7 @@ dependencies {
     implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.15.0")
     implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.15.0")
     // Import from a photo: Tesseract on the device (Tesseract4Android and the eng "fast" data, both
-    // inside this module). No permission, no request; the release ships two ABIs (see buildTypes).
+    // inside this module). No permission, no request; every CPU type ships it (see splits).
     implementation("com.github.dougray.dugcanlift-kit-android:liftocr:1.15.0")
     testImplementation(libs.junit)
     testImplementation(libs.json)

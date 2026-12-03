@@ -718,8 +718,10 @@ and the places that feed them.
   put in the paste box as a paste is. `PhotoImport` (`ui/`) is the state: "Reading the photo…",
   "Check the numbers. A photo can misread them." under the box, or "Couldn't read any text in that
   photo. Try a clearer or closer one." A picture is never stored, backed up or sent; nothing is
-  saved until Read it and Save. **The release ships `arm64-v8a` and `armeabi-v7a` only** (Tesseract
-  is native); debug adds `x86_64` for the emulator (`releaseShipsTwoAbis`). `PermissionsPinTest`
+  saved until Read it and Save. **Every CPU type ships it** -- the per-CPU splits' four ABIs and the
+  universal APK -- so x86 Chromebooks keep the app (Doug, 2026-12-03, as on LIFT). No
+  `ndk { abiFilters }` anywhere: beside the splits AGP still builds the x86 APKs but strips x86 from
+  the universal APK, the one the website links to (`everyCpuTypeShipsPhotoImport`). `PermissionsPinTest`
   and `NoAppConnection` pass unchanged with `liftocr` linked. Tesseract4Android resolves from
   JitPack (its publisher's only repository), which this build already reads.
 

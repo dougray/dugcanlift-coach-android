@@ -49,10 +49,11 @@ class PhotoImportTest {
     private val app = NoAppConnection.mainSources().parentFile.parentFile
     private val gradle get() = File(app, "build.gradle.kts").readText()
 
-    @Test fun releaseShipsTwoAbis() {
-        val release = gradle.substringAfter("        release {").substringBefore("\n        }")
-        val abis = Regex("abiFilters \\+= listOf\\(([^)]*)\\)").findAll(release).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("\"arm64-v8a\", \"armeabi-v7a\""), abis)
+    @Test fun everyCpuTypeShipsPhotoImport() {
+        assertTrue(gradle.contains("""include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")"""))
+        assertTrue(gradle.contains("isUniversalApk = true"))
+        // An abiFilters beside the splits strips x86 from the universal APK the website links to.
+        assertFalse(gradle.contains("abiFilters +="))
     }
 
     @Test fun theReaderIsTheKitsLiftocrPinnedWithLiftcore() {
