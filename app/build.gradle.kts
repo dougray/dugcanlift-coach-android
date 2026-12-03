@@ -130,8 +130,8 @@ dependencies {
     implementation(libs.androidx.window)
     // Per-module JitPack coordinates, pinned exactly (never the repo-level one: from 1.11.0 that is
     // an aggregate that pulls liftmap and MapLibre into anything that names it).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.13.0")
-    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.13.0")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:68e7383ae3")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:68e7383ae3")
     testImplementation(libs.junit)
     testImplementation(libs.json)
     testImplementation(libs.robolectric)
