@@ -1,6 +1,8 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.kit.CopyName
 import java.io.File
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -68,6 +70,19 @@ class TrainRepository(root: File) {
             current.routines.filterNot { it.id == id },
             current.sessions.filterNot { it.routineId == id }
         )
+    }
+
+    /**
+     * Duplicate (spec 31): a copy of routine [id] under a new id and the kit's copy name
+     * ("Push A copy"), saved at once and returned so the editor can open on it. Null when there is
+     * no such routine. Sessions booked from the original stay the original's.
+     */
+    fun duplicate(id: String, newId: String = UUID.randomUUID().toString()): Routine? {
+        val current = requireReadable()
+        val original = current.routines.firstOrNull { it.id == id } ?: return null
+        val copy = original.duplicated(newId, CopyName.next(original.name, current.routines.map { it.name }))
+        save(current.routines + copy, current.sessions)
+        return copy
     }
 
     fun upsertSession(session: ScheduledSession) {

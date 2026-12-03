@@ -92,6 +92,25 @@ data class Routine(
 }
 
 /**
+ * Duplicate (Cook week tools, spec 31): a new routine with [id] and [name] and every exercise and
+ * prescribed set as it is -- each side, named sides, supersets and circuits, drop and rest-pause,
+ * notes and the keys this app has no field for (new objects, so the copy shares none with the
+ * original). Exercises and sets carry no ids here; they are fields of the routine, so there is no
+ * side-car to re-key. Booked sessions name the original and are not copied.
+ */
+fun Routine.duplicated(id: String, name: String): Routine = copy(
+    id = id,
+    name = name,
+    exercises = exercises.map { e ->
+        e.copy(
+            unknownKeys = e.unknownKeys?.deepCopy(),
+            sets = e.sets.map { s -> s.copy(unknownKeys = s.unknownKeys?.deepCopy()) }
+        )
+    },
+    unknownKeys = unknownKeys?.deepCopy()
+)
+
+/**
  * A routine booked onto one client's day.
  *
  * Unlike a planned meal, `clientId` is not nullable: Coach iOS's own

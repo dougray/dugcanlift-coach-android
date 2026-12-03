@@ -65,6 +65,25 @@ object CookPlanWeek {
         )
     }
 
+    /**
+     * Move (Cook week tools, spec 20): planned meal [id] to [day] at [slot]. Only its day and meal
+     * change -- its id, recipe, servings, snapshot and client stay -- and it is added beside
+     * whatever is already in that slot, never swapped or replacing it. Onto its own day and slot,
+     * or for an id not in [meals], it is no move and [meals] itself comes back, unchanged.
+     */
+    fun move(meals: List<PlannedMeal>, id: String, day: String, slot: String): List<PlannedMeal> {
+        require(slot in SLOTS) { "Unknown meal slot: $slot" }
+        val meal = meals.firstOrNull { it.id == id } ?: return meals
+        if (meal.dayKey == day && slotOf(meal) == slot) return meals
+        return meals.map { if (it.id == id) it.copy(dayKey = day, meal = slot) else it }
+    }
+
+    /** What TalkBack hears after a move: "Moved Turkey chili to Dec 8, dinner." -- the day as the plan labels it. */
+    fun movedLine(name: String, dayLabel: String, slot: String): String = "Moved $name to $dayLabel, ${slot.lowercase()}."
+
+    /** The Move dialog's title. */
+    fun moveTitle(name: String): String = "Move $name"
+
     /** "1 serving", "1.5 servings". */
     fun servingsLabel(servings: Double): String {
         val number = if (abs(servings - Math.rint(servings)) < 1e-9) servings.toLong().toString()

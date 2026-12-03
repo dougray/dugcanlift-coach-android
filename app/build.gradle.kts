@@ -54,9 +54,13 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             resValue("string", "app_name", "Coach (debug)")
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         }
         release {
             resValue("string", "app_name", "Coach")
+            // Tesseract is native code: the release carries the two ARM ABIs every phone this app
+            // supports runs, and nothing else. A debug build adds x86_64 for the emulator.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             optimization {
                 enable = false
             }
@@ -130,8 +134,11 @@ dependencies {
     implementation(libs.androidx.window)
     // Per-module JitPack coordinates, pinned exactly (never the repo-level one: from 1.11.0 that is
     // an aggregate that pulls liftmap and MapLibre into anything that names it).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:68e7383ae3")
-    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:68e7383ae3")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.15.0")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.15.0")
+    // Import from a photo: Tesseract on the device (Tesseract4Android and the eng "fast" data, both
+    // inside this module). No permission, no request; the release ships two ABIs (see buildTypes).
+    implementation("com.github.dougray.dugcanlift-kit-android:liftocr:1.15.0")
     testImplementation(libs.junit)
     testImplementation(libs.json)
     testImplementation(libs.robolectric)

@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.kit.ShoppingAisle
 import com.dugcanlift.kit.ShoppingAmountFormat
 import com.dugcanlift.kit.ShoppingListText
 import org.json.JSONArray
@@ -178,7 +179,9 @@ data class ShownShoppingLine(
     val unparsed: List<String> = emptyList(),
     val checked: Boolean = false,
     val note: String? = null,
-    val addedItemId: String? = null
+    val addedItemId: String? = null,
+    /** Where the line is filed when the list is grouped by aisle. See [CoachShopping.lines]. */
+    val aisle: ShoppingAisle = ShoppingAisle.OTHER
 ) {
     /**
      * The line as the screen prints it -- the kit's `ShoppingListText` line without its box: the
@@ -212,21 +215,48 @@ object CoachShopping {
         val rows = derived.map { line ->
             Sorted(
                 line.name.lowercase(), false, 0L,
-                ShownShoppingLine(line.key, line.name, line.amounts, line.unparsed, line.key in ticked, notes[line.key])
+                ShownShoppingLine(line.key, line.name, line.amounts, line.unparsed, line.key in ticked, notes[line.key], aisle = line.aisle)
             )
         } + state.items.filter { it.clientId == clientId }.map { item ->
             val key = ShoppingState.addedKey(item.id)
             Sorted(
                 item.text.lowercase(), true, item.addedAtEpochMs,
-                ShownShoppingLine(key, item.text, checked = key in ticked, note = item.note, addedItemId = item.id)
+                ShownShoppingLine(
+                    key, item.text, checked = key in ticked, note = item.note, addedItemId = item.id,
+                    // The item the kit's parser finds in the text as typed: "Chicken thigh, 600 g"
+                    // is Meat & seafood, "paper towels" (no item) is Other. Never stored.
+                    aisle = ShoppingAisle.ofAddedText(item.text)
+                )
             )
         }
         return rows.sortedWith(compareBy<Sorted>({ it.sortName }, { it.added }, { it.at })).map { it.line }
     }
 
-    /** The list as plain text for Share and Print: the kit's, ungrouped, in the screen's order. */
-    fun text(lines: List<ShownShoppingLine>): String =
-        ShoppingListText.text(listOf(ShoppingListText.Section(null, lines.map { it.toTextLine() })), grouped = false)
+    /**
+     * The list in sections: one per non-empty aisle, in the kit's aisle order, when [grouped]; one
+     * untitled section holding everything when not. Each section keeps the list's own order (name,
+     * derived first, then `addedAt`), and a line carries its tick, amounts and note unchanged --
+     * grouping moves lines, it never changes one.
+     */
+    fun sections(lines: List<ShownShoppingLine>, grouped: Boolean): List<Pair<ShoppingAisle?, List<ShownShoppingLine>>> {
+        if (!grouped) return if (lines.isEmpty()) emptyList() else listOf(null to lines)
+        val byAisle = lines.groupBy { it.aisle }
+        return ShoppingAisle.entries.mapNotNull { aisle -> byAisle[aisle]?.let { aisle to it } }
+    }
+
+    /**
+     * The list as plain text for Share and Print, the kit's [ShoppingListText] in the screen's order:
+     * grouped, one section per non-empty aisle under its heading; not, the flat list as before.
+     */
+    fun text(lines: List<ShownShoppingLine>, grouped: Boolean = false): String =
+        ShoppingListText.text(
+            sections(lines, grouped).map { (aisle, shown) -> ShoppingListText.Section(aisle?.title, shown.map { it.toTextLine() }) },
+            grouped = grouped
+        )
+
+    /** The switch's words, and its `SharedPreferences` key in the `cook` file (on by default, per device, never in a backup). */
+    const val GROUP_BY_AISLE = "Group by aisle"
+    const val GROUP_BY_AISLE_KEY = "shoppingGroupByAisle"
 
     /** "Added 1 item to the list" / "Added 3 items to the list". The shared words. */
     fun addedMessage(count: Int): String =
@@ -237,6 +267,27 @@ object CoachShopping {
 
     /** The Add ingredients action's line when there is nobody to add for. */
     const val NO_CLIENTS_LINE = "Add a client first."
+
+    /** Under a selected tag chip (not All): every recipe shown, to one list. The spec's words. */
+    const val ADD_ALL = "Add all to the list"
+
+    /** The line under a disabled Add all (and Add ingredients): nobody to add for. Null when there is someone. */
+    fun noClientLine(clients: List<Client>): String? = if (clients.isEmpty()) NO_CLIENTS_LINE else null
+
+    /** Beside a recipe in Add all that adds nothing. */
+    const val NO_INGREDIENTS = "No ingredients"
+
+    /** Add all's second line: "Thanksgiving · 5 recipes" / "Thanksgiving · 1 recipe". */
+    fun addAllHeading(tag: String, count: Int): String =
+        "$tag \u00B7 $count ${if (count == 1) "recipe" else "recipes"}"
+
+    /**
+     * What Add all adds: the recipes shown, each at its stepper's servings, as one aggregate
+     * ([CoachShoppingList.build]), each line stored as [CoachShoppingList.addedItemText] exactly as
+     * "Add ingredients" stores one. They never merge with what is already on the list.
+     */
+    fun addAllTexts(portions: List<Pair<Recipe, Double>>): List<String> =
+        CoachShoppingList.build(portions).map(CoachShoppingList::addedItemText)
 
     /** The stepper's rule: by 0.5, never below 0.5. */
     const val SERVINGS_STEP = 0.5
