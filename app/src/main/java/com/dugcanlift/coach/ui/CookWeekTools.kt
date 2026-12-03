@@ -202,7 +202,18 @@ internal fun AddAllDialog(
                     val name = recipe.name.ifBlank { "Untitled" }
                     val count = servings[recipe.id] ?: CoachShopping.startingServings(recipe)
                     Spacer(Modifier.height(8.dp))
-                    Text(name, style = MaterialTheme.typography.bodyMedium)
+                    // "No ingredients" beside the name of a recipe that adds nothing, as the spec lays it out.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                        if (CoachShopping.addAllTexts(listOf(recipe to count)).isEmpty()) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                CoachShopping.NO_INGREDIENTS,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(
                             onClick = { servings[recipe.id] = CoachShopping.stepServings(count, up = false) },
@@ -216,14 +227,6 @@ internal fun AddAllDialog(
                             modifier = Modifier.semantics { contentDescription = "More servings of $name" },
                             colors = dclOutlinedButtonColors()
                         ) { Text("+") }
-                        if (CoachShopping.addAllTexts(listOf(recipe to count)).isEmpty()) {
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                CoachShopping.NO_INGREDIENTS,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }
