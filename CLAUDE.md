@@ -414,6 +414,46 @@ there first.
   fixture's sides correctly through them -- the "old decoder" check. `PlanLog` (the Booked card)
   masks sides the same way and counts sets, so a set type changes no count there.
 
+## Tape measurements
+
+A client's tape measurements arrive on the day they were taken, as a day's `tm` (SHARE-FORMAT "Tape
+measurements"; spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`, item 25). The kit reads
+`tm` (`ShareDay.tape`, `TapeSite`) leniently: a `tm` that is not an object, a code it does not know,
+or a value that is not a finite number above 0 drops only itself, and the rest of the day stays.
+`data/Tape.kt` is a port of Coach web's `coach/tape.js`.
+
+- **Inches, always, as sent.** `TrainingDay.tape` holds what the wire said; a kilogram client reads
+  centimeters to one decimal, trimmed ("78 cm"), at the point of display and nowhere else -- the
+  rule weights follow.
+- **A day holding only `tm` is still a day**, and days are replaced whole, so a reading the client
+  deleted goes with its day. It is not a session (the Session Log lists sets and outdoor days) and
+  not food. It does count as the client reporting in for the roster's "days since", as a
+  bodyweight-only day already does here and on Coach iPhone (Doug's call, 2026-09-13); Coach web's
+  `lastLogged` counts neither.
+- **In a backup** a day carries `tape`, the backup's site names (`waist`, `leftArm`, ...) to inches,
+  omitted when none, never `{}` (BACKUP-FORMAT "The Coach backup's tape"). Read as leniently as the
+  wire; a file written before tape restores unchanged.
+- **The card** is "Tape measurements", beside Bodyweight, only when a day has tape: one line per site
+  measured, in site order, `Waist 32.5 in · Nov 28 (33.5 in · Nov 3)` -- the latest, and the earliest
+  in the log beside it. **Shown, never graded**: plain text, no color, no arrow, no "lost", no roster
+  column. `TapeTest` checks the words and scans the card's and the roster's source for all of that.
+- `tape-share-link.txt` / `tape-share-expected.json` were written by LIFT web's encoder and copied
+  from Coach web unchanged; `tape-sites.json` is the kit's, pinned by its `.sha256`. Never regenerate
+  them.
+
+## Effort as RIR
+
+Connect → Training → "Show effort as RIR", off by default (spec item 27), stored per device in
+`EffortStore` (`coach_settings`, `effort`), not in the backup. The footer is Coach web's sentence.
+Every place Coach prints effort goes through the kit's `Effort`: a logged set's `@ RPE 8` becomes
+`@ RIR 2` (`formatSetLine`), and a prescription's or a Booked row's `@8` becomes `RIR 2`
+(`PrescriptionSides`, `PlanLog`, the printout). An RPE outside 0 to 10 keeps its RPE text. **Only
+the words change**: storage, the backup, every link and every encoder stay RPE, and
+`EffortDisplayTest` fails if an encoder, the backup or the importer so much as names `Effort`.
+Coach Android's template editor has no RPE field (a routine is typed as text), so there is no
+typed-RIR path to convert. `effort-cases.json` is the kit's, pinned by its `.sha256`.
+
 ## The recipe catalogue
 
 Cook's new-recipe editor offers **From the catalogue** beside "Paste a recipe"

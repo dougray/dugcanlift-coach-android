@@ -127,7 +127,9 @@ object ShareLinkImporter {
         val ft = d.foodTotals
         val outdoor = d.outdoor.orEmpty().filter { it.type.isOutdoorType() }.map { OutdoorActivity(it.type, it.durationSec, it.distanceMeters, it.climbMeters) }
         return TrainingDay(requireDayKey(key), d.sessionName, d.focus, d.bodyweightLb.finite(), d.steps, ft?.get(0).finite(), ft?.get(1).finite(), ft?.get(2).finite(), ft?.get(3).finite(), ft?.get(4).finite(), sets, food, outdoor,
-            nutrientTotals = toNutrientTotals(d.nutrientTotals))
+            nutrientTotals = toNutrientTotals(d.nutrientTotals),
+            // `tm`, read leniently by the kit: a malformed one is none and the rest of the day stays.
+            tape = Tape.fromWire(d.tape))
     }
 
     /**
