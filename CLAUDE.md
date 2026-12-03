@@ -116,7 +116,7 @@ covered by the kit's own tests.
   that reads a `Share*` type.
 
 The app depends on it per module, `com.github.dougray.dugcanlift-kit-android:liftcore`
-and `…:liftmap` (never the repo-level `com.github.dougray:dugcanlift-kit-android`,
+`…:liftmap` and `…:liftocr` (never the repo-level `com.github.dougray:dugcanlift-kit-android`,
 which from 1.11.0 is an aggregate that pulls both modules), pinned
 to an **exact release tag** in `app/build.gradle.kts` — never a branch, never
 `SNAPSHOT`, never a version range — resolved through JitPack. A range or a
@@ -133,7 +133,7 @@ kitPath=../dugcanlift-kit-android
 
 in `local.properties` (gitignored, not committed) — path is relative to this
 Gradle root. `settings.gradle.kts` turns that into an `includeBuild` with a
-dependency substitution, so the local `:liftcore` and `:liftmap` projects win over the
+dependency substitution, so the local `:liftcore`, `:liftmap` and `:liftocr` projects win over the
 JitPack artifacts with no network resolution. Remove the line (or delete the
 file) to go back to building against the pinned tag.
 
@@ -637,6 +637,51 @@ in Cook -> Plan shows, under its date, two lines in the secondary text style (`b
   calories are 0, reads totals only. Measuring against a goal the client set is allowed; there is
   no colour, bar, score or "over budget", and nothing is graded.
 - **Nothing is stored and the plan link does not change** (`planLinkIsByteIdenticalAndNothingIsStored`).
+
+## Photos, Cook mode, aisles and tags (ReciMe)
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`;
+the execution plan `2026-11-30-recime-features.md` and its "Shared details", which fix the words for
+all six Cook builds. The rules are the kit's (`liftcore` 1.14.0: `ShoppingAisle`, `CookMode`,
+`RecipeTags`, `PhotoRecipeText`; `liftocr` 1.14.0: `TesseractRecipeReader`); this app adds screens
+and the places that feed them.
+
+- **Aisles.** `ShoppingLine.aisle` is stamped in `CoachShoppingList.aggregate` from the line's key
+  by `ShoppingAisle.of`, given each contributing unit, so a can, jar or tin on any ingredient makes
+  the line Canned & jarred; a line with no parsed item is Other. An added line's aisle is
+  `ShoppingAisle.ofAddedText(text)`. **Nothing is stored**: the aisle is derived each time
+  (`ShownShoppingLine.aisle`), so the kit's table can improve with no migration. "Other is fine, a
+  wrong aisle is not." **Group by aisle** is the `cook` preferences' `shoppingGroupByAisle`, on by
+  default, per device, never in a backup. `CoachShopping.sections` is the one place lines are
+  grouped: one section per non-empty aisle in the kit's order, each keeping the list's own order.
+  Share and Print follow the switch (`CoachShopping.text(lines, grouped)`). Ticks, notes, swipe and
+  Remove, Clear ticks and Add ingredients are unchanged, and ticks stay per client
+  (`ShoppingAisleLineTest`).
+- **Cook mode** (`ui/CookModeScreen.kt`): **Cook** on every recipe card opens a full-screen dialog,
+  one step a page (swipe, or Back and Next; Next stops at the last step), Ingredients in a sheet
+  scaled by a stepper (by 1, floor 1, from the recipe's servings, 0 or missing as 1). Numbers in a
+  step never scale. No steps: "This recipe has no steps yet." and Edit. **The screen is held while
+  Cook mode is open and in front** (`keepScreenOn` on the dialog's view) and let go on close and on
+  pause; `CookModeHold` holds that rule and is the only writer -- Coach has no other screen hold.
+- **Tags** live on this app's own recipe record (`Recipe.tags`, JSON `tags`, omitted when empty,
+  read with `RecipeTags.lenient`); never on a kit model, never in a plan link, a total or the
+  shopping list (`aTagNeverReachesAPlanLink`). The editor's Tags field stops at 40 characters
+  (`RecipeTags.EDITOR_MAX_LENGTH`); the rule never cuts, so a long tag from a backup is kept whole.
+  The recipe list's chips (All, then most-used first) narrow the list **with** the search
+  (`recipesShown`); a chip whose last recipe went falls back to All. **A restore unions tags**
+  (`withLocalTags`): a recipe this device already has keeps its tags and gains the file's, ignoring
+  case -- even though the recipes themselves still restore by replace. Coach iPhone and web files
+  carry the same key. Deleting a recipe deletes its tags with it.
+- **Import from a photo** sits beside "Paste a recipe" on a new recipe: the system Photo Picker
+  (images, up to four, **no permission**), read on the device by `liftocr` (Tesseract4Android with
+  the `eng` fast data in that module, no ML Kit, no Play services), joined by `PhotoRecipeText`, and
+  put in the paste box as a paste is. `PhotoImport` (`ui/`) is the state: "Reading the photo…",
+  "Check the numbers. A photo can misread them." under the box, or "Couldn't read any text in that
+  photo. Try a clearer or closer one." A picture is never stored, backed up or sent; nothing is
+  saved until Read it and Save. **The release ships `arm64-v8a` and `armeabi-v7a` only** (Tesseract
+  is native); debug adds `x86_64` for the emulator (`releaseShipsTwoAbis`). `PermissionsPinTest`
+  and `NoAppConnection` pass unchanged with `liftocr` linked. Tesseract4Android resolves from
+  JitPack (its publisher's only repository), which this build already reads.
 
 ## Road picks
 

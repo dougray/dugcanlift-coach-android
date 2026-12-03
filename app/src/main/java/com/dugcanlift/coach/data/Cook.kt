@@ -3,6 +3,8 @@ package com.dugcanlift.coach.data
 import com.dugcanlift.kit.IngredientParser
 import com.dugcanlift.kit.RecipeIngredient
 import com.dugcanlift.kit.RecipeNutrition
+import com.dugcanlift.kit.RecipeTags
+import com.dugcanlift.kit.ShoppingAisle
 import com.dugcanlift.kit.ShoppingAmountFormat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -74,6 +76,13 @@ data class Recipe(
      *  fields now, and a file that parked them here is promoted on read -- see
      *  [nutritionFromJson]. */
     val nutritionUnknownKeys: JSONObject? = null,
+    /**
+     * The coach's tags ("dinner", "high protein"), in the kit's [RecipeTags] shape: trimmed, one per
+     * spelling ignoring case, the first-typed case kept, in the order entered. App-side, on this
+     * app's own recipe record, and never in a plan link, a total, an amount or a shopping list. In
+     * the file and a backup as `tags`, omitted when empty and read leniently.
+     */
+    val tags: List<String> = emptyList(),
     /** Fields this app has no model for, preserved for the round trip. */
     val unknownKeys: JSONObject? = null
 ) {
@@ -149,7 +158,14 @@ data class ShoppingLine(
     /** Keyed by unit, because "2 cups flour" and "100 g flour" cannot be added. Unrounded. */
     val amounts: Map<String, Double>,
     /** The raw text of lines the parser could not read a quantity from, kept so they still appear. */
-    val unparsed: List<String> = emptyList()
+    val unparsed: List<String> = emptyList(),
+    /**
+     * The aisle the line is filed under when the list is grouped. Derived each time the list is
+     * built, never stored, so the kit's table can improve without a migration. [ShoppingAisle.OTHER]
+     * unless some ingredient behind the line had a parsed item -- "Other is fine, a wrong aisle is
+     * not" -- and Canned & jarred when any of them was measured in cans or jars.
+     */
+    val aisle: ShoppingAisle = ShoppingAisle.OTHER
 )
 
 object CoachShoppingList {
@@ -204,6 +220,8 @@ object CoachShoppingList {
         val amounts = HashMap<String, MutableMap<String, Double>>()
         val names = HashMap<String, String>()
         val unparsed = HashMap<String, MutableList<String>>()
+        // Every ingredient behind a line: what the kit's ShoppingAisle.forKey reads its aisle from.
+        val contributors = HashMap<String, MutableList<RecipeIngredient>>()
 
         for ((recipe, servings) in portions) {
             val factor = servings / recipe.safeServings
@@ -215,6 +233,7 @@ object CoachShoppingList {
                 val key = name.lowercase()
                 if (key.isEmpty()) continue
                 names.getOrPut(key) { name }
+                contributors.getOrPut(key) { mutableListOf() } += ingredient
                 val quantity = ingredient.qty
                 val unit = ingredient.unit
                 if (quantity != null && unit != null) {
@@ -233,7 +252,11 @@ object CoachShoppingList {
                 key = key,
                 name = names.getValue(key),
                 amounts = amounts[key].orEmpty(),
-                unparsed = unparsed[key].orEmpty()
+                unparsed = unparsed[key].orEmpty(),
+                // One aisle a line, even when it merges several ingredients: Other unless one of
+                // them parsed an item, Canned & jarred when any came in cans or jars ("1 can (14 oz)
+                // tomatoes" is not Produce), otherwise the kit's matcher on the key.
+                aisle = ShoppingAisle.forKey(key, contributors[key].orEmpty())
             )
         }
     }
@@ -242,7 +265,7 @@ object CoachShoppingList {
 /* ---------------- JSON ---------------- */
 
 private val RECIPE_KEYS = setOf(
-    "id", "name", "servings", "ingredients", "steps", "nutritionPerServing", "totalWeightGrams"
+    "id", "name", "servings", "ingredients", "steps", "nutritionPerServing", "totalWeightGrams", "tags"
 )
 private val MEAL_KEYS = setOf(
     "id", "recipeID", "recipeId", "recipeName", "dayKey", "date", "meal",
@@ -363,6 +386,9 @@ fun recipeFromJson(o: JSONObject): Recipe = Recipe(
     totalWeightGrams = o.optDouble("totalWeightGrams", Double.NaN)
         .takeIf { it.isFinite() && it > 0 },
     nutritionUnknownKeys = o.optJSONObject("nutritionPerServing")?.let { it.keysOutside(it.modelledNutritionKeys()) },
+    // Leniently: not an array is no tags, a non-string is dropped, then the kit's rule. A file
+    // written before tags has no key and reads as untagged.
+    tags = RecipeTags.lenient(o.opt("tags")),
     unknownKeys = o.keysOutside(RECIPE_KEYS)
 )
 
@@ -383,7 +409,23 @@ fun Recipe.toJson(): JSONObject {
     o.put("steps", JSONArray(steps))
     nutritionPerServing?.let { o.put("nutritionPerServing", it.toJson(nutritionUnknownKeys)) }
     totalWeightGrams?.let { o.put("totalWeightGrams", it) }
+    // No key at all when there are none, so an untagged recipe writes the file it always did.
+    if (tags.isNotEmpty()) o.put("tags", JSONArray(tags))
     return o
+}
+
+/**
+ * A restore's recipes, with tags unioned into any recipe this device already has (the same id, any
+ * case, as every build compares recipe ids): the device's tags first, then the file's not already
+ * there ignoring case. Nothing is removed; a recipe only the file has keeps the file's tags. The
+ * recipes themselves still restore by replace, as they always have here -- only tags merge.
+ */
+fun withLocalTags(restored: List<Recipe>, onDevice: List<Recipe>): List<Recipe> {
+    val local = onDevice.associate { it.id.lowercase() to it.tags }
+    return restored.map { recipe ->
+        val mine = local[recipe.id.lowercase()] ?: return@map recipe
+        recipe.copy(tags = RecipeTags.union(mine, recipe.tags))
+    }
 }
 
 fun plannedMealFromJson(o: JSONObject): PlannedMeal = PlannedMeal(
