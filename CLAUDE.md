@@ -683,6 +683,41 @@ and the places that feed them.
   and `NoAppConnection` pass unchanged with `liftocr` linked. Tesseract4Android resolves from
   JitPack (its publisher's only repository), which this build already reads.
 
+## Cook week tools: Fill this week, Move, Add all, Duplicate
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`
+(items 19, 20, 30, 31) and the plan beside it. The words are the spec's, shared by all six Cook
+builds; change them everywhere or nowhere. Nothing here reaches a plan link, a backup or a format.
+
+- **Fill this week** (`data/FillWeekInput.kt`, `ui/FillWeekDialog.kt`) aims at the **selected plan
+  client's own goal** -- the one day totals read against -- and grades nothing: the search and its
+  summary lines are the kit's `FillWeek` (1.15.0), checked against `fixtures/fill-week-cases.json`
+  (the kit's bytes with its `.sha256`; never regenerate). Only this client's meals in the shown week
+  go in, each read as day totals read it (the recipe's current figures times servings); a recipe
+  without macros is counted and never picked; days before today are skipped. No goal (or 0
+  calories) disables the button with "<name> hasn't sent a goal, so there is nothing to aim at."
+  The review shows the kit's day lines over planned plus suggested meals, and **nothing is booked
+  until "Add N meals to the plan"**, one write (`CookRepository.addMeals`). Back and Cancel write
+  nothing; there is no undo. The slots are `fillWeekSlots` in the `cook` preferences, per device.
+- **Move** beside Remove on every planned meal: a Day and Meal dialog, Move off until one changes,
+  and a long press on the meal's name drags it (`dragAndDropSource`, local only, its id under
+  `application/x-dugcanlift-meal`) onto any slot of the shown week, outlined in the accent.
+  `CookPlanWeek.move` changes only day and meal (id, servings, snapshot and `clientId` stay); its
+  own slot is no move and writes nothing; an occupied slot gains it beside. TalkBack hears "Moved
+  Turkey chili to Dec 8, dinner." -- the day as the plan labels it.
+- **Add all to the list**: a collection is a tag. Under a selected chip, every recipe shown (chip
+  and search both apply) with the Add ingredients stepper, one aggregate
+  (`CoachShoppingList.build(portions)`, the plan's own), stored as added lines that never merge; to
+  the plan's client, off with "Add a client first." with none.
+- **Duplicate** on every recipe card (beside Share) and routine card (after Edit): a new id and
+  the kit's `CopyName.next` ("Push A copy", "Push A copy 2"), every other field copied -- tags,
+  `unknownKeys` and `nutritionUnknownKeys` as **new** objects, each side, sides, groups and kinds
+  (fields here, so nothing to re-key) -- saved at once, then the editor opens; Cancel keeps it. No
+  meal, session, shopping line or sent plan is copied. `RecipeDuplicateTest` fails on a `Recipe`
+  field it does not name.
+- `CookWeekToolsFlowTest` (Robolectric Compose) moves a meal with the dialog alone and shows Fill
+  booking nothing until Add.
+
 ## Road picks
 
 A coach marks the Road Food items they are happy with for a client, and they
