@@ -723,4 +723,9 @@
     <string name="cook_also_per_serving_note">Optional, and tracked only — there is no target for these. Each one you leave blank stays unknown.</string>
     <string name="cook_weight_each">%1$s %2$s each</string>
 
+    <!-- Connect: Coach's own language -->
+    <string name="connect_language">Language</string>
+    <string name="connect_language_open">Choose Coach\'s language</string>
+    <string name="connect_language_body">Coach can use a language of its own, apart from the phone\'s. This opens Android\'s setting for Coach.</string>
+
 </resources>
