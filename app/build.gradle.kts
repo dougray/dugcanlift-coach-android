@@ -98,6 +98,16 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+    // Coach's own language (Settings > Apps > Coach > Language, or Connect's Language row):
+    // the list is the languages in res/, with res/resources.properties naming the unqualified
+    // table's (English).
+    androidResources {
+        generateLocaleConfig = true
+    }
+    // A word with no Spanish fails the build rather than showing English on a Spanish screen.
+    lint {
+        error += "MissingTranslation"
+    }
     buildFeatures {
         compose = true
         // The debug and release build types each set their own app_name, so the

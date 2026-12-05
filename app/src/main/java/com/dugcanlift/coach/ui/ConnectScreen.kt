@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import android.provider.Settings
+
+import android.os.Build
+
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
 
@@ -225,6 +229,25 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(24.dp))
+
+            // Coach's own language, apart from the phone's: Android 13's per-app language screen,
+            // which lists the languages `generateLocaleConfig` found in res/. Below 13 there is no
+            // such screen, and Coach follows the phone's language.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Text(stringResource(R.string.connect_language), style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    )
+                }) { Text(stringResource(R.string.connect_language_open)) }
+                Text(
+                    stringResource(R.string.connect_language_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
 
             // How effort reads on every screen here: a client's logged sets, Booked, the workout
             // cards and the printout. Only the words change; what is stored and sent stays RPE.
