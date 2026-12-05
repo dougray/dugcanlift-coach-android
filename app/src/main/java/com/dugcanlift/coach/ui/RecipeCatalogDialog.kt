@@ -1,5 +1,10 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.str
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,7 +104,7 @@ internal fun RecipeCatalogDialog(onDone: () -> Unit, onAdd: (Recipe) -> Unit) {
     LaunchedEffect(query, catalog, loadFailed) {
         if (loadFailed) {
             entries = emptyList()
-            note = "The recipe catalog could not be opened."
+            note = str(R.string.catalog_could_not_open)
             return@LaunchedEffect
         }
         val loaded = catalog ?: return@LaunchedEffect
@@ -108,7 +113,7 @@ internal fun RecipeCatalogDialog(onDone: () -> Unit, onAdd: (Recipe) -> Unit) {
         if (trimmed.isNotEmpty()) delay(200)
         val found = if (trimmed.length >= RecipeCatalog.MIN_QUERY) loaded.search(trimmed) else loaded.browse()
         entries = found
-        note = if (found.isEmpty() && trimmed.length >= RecipeCatalog.MIN_QUERY) "Nothing matches that." else ""
+        note = if (found.isEmpty() && trimmed.length >= RecipeCatalog.MIN_QUERY) str(R.string.catalog_nothing_matches) else ""
     }
 
     val back = { if (selectedId != null) selectedId = null else onDone() }
@@ -122,10 +127,10 @@ internal fun RecipeCatalogDialog(onDone: () -> Unit, onAdd: (Recipe) -> Unit) {
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
                     TopAppBar(
-                        title = { Text(if (selected == null) "Recipe catalog" else "Add recipe") },
+                        title = { Text(if (selected == null) stringResource(R.string.catalog_title) else stringResource(R.string.catalog_add_recipe)) },
                         navigationIcon = {
                             TextButton(onClick = back, colors = dclTextButtonColors()) {
-                                Text(if (selected == null) "Done" else "Back")
+                                Text(if (selected == null) stringResource(R.string.done) else stringResource(R.string.back))
                             }
                         },
                         actions = {
@@ -133,7 +138,7 @@ internal fun RecipeCatalogDialog(onDone: () -> Unit, onAdd: (Recipe) -> Unit) {
                                 TextButton(
                                     onClick = { onAdd(selected.makeRecipe(servings)) },
                                     colors = dclTextButtonColors()
-                                ) { Text("Add") }
+                                ) { Text(stringResource(R.string.catalog_add)) }
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -214,13 +219,13 @@ private fun CatalogList(
             OutlinedTextField(
                 value = query,
                 onValueChange = onQuery,
-                placeholder = { Text("Search 600+ recipes") },
+                placeholder = { Text(stringResource(R.string.catalog_search_600_recipes)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier
                     .widthIn(max = AdaptiveLayout.MAX_FORM_DP.dp)
                     .fillMaxWidth()
-                    .semantics { contentDescription = "Search the recipe catalog" },
+                    .semantics { contentDescription = str(R.string.catalog_search_description) },
                 colors = dclTextFieldColors()
             )
         }
@@ -235,14 +240,14 @@ private fun CatalogList(
             }
         }
         item(key = "footer") {
-            Caption("Ships with Coach; no connection needed. Nothing is added to your library until you tap Add.")
+            Caption(stringResource(R.string.catalog_footer))
         }
         if (credits.isNotEmpty()) {
             // CC BY-SA requires the credit be given, so it sits on the screen
             // that shows the data rather than in a settings page.
             item(key = "credits") {
                 Column(Modifier.padding(top = 8.dp, bottom = 24.dp)) {
-                    Text("Credits", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.catalog_credits), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(4.dp))
                     credits.forEach { Caption(it) }
                 }
@@ -272,21 +277,21 @@ private fun CatalogDetail(
     val sideBySide = AdaptiveLayout.clientColumns(contentWidth) == 2
 
     val ingredients: @Composable (Modifier) -> Unit = { modifier ->
-        DetailSection("Ingredients (${recipe.ingredients.size})", modifier) {
+        DetailSection(stringResource(R.string.catalog_ingredients_heading, recipe.ingredients.size), modifier) {
             recipe.ingredients.forEach { line ->
                 val parsed = IngredientParser.parse(line)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(parsed.displayText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     if (parsed.qty == null) {
                         Spacer(Modifier.width(8.dp))
-                        Caption("as written")
+                        Caption(stringResource(R.string.plan_log_as_written))
                     }
                 }
             }
         }
     }
     val method: @Composable (Modifier) -> Unit = { modifier ->
-        DetailSection("Method (${recipe.steps.size})", modifier) {
+        DetailSection(stringResource(R.string.catalog_method_heading, recipe.steps.size), modifier) {
             recipe.steps.forEachIndexed { index, step ->
                 Text("${index + 1}. $step", style = MaterialTheme.typography.bodySmall)
             }
@@ -301,7 +306,7 @@ private fun CatalogDetail(
         val width = Modifier.widthIn(max = AdaptiveLayout.MAX_CONTENT_DP.dp).fillMaxWidth()
 
         item(key = "recipe") {
-            DetailSection("Recipe", width) {
+            DetailSection(stringResource(R.string.catalog_recipe), width) {
                 Text(recipe.name, style = MaterialTheme.typography.titleMedium)
                 recipe.summary?.let { Caption(it) }
                 if (recipe.asksServings) {
@@ -330,20 +335,20 @@ private fun CatalogDetail(
         }
 
         item(key = "macros") {
-            DetailSection("Macros", width) {
+            DetailSection(stringResource(R.string.catalog_macros), width) {
                 val facts = recipe.nutrition(servings)
                 if (facts != null) {
                     Text(RecipeCatalog.macroLine(facts), style = MaterialTheme.typography.bodyMedium)
                     Caption(RecipeCatalog.macroBasis(recipe, servings))
                 } else {
-                    Caption("None.")
+                    Caption(stringResource(R.string.catalog_none))
                 }
                 recipe.nutritionNote?.let { Caption(it) }
             }
         }
 
         item(key = "source") {
-            DetailSection("Source", width.padding(bottom = 24.dp)) {
+            DetailSection(stringResource(R.string.catalog_source), width.padding(bottom = 24.dp)) {
                 Caption(recipe.attribution)
                 Caption(recipe.license)
             }
@@ -364,14 +369,14 @@ private fun ServingsStepper(servings: Double, onServings: (Double) -> Unit) {
             onClick = { onServings((servings - 1).coerceAtLeast(RecipeCatalog.MIN_SERVINGS)) },
             enabled = servings > RecipeCatalog.MIN_SERVINGS,
             colors = dclOutlinedButtonColors(),
-            modifier = Modifier.semantics { contentDescription = "One serving fewer" }
+            modifier = Modifier.semantics { contentDescription = str(R.string.catalog_one_serving_fewer) }
         ) { Text("−") }
         Spacer(Modifier.width(8.dp))
         OutlinedButton(
             onClick = { onServings((servings + 1).coerceAtMost(RecipeCatalog.MAX_SERVINGS)) },
             enabled = servings < RecipeCatalog.MAX_SERVINGS,
             colors = dclOutlinedButtonColors(),
-            modifier = Modifier.semantics { contentDescription = "One serving more" }
+            modifier = Modifier.semantics { contentDescription = str(R.string.catalog_one_serving_more) }
         ) { Text("+") }
     }
 }

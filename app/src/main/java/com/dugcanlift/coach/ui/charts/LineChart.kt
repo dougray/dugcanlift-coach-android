@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui.charts
 
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -82,16 +86,16 @@ internal fun chartSummary(
     unit: String = "",
     dateLabel: (String) -> String = { it }
 ): String {
-    if (points.isEmpty()) return "$title, nothing logged yet."
+    if (points.isEmpty()) return str(R.string.chart_summary_empty, title)
     fun v(x: Double) = (Math.round(x * 10) / 10.0).let { if (it == Math.floor(it)) it.toLong().toString() else it.toString() } +
         (if (unit.isBlank()) "" else " $unit")
     val first = points.first()
     val last = points.last()
-    if (points.size == 1) return "$title, one point: ${v(first.second)} on ${dateLabel(first.first)}."
+    if (points.size == 1) return str(R.string.chart_summary_one, title, v(first.second), dateLabel(first.first))
     val high = points.maxOf { it.second }
     val low = points.minOf { it.second }
-    return "$title, ${points.size} points, from ${v(first.second)} on ${dateLabel(first.first)} to " +
-        "${v(last.second)} on ${dateLabel(last.first)}. High ${v(high)}, low ${v(low)}."
+    return str(R.string.chart_summary, title, points.size, v(first.second), dateLabel(first.first),
+        v(last.second), dateLabel(last.first), v(high), v(low))
 }
 
 @Composable
@@ -111,7 +115,7 @@ fun LineChart(
     description: String? = null
 ) {
     val dateLabel = rememberDayLabeler(points.map { it.first })
-    val spokenDescription = description ?: chartSummary("Chart", points, dateLabel = dateLabel)
+    val spokenDescription = description ?: chartSummary(stringResource(R.string.chart_default_title), points, dateLabel = dateLabel)
     val gridColor = MaterialTheme.colorScheme.outline
     // Captured here because the Canvas lambda below is not composition, and the
     // palette resolves against the current light or dark appearance.
@@ -141,7 +145,7 @@ fun LineChart(
     Column(modifier = modifier.fillMaxWidth()) {
         if (points.isEmpty() || maxValue <= 0.0) {
             Text(
-                text = "Not enough logged yet to chart.",
+                text = stringResource(R.string.chart_not_enough),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -260,7 +264,7 @@ fun MultiLineChart(
     Column(modifier = modifier.fillMaxWidth()) {
         if (drawn.isEmpty() || top <= 0.0) {
             Text(
-                text = "Not enough logged yet to chart.",
+                text = stringResource(R.string.chart_not_enough),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

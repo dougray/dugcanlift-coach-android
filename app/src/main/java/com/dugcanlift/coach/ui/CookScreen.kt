@@ -1,5 +1,12 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import com.dugcanlift.coach.ui.adaptive.BackArrowButton
 
 import androidx.compose.foundation.clickable
@@ -158,11 +165,14 @@ import kotlinx.coroutines.launch
  * because a pick is addressed to one person and rides in the same plan link.
  * Train was the other candidate and is the wrong half of the app: this is food.
  */
-private enum class CookSection(val label: String) {
-    RECIPES("Recipes"), PLAN("Plan"), SHOPPING("Shopping"), ROAD("Road"),
+private enum class CookSection(private val labelId: Int) {
+    RECIPES(R.string.cook_section_recipes), PLAN(R.string.cook_section_plan),
+    SHOPPING(R.string.cook_section_shopping), ROAD(R.string.cook_section_road),
 
     /** Last, after the sections every Coach build already had, as Coach web and iPhone place it. */
-    DOUGH("Dough")
+    DOUGH(R.string.cook_section_dough);
+
+    val label: String get() = str(labelId)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -256,7 +266,7 @@ fun CookScreen(
     val editShopping: ((ShoppingState) -> ShoppingState) -> Unit = { edit ->
         runCatching { cook.updateShopping(edit) }
             .onSuccess { revision++ }
-            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the shopping list. Nothing was changed.") } }
+            .onFailure { scope.launch { snackbar.showSnackbar(str(R.string.cook_couldnt_save_shopping)) } }
     }
     val editing = editingId?.let { id -> library.recipes.firstOrNull { it.id == id } ?: Recipe(id = id, name = "") }
     var confirmingDelete by remember { mutableStateOf<Recipe?>(null) }
@@ -281,7 +291,7 @@ fun CookScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Cook") },
+                title = { Text(stringResource(R.string.cook_cook)) },
                 navigationIcon = { if (showBack) BackArrowButton(onClick = onBack) }
             )
         }
@@ -296,9 +306,7 @@ fun CookScreen(
                 // not an empty library, and offering "write your first recipe"
                 // here would invite the coach to save over what is still there.
                 Text(
-                    "This device's recipes can't be read. Nothing has been deleted — " +
-                        "restore a backup from Connect, or send this device's file to Doug " +
-                        "before adding anything new.",
+                    stringResource(R.string.cook_unreadable),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 return@Column
@@ -363,8 +371,8 @@ fun CookScreen(
                     onDelete = { confirmingDelete = it },
                     // The recipe as plain text, the kit's RecipeText: the share sheet, or
                     // paper. Neither is a send and neither records anything.
-                    onShare = { shareText(context, recipeText(it), "Share ${it.name.ifBlank { "this recipe" }}") },
-                    onPrint = { TextPrintDocument.printText(context, it.name.ifBlank { "Recipe" }, recipeText(it)) },
+                    onShare = { shareText(context, recipeText(it), str(R.string.share_name, it.name.ifBlank { str(R.string.cook_this_recipe) })) },
+                    onPrint = { TextPrintDocument.printText(context, it.name.ifBlank { str(R.string.plan_log_recipe_fallback) }, recipeText(it)) },
                     // To the plan's client; with no clients at all the action is off.
                     canAddIngredients = clients.isNotEmpty(),
                     onAddIngredients = { addingIngredientsId = it.id },
@@ -372,7 +380,7 @@ fun CookScreen(
                     onDuplicate = { recipe ->
                         runCatching { cook.duplicate(recipe.id) }
                             .onSuccess { copy -> revision++; copy?.let { editingId = it.id } }
-                            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the copy. Nothing was changed.") } }
+                            .onFailure { scope.launch { snackbar.showSnackbar(str(R.string.couldnt_save_copy)) } }
                     },
                     onAddAll = { addingAll = true }
                 )
@@ -421,7 +429,7 @@ fun CookScreen(
                         // out. See RoadPicks.
                         val payload = CookPlanEncoder.payload(
                             weekMeals, recipesById, clientId.orEmpty(),
-                            coachName.ifBlank { "Your coach" }, clientPicks
+                            coachName.ifBlank { str(R.string.your_coach) }, clientPicks
                         )
                         val fragment = PlanEnvelope.fragment(payload)
                         // What was sent, kept. Train's Send has filed one since the Booked card
@@ -448,11 +456,11 @@ fun CookScreen(
                             type = "text/plain"
                             putExtra(
                                 android.content.Intent.EXTRA_TEXT,
-                                "Here's your week.\n\nhttps://www.dugcanlift.com/lift/#$fragment"
+                                str(R.string.cook_send_message) + "\n\nhttps://www.dugcanlift.com/lift/#$fragment"
                             )
                         }
                         context.startActivity(
-                            android.content.Intent.createChooser(send, "Send this week")
+                            android.content.Intent.createChooser(send, str(R.string.send_this_week))
                         )
                     }
                 )
@@ -469,7 +477,7 @@ fun CookScreen(
                         onPickClient = { planClientId = it },
                         clientName = clientName,
                         // The planned lines are the week's; an added item is not week-scoped (spec 1.1).
-                        caption = clientName?.let { "For $it, ${week.label().replaceFirstChar { c -> c.lowercase() }}. Items you add stay until you remove them." },
+                        caption = clientName?.let { str(R.string.cook_shopping_caption, it, week.label().replaceFirstChar { c -> c.lowercase() }) },
                         lines = shown,
                         hasTicks = clientId != null && library.shopping.ticksFor(clientId).isNotEmpty(),
                         columns = AdaptiveLayout.shoppingColumns(available),
@@ -487,10 +495,10 @@ fun CookScreen(
                             groupByAisle = it
                             cookPrefs.edit().putBoolean(CoachShopping.GROUP_BY_AISLE_KEY, it).apply()
                         },
-                        onShare = { shareText(context, CoachShopping.text(shown, groupByAisle), "Share this list") },
+                        onShare = { shareText(context, CoachShopping.text(shown, groupByAisle), str(R.string.cook_share_this_list)) },
                         onPrint = {
                             TextPrintDocument.printText(
-                                context, "Shopping list, ${clientName.orEmpty()}", CoachShopping.text(shown, groupByAisle)
+                                context, str(R.string.cook_shopping_list_title, clientName.orEmpty()), CoachShopping.text(shown, groupByAisle)
                             )
                         }
                     )
@@ -522,7 +530,7 @@ fun CookScreen(
                         cookPrefs.edit().putString("recipeWeightUnit", it.name).apply()
                     },
                     availableWidthDp = available,
-                    onShare = { shareText(context, it, "Share this dough") },
+                    onShare = { shareText(context, it, str(R.string.dough_share_this)) },
                     onPrint = { title, text -> TextPrintDocument.printText(context, title, text) },
                     onSave = {
                         // An ordinary recipe, written as the editor's Save writes one, and then
@@ -533,7 +541,7 @@ fun CookScreen(
                             showSection(CookSection.RECIPES)
                             editingId = recipe.id
                         }.onFailure {
-                            scope.launch { snackbar.showSnackbar("Couldn't save the recipe. Nothing was changed.") }
+                            scope.launch { snackbar.showSnackbar(str(R.string.cook_couldnt_save_recipe)) }
                         }
                     }
                 )
@@ -560,7 +568,7 @@ fun CookScreen(
                 cook.upsertRecipe(it)
                 editingId = null
                 revision++
-                scope.launch { snackbar.showSnackbar("Saved ${it.name}.") }
+                scope.launch { snackbar.showSnackbar(str(R.string.saved_name, it.name)) }
             }
         )
     }
@@ -580,15 +588,15 @@ fun CookScreen(
                     cook.upsertRecipe(it)
                     reviewQueue.removeAt(0)
                     revision++
-                    scope.launch { snackbar.showSnackbar("Saved ${it.name}.") }
+                    scope.launch { snackbar.showSnackbar(str(R.string.saved_name, it.name)) }
                 }
             )
             is RecipeLinkReview.Refused -> AlertDialog(
                 onDismissRequest = { reviewQueue.removeAt(0) },
-                title = { Text("Couldn't read that recipe") },
+                title = { Text(stringResource(R.string.cook_couldn_t_read_that_recipe)) },
                 text = { Text(review.message) },
                 confirmButton = {
-                    TextButton(onClick = { reviewQueue.removeAt(0) }, colors = dclTextButtonColors()) { Text("OK") }
+                    TextButton(onClick = { reviewQueue.removeAt(0) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_ok)) }
                 }
             )
             null -> Unit
@@ -648,22 +656,20 @@ fun CookScreen(
                     // One write, every meal or none.
                     runCatching { cook.addMeals(booked) }
                         .onSuccess { filling = false; revision++ }
-                        .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the plan. Nothing was changed.") } }
+                        .onFailure { scope.launch { snackbar.showSnackbar(str(R.string.cook_couldnt_save_plan)) } }
                 }
             )
         }
     }
 
     if (confirmingClearPicks) {
-        val name = clients.firstOrNull { it.id == planClientId }?.name ?: "this client"
+        val name = clients.firstOrNull { it.id == planClientId }?.name ?: stringResource(R.string.cook_this_client)
         AlertDialog(
             onDismissRequest = { confirmingClearPicks = false },
-            title = { Text("Clear every road pick for $name?") },
+            title = { Text(stringResource(R.string.cook_clear_picks_title, name)) },
             text = {
                 Text(
-                    "Their picks stop going in the plan link. A link you already sent is " +
-                        "unaffected — it left as a link, and clearing them here does not reach " +
-                        "the copy on their phone."
+                    stringResource(R.string.cook_clear_picks_body)
                 )
             },
             confirmButton = {
@@ -671,9 +677,9 @@ fun CookScreen(
                     planClientId?.let { pickStore.setForClient(it, emptyList()) }
                     confirmingClearPicks = false
                     pickRevision++
-                }, colors = dclTextButtonColors()) { Text("Clear") }
+                }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_clear)) }
             },
-            dismissButton = { TextButton(onClick = { confirmingClearPicks = false }, colors = dclTextButtonColors()) { Text("Keep") } }
+            dismissButton = { TextButton(onClick = { confirmingClearPicks = false }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_keep)) } }
         )
     }
 
@@ -681,13 +687,12 @@ fun CookScreen(
         val planned = library.meals.count { it.recipeId == recipe.id }
         AlertDialog(
             onDismissRequest = { confirmingDelete = null },
-            title = { Text("Delete ${recipe.name}?") },
+            title = { Text(stringResource(R.string.delete_name_title, recipe.name)) },
             text = {
                 Text(
                     if (planned > 0)
-                        "This also removes $planned planned meal(s) built from it. " +
-                            "A week already sent to a client is unaffected — it left as a link."
-                    else "This cannot be undone."
+                        pluralStringResource(R.plurals.cook_delete_removes_meals, planned, planned)
+                    else stringResource(R.string.cannot_be_undone)
                 )
             },
             confirmButton = {
@@ -695,9 +700,9 @@ fun CookScreen(
                     cook.deleteRecipe(recipe.id)
                     confirmingDelete = null
                     revision++
-                }, colors = dclTextButtonColors()) { Text("Delete") }
+                }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmingDelete = null }, colors = dclTextButtonColors()) { Text("Keep") } }
+            dismissButton = { TextButton(onClick = { confirmingDelete = null }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_keep)) } }
         )
     }
 }
@@ -723,13 +728,12 @@ private fun RecipeList(
     onDuplicate: (Recipe) -> Unit,
     onAddAll: () -> Unit
 ) {
-    Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a recipe") }
+    Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text(stringResource(R.string.cook_write_a_recipe)) }
     Spacer(Modifier.height(12.dp))
 
     if (recipes.isEmpty()) {
         Text(
-            "No recipes yet. Write the ones you actually give clients — a week is built " +
-                "from these, and so is the shopping list.",
+            stringResource(R.string.cook_no_recipes),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -739,12 +743,12 @@ private fun RecipeList(
     OutlinedTextField(
         value = query,
         onValueChange = onQuery,
-        label = { Text("Search by name or ingredient") },
+        label = { Text(stringResource(R.string.cook_search_by_name_or_ingredient)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         trailingIcon = if (query.isNotEmpty()) {
             {
-                TextButton(onClick = { onQuery("") }, colors = dclTextButtonColors()) { Text("Clear") }
+                TextButton(onClick = { onQuery("") }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_clear)) }
             }
         } else null,
         modifier = Modifier.wideButton(columns),
@@ -757,9 +761,9 @@ private fun RecipeList(
     if (tagChips.isNotEmpty()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState()).semantics { contentDescription = "Tags" }
+            modifier = Modifier.horizontalScroll(rememberScrollState()).semantics { contentDescription = str(R.string.cook_tags) }
         ) {
-            FilterChip(selected = selectedTag == null, onClick = { onSelectTag(null) }, label = { Text("All") })
+            FilterChip(selected = selectedTag == null, onClick = { onSelectTag(null) }, label = { Text(stringResource(R.string.cook_all)) })
             tagChips.forEach { tag ->
                 FilterChip(
                     selected = selectedTag == tag,
@@ -788,12 +792,12 @@ private fun RecipeList(
         }
     }
     if (shown.isEmpty()) {
-        Text("No recipe matches \"${query.trim()}\".", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.cook_no_match, query.trim()), style = MaterialTheme.typography.bodyMedium)
         return
     }
 
     val card: @Composable (Recipe, Modifier) -> Unit = { recipe, modifier ->
-        val name = recipe.name.ifBlank { "Untitled" }
+        val name = recipe.name.ifBlank { stringResource(R.string.untitled) }
         Card(modifier.fillMaxWidth(), border = dclCardBorder()) {
             Column(Modifier.padding(12.dp)) {
                 Text(name, style = MaterialTheme.typography.titleMedium)
@@ -811,32 +815,32 @@ private fun RecipeList(
                     // Cook mode, one step at a time with the screen held on.
                     Button(
                         onClick = { onCook(recipe) },
-                        modifier = Modifier.semantics { contentDescription = "Cook $name" }
-                    ) { Text("Cook") }
-                    OutlinedButton(onClick = { onEdit(recipe) }, colors = dclOutlinedButtonColors()) { Text("Edit") }
+                        modifier = Modifier.semantics { contentDescription = str(R.string.cook_cook_name, name) }
+                    ) { Text(stringResource(R.string.cook_cook)) }
+                    OutlinedButton(onClick = { onEdit(recipe) }, colors = dclOutlinedButtonColors()) { Text(stringResource(R.string.cook_edit)) }
                     TextButton(
                         onClick = { onShare(recipe) },
-                        modifier = Modifier.semantics { contentDescription = "Share $name" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.share_name, name) },
                         colors = dclTextButtonColors()
-                    ) { Text("Share") }
+                    ) { Text(stringResource(R.string.cook_share)) }
                     TextButton(
                         onClick = { onDuplicate(recipe) },
-                        modifier = Modifier.semantics { contentDescription = "Duplicate $name" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.duplicate_name, name) },
                         colors = dclTextButtonColors()
-                    ) { Text("Duplicate") }
+                    ) { Text(stringResource(R.string.cook_duplicate)) }
                     TextButton(
                         onClick = { onPrint(recipe) },
-                        modifier = Modifier.semantics { contentDescription = "Print $name" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.print_name, name) },
                         colors = dclTextButtonColors()
-                    ) { Text("Print") }
-                    TextButton(onClick = { onDelete(recipe) }, colors = dclTextButtonColors()) { Text("Delete") }
+                    ) { Text(stringResource(R.string.cook_print)) }
+                    TextButton(onClick = { onDelete(recipe) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_delete)) }
                 }
                 TextButton(
                     onClick = { onAddIngredients(recipe) },
                     enabled = canAddIngredients,
-                    modifier = Modifier.semantics { contentDescription = "Add ingredients of $name to the list" },
+                    modifier = Modifier.semantics { contentDescription = str(R.string.cook_add_ingredients_of, name) },
                     colors = dclTextButtonColors()
-                ) { Text("Add ingredients to the list") }
+                ) { Text(stringResource(R.string.cook_add_ingredients_to_the_list)) }
                 if (!canAddIngredients) {
                     Text(
                         CoachShopping.NO_CLIENTS_LINE,
@@ -872,7 +876,7 @@ internal fun recipesShown(recipes: List<Recipe>, query: String, tag: String?): L
  * `storedRecipeText`.
  */
 internal fun recipeText(recipe: Recipe): String = RecipeText.text(
-    title = recipe.name.ifBlank { "Untitled" },
+    title = recipe.name.ifBlank { str(R.string.untitled) },
     servings = recipe.servings,
     ingredients = recipe.rawIngredients,
     steps = recipe.steps,
@@ -903,18 +907,18 @@ private val DoughFormSaver = androidx.compose.runtime.saveable.Saver<DoughForm, 
  * and 224 here. Display only: the stored figure is untouched.
  */
 internal fun recipeCardLine(recipe: Recipe): String =
-    "Serves ${recipe.servings.trimZeros()} \u00B7 " +
-        "${recipe.rawIngredients.size} ingredient(s)" +
+    str(R.string.cook_card_serves, recipe.servings.trimZeros()) + " \u00B7 " +
+        plural(R.plurals.cook_card_ingredients, recipe.rawIngredients.size) +
         (recipe.nutritionPerServing?.takeIf { it.hasMacros }
             ?.let {
-                " \u00B7 ${RecipeCatalog.whole(it.calories)} kcal/serving" +
+                " \u00B7 " + str(R.string.cook_card_kcal, RecipeCatalog.whole(it.calories)) +
                     if (it.estimated) ESTIMATED_SUFFIX else ""
             } ?: "")
 
 /** Coach iOS's `CookView.macroLine` suffix, after the macros of a recipe whose
  *  macros are an estimate ([RecipeNutrition.estimated]). Only beside macros:
  *  an estimate of nothing says nothing. */
-internal const val ESTIMATED_SUFFIX = " \u00B7 estimated"
+internal val ESTIMATED_SUFFIX: String get() = " \u00B7 " + str(R.string.cook_estimated)
 
 /**
  * The note over a recipe sent from the browser, in the wording every build
@@ -926,20 +930,19 @@ internal fun linkReviewNote(recipe: Recipe, servingsStated: Boolean): String {
     val url = recipe.unknownKeys?.optString("sourceUrl").orEmpty()
     val site = runCatching { java.net.URI(url).host }.getOrNull()?.removePrefix("www.")
         ?.takeIf { it.isNotBlank() } ?: url
-    val note = "From $site. Check it, then Save."
+    val note = str(R.string.cook_link_from_site, site)
     return if (servingsStated) note else "$note $NO_YIELD_NOTE"
 }
 
 /** Added to [linkReviewNote] when the page published no yield. Shared wording. */
-internal const val NO_YIELD_NOTE = "The page did not say how many this serves; set it before saving."
+internal val NO_YIELD_NOTE: String get() = str(R.string.cook_link_no_yield)
 
 /** Under the Paste a recipe box, in the shared wording: a website goes through the bookmark. */
-internal const val PASTE_WEBSITE_NOTE = "A recipe website's address will not work here. " +
-    "Use Send recipes from your browser for a website instead."
+internal val PASTE_WEBSITE_NOTE: String get() = str(R.string.cook_paste_website_note)
 
 
 /** Coach iOS's `RecipeEditorView` line under the macros, word for word. */
-internal const val ESTIMATED_NOTE = "Estimated from an import \u2014 check these before sending."
+internal val ESTIMATED_NOTE: String get() = str(R.string.cook_estimated_note)
 
 /** The editor's estimated line, and the source's own note under it -- the
  *  catalogue's attribution, licence and costing caveat, which ride in
@@ -992,15 +995,14 @@ private fun PlanList(
     // Every move, by the dialog or a drop, ends here, and TalkBack hears where the meal went.
     val move: (String, String, String) -> Unit = { mealId, day, slot ->
         onMove(mealId, day, slot)?.let { moved ->
-            val name = moved.recipeName.ifBlank { recipesById[moved.recipeId]?.name ?: "Deleted recipe" }
+            val name = moved.recipeName.ifBlank { recipesById[moved.recipeId]?.name ?: str(R.string.deleted_recipe) }
             @Suppress("DEPRECATION")
             view.announceForAccessibility(CookPlanWeek.movedLine(name, formatShortDay(day), slot))
         }
     }
     if (clients.isEmpty()) {
         Text(
-            "No clients yet. A week is planned for someone, so import a client " +
-                "from the roster first — the recipes above are yours either way.",
+            stringResource(R.string.cook_plan_no_clients),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -1008,7 +1010,7 @@ private fun PlanList(
 
     // Which client this week is for. A meal carries its own clientId, so
     // switching here shows a different week rather than re-assigning this one.
-    Text("Planning for", style = MaterialTheme.typography.labelMedium)
+    Text(stringResource(R.string.cook_planning_for), style = MaterialTheme.typography.labelMedium)
     Spacer(Modifier.height(4.dp))
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1025,7 +1027,7 @@ private fun PlanList(
     Spacer(Modifier.height(12.dp))
 
     if (clientName == null) {
-        Text("Pick a client to plan for.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.cook_pick_a_client_to_plan), style = MaterialTheme.typography.bodyMedium)
         return
     }
 
@@ -1035,14 +1037,14 @@ private fun PlanList(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        TextButton(onClick = { onWeek(week.advanced(-1)) }, colors = dclTextButtonColors()) { Text("‹ Earlier") }
+        TextButton(onClick = { onWeek(week.advanced(-1)) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_earlier)) }
         Text(
             week.label(),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center
         )
-        TextButton(onClick = { onWeek(week.advanced(1)) }, colors = dclTextButtonColors()) { Text("Later ›") }
+        TextButton(onClick = { onWeek(week.advanced(1)) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_later)) }
     }
     Spacer(Modifier.height(8.dp))
 
@@ -1052,14 +1054,13 @@ private fun PlanList(
         Button(onClick = onSend, modifier = Modifier.wideButton(dayColumns)) {
             Text(
                 if (meals.isEmpty())
-                    "Send ${roadPickCount} road pick${if (roadPickCount == 1) "" else "s"} to $clientName"
-                else "Send this week to $clientName"
+                    pluralStringResource(R.plurals.cook_send_road_picks, roadPickCount, roadPickCount, clientName)
+                else stringResource(R.string.send_this_week_to, clientName)
             )
         }
         if (meals.isNotEmpty() && roadPickCount > 0) {
             Text(
-                "The $roadPickCount road pick${if (roadPickCount == 1) "" else "s"} you marked " +
-                    "for $clientName go in the same link.",
+                pluralStringResource(R.plurals.cook_road_picks_same_link, roadPickCount, roadPickCount, clientName),
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -1081,9 +1082,8 @@ private fun PlanList(
     if (recipes.isEmpty()) {
         Text(
             if (roadPickCount > 0)
-                "No recipes yet — a week is built from them. The road picks you marked " +
-                    "still go in the link."
-            else "Write a recipe first — a week is built from them.",
+                stringResource(R.string.cook_plan_no_recipes_picks)
+            else stringResource(R.string.cook_plan_write_first),
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(12.dp))
@@ -1121,13 +1121,13 @@ private fun PlanList(
                         if (canPlan) {
                             AddMealMenu(
                                 recipes = recipes,
-                                description = "Add ${CookPlanWeek.slotLabel(slot).lowercase()} on ${formatShortDay(day)}",
+                                description = stringResource(R.string.cook_add_slot_on_day, CookPlanWeek.slotLabel(slot).lowercase(), formatShortDay(day)),
                                 onBook = { onBook(it, day, slot) }
                             )
                         }
                     }
                     CookPlanWeek.at(meals, day, slot).forEach { meal ->
-                        val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: "Deleted recipe" }
+                        val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: stringResource(R.string.deleted_recipe) }
                         // A long press on the name drags the meal; Move below does it without one.
                         Text(
                             name,
@@ -1143,12 +1143,12 @@ private fun PlanList(
                                 onClick = { moving = meal },
                                 modifier = Modifier.semantics { contentDescription = CookPlanWeek.moveTitle(name) },
                                 colors = dclTextButtonColors()
-                            ) { Text("Move") }
+                            ) { Text(stringResource(R.string.cook_move)) }
                             TextButton(
                                 onClick = { onRemove(meal) },
-                                modifier = Modifier.semantics { contentDescription = "Remove $name" },
+                                modifier = Modifier.semantics { contentDescription = str(R.string.remove_name, name) },
                                 colors = dclTextButtonColors()
-                            ) { Text("Remove") }
+                            ) { Text(stringResource(R.string.cook_remove)) }
                         }
                     }
                     }
@@ -1170,7 +1170,7 @@ private fun PlanList(
     }
 
     moving?.let { meal ->
-        val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: "Deleted recipe" }
+        val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: stringResource(R.string.deleted_recipe) }
         MoveMealDialog(
             meal = meal,
             name = name,
@@ -1183,7 +1183,7 @@ private fun PlanList(
 
 /** "Add" on one meal slot, and the recipes it can add, as one menu -- Train's Book. */
 @Composable
-internal fun AddMealMenu(recipes: List<Recipe>, description: String, onBook: (Recipe) -> Unit, label: String = "Add") {
+internal fun AddMealMenu(recipes: List<Recipe>, description: String, onBook: (Recipe) -> Unit, label: String = stringResource(R.string.cook_add)) {
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(
@@ -1194,7 +1194,7 @@ internal fun AddMealMenu(recipes: List<Recipe>, description: String, onBook: (Re
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             recipes.forEach { recipe ->
                 DropdownMenuItem(
-                    text = { Text(recipe.name.ifBlank { "Untitled" }) },
+                    text = { Text(recipe.name.ifBlank { stringResource(R.string.untitled) }) },
                     onClick = { open = false; onBook(recipe) }
                 )
             }
@@ -1210,7 +1210,7 @@ private fun ServingsMenu(meal: PlannedMeal, recipeName: String, onServings: (Dou
         OutlinedButton(
             onClick = { open = true },
             modifier = Modifier.semantics {
-                contentDescription = "$recipeName, ${CookPlanWeek.servingsLabel(meal.servings)}. Change servings"
+                contentDescription = str(R.string.cook_change_servings_description, recipeName, CookPlanWeek.servingsLabel(meal.servings))
             },
             colors = dclOutlinedButtonColors()
         ) { Text(CookPlanWeek.servingsLabel(meal.servings)) }
@@ -1257,8 +1257,7 @@ private fun RoadList(
 ) {
     if (clients.isEmpty()) {
         Text(
-            "No clients yet. Picks are made for one person, so import a client from the " +
-                "roster first.",
+            stringResource(R.string.cook_road_no_clients),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -1268,14 +1267,13 @@ private fun RoadList(
         // picks", and offering a tick box here would invite saving over what is
         // still on disk for every other client.
         Text(
-            "This device's road picks can't be read. Nothing has been deleted — restore a " +
-                "backup from Connect before ticking anything new.",
+            stringResource(R.string.cook_road_unreadable),
             style = MaterialTheme.typography.bodyMedium
         )
         return
     }
 
-    Text("Picking for", style = MaterialTheme.typography.labelMedium)
+    Text(stringResource(R.string.cook_picking_for), style = MaterialTheme.typography.labelMedium)
     Spacer(Modifier.height(4.dp))
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1292,14 +1290,12 @@ private fun RoadList(
     Spacer(Modifier.height(12.dp))
 
     if (clientName == null) {
-        Text("Pick a client to mark picks for.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.cook_pick_a_client_to_mark), style = MaterialTheme.typography.bodyMedium)
         return
     }
 
     Text(
-        "Marked here, sent with the plan link. In LIFT they sit at the top of that place's " +
-            "list, named as yours. The ranking underneath is unchanged, and nothing that fits " +
-            "is hidden.",
+        stringResource(R.string.cook_road_explainer),
         style = MaterialTheme.typography.bodyMedium
     )
     Spacer(Modifier.height(12.dp))
@@ -1307,9 +1303,8 @@ private fun RoadList(
     if (data == null) {
         Text(
             if (loadError != null)
-                "The Road Food list could not load. It is part of the app, so this is a bad " +
-                    "install rather than a connection ($loadError)."
-            else "Loading the Road Food list...",
+                stringResource(R.string.cook_road_load_failed, loadError.toString())
+            else stringResource(R.string.cook_road_loading),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -1328,8 +1323,8 @@ private fun RoadList(
             Card(Modifier.fillMaxWidth(), border = dclCardBorder()) {
                 Column(Modifier.padding(12.dp)) {
                     Text(
-                        if (summary.isEmpty()) "Nothing picked for $clientName yet."
-                        else "$summary picked for $clientName.",
+                        if (summary.isEmpty()) stringResource(R.string.cook_road_nothing_picked, clientName)
+                        else stringResource(R.string.cook_road_picked_for, summary, clientName),
                         style = MaterialTheme.typography.titleSmall
                     )
                     if (missing.isNotEmpty()) {
@@ -1338,14 +1333,12 @@ private fun RoadList(
                         // its own menus hold, and skips what it cannot find
                         // rather than drawing a broken row.
                         Text(
-                            "${missing.size} more ${if (missing.size == 1) "pick is" else "picks are"} " +
-                                "not on the menus this copy has. They still travel; an app skips " +
-                                "what it cannot find.",
+                            pluralStringResource(R.plurals.cook_road_missing, missing.size, missing.size),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                     if (picks.isNotEmpty()) {
-                        TextButton(onClick = onClearAll, colors = dclTextButtonColors()) { Text("Clear these picks") }
+                        TextButton(onClick = onClearAll, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_clear_these_picks)) }
                     }
                 }
             }
@@ -1393,18 +1386,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.roadPlace(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button, onClickLabel = if (isOpen) "Collapse" else "Expand") {
+                        .clickable(role = Role.Button, onClickLabel = stringResource(if (isOpen) R.string.collapse else R.string.expand)) {
                             open[placeId] = !isOpen
                         }
                         .semantics(mergeDescendants = true) {
-                            stateDescription = if (isOpen) "Expanded" else "Collapsed"
+                            stateDescription = str(if (isOpen) R.string.expanded else R.string.collapsed)
                         },
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(name, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        if (picked > 0) "$picked of ${items.size} picked" else "${items.size} items",
+                        if (picked > 0) stringResource(R.string.cook_road_picked_of, picked, items.size) else pluralStringResource(R.plurals.items_count, items.size, items.size),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1422,13 +1415,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.roadPlace(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onSetPicks(RoadPicks.toggleAll(picks, items, true)) }, colors = dclOutlinedButtonColors()) {
-                        Text("Pick all")
+                        Text(stringResource(R.string.cook_pick_all))
                     }
                     TextButton(
                         enabled = picked > 0,
                         onClick = { onSetPicks(RoadPicks.toggleAll(picks, items, false)) },
                         colors = dclTextButtonColors()
-                    ) { Text("Clear") }
+                    ) { Text(stringResource(R.string.cook_clear)) }
                 }
                 items.forEach { item ->
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -1467,8 +1460,8 @@ private fun RoadPickRow(
             // Blank stays blank: an item with no figure says so rather than showing 0.
             val bits = buildList {
                 if (showCategory) item.category?.let { add(it) }
-                add(item.kcal?.let { "${Math.round(it)} kcal" } ?: "kcal not listed")
-                add(item.proteinG?.let { "P ${Math.round(it)} g" } ?: "protein not listed")
+                add(item.kcal?.let { "${Math.round(it)} kcal" } ?: str(R.string.cook_road_kcal_not_listed))
+                add(item.proteinG?.let { "P ${Math.round(it)} g" } ?: str(R.string.cook_road_protein_not_listed))
                 item.serving?.let { add(it) }
             }
             Text(bits.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
@@ -1508,8 +1501,7 @@ private fun ShoppingList(
 ) {
     if (clients.isEmpty()) {
         Text(
-            "No clients yet. A shopping list is made for one person, so import a client from " +
-                "the roster first.",
+            stringResource(R.string.cook_shopping_no_clients),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -1545,7 +1537,7 @@ private fun ShoppingList(
                         Modifier.fillMaxSize().padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterEnd
                     ) {
-                        Text("Remove", style = MaterialTheme.typography.labelLarge, color = DclAccentText)
+                        Text(stringResource(R.string.cook_remove), style = MaterialTheme.typography.labelLarge, color = DclAccentText)
                     }
                 }
             ) {
@@ -1558,7 +1550,7 @@ private fun ShoppingList(
     LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item(key = "shop-header") {
             Column {
-                Text("Shopping for", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.cook_shopping_for), style = MaterialTheme.typography.labelMedium)
                 Spacer(Modifier.height(4.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1574,7 +1566,7 @@ private fun ShoppingList(
                 }
                 Spacer(Modifier.height(8.dp))
                 if (clientName == null) {
-                    Text("Pick a client to see their list.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.cook_pick_a_client_to_see), style = MaterialTheme.typography.bodyMedium)
                     return@Column
                 }
                 caption?.let {
@@ -1586,26 +1578,26 @@ private fun ShoppingList(
                     OutlinedTextField(
                         value = draft,
                         onValueChange = { draft = it },
-                        placeholder = { Text("Add an item") },
+                        placeholder = { Text(stringResource(R.string.cook_add_an_item)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submit() }),
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "Add an item" },
+                        modifier = Modifier.weight(1f).semantics { contentDescription = str(R.string.cook_add_an_item) },
                         colors = dclTextFieldColors()
                     )
                     Spacer(Modifier.width(8.dp))
-                    Button(onClick = submit, enabled = draft.isNotBlank()) { Text("Add") }
+                    Button(onClick = submit, enabled = draft.isNotBlank()) { Text(stringResource(R.string.cook_add)) }
                 }
                 Spacer(Modifier.height(8.dp))
                 if (lines.isEmpty()) {
-                    Text("Nothing planned for this week yet, so there is nothing to buy.",
+                    Text(stringResource(R.string.cook_nothing_planned_for_this_week),
                          style = MaterialTheme.typography.bodyMedium)
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onShare, colors = dclOutlinedButtonColors(),
-                            modifier = Modifier.semantics { contentDescription = "Share this list" }) { Text("Share") }
+                            modifier = Modifier.semantics { contentDescription = "Share this list" }) { Text(stringResource(R.string.cook_share)) }
                         OutlinedButton(onClick = onPrint, colors = dclOutlinedButtonColors(),
-                            modifier = Modifier.semantics { contentDescription = "Print this list" }) { Text("Print") }
+                            modifier = Modifier.semantics { contentDescription = "Print this list" }) { Text(stringResource(R.string.cook_print)) }
                     }
                     // Per device, on by default; Share and Print follow it.
                     Row(
@@ -1648,7 +1640,7 @@ private fun ShoppingList(
             item(key = "shop-footer") {
                 Column(Modifier.padding(top = 8.dp, bottom = 16.dp)) {
                     OutlinedButton(onClick = onClearTicks, enabled = hasTicks, colors = dclOutlinedButtonColors()) {
-                        Text("Clear ticks")
+                        Text(stringResource(R.string.cook_clear_ticks))
                     }
                     Text(
                         CoachShopping.CLEAR_TICKS_FOOTNOTE,
@@ -1700,15 +1692,15 @@ private fun ShoppingLineRow(
         }
         TextButton(
             onClick = onNote,
-            modifier = Modifier.semantics { contentDescription = "Note on ${line.name}" },
+            modifier = Modifier.semantics { contentDescription = str(R.string.cook_note_on, line.name) },
             colors = dclTextButtonColors()
-        ) { Text("Note") }
+        ) { Text(stringResource(R.string.cook_note)) }
         if (line.addedItemId != null) {
             TextButton(
                 onClick = onRemove,
-                modifier = Modifier.semantics { contentDescription = "Remove ${line.name}" },
+                modifier = Modifier.semantics { contentDescription = str(R.string.remove_name, line.name) },
                 colors = dclTextButtonColors()
-            ) { Text("Remove") }
+            ) { Text(stringResource(R.string.cook_remove)) }
         }
     }
 }
@@ -1719,7 +1711,7 @@ private fun NoteDialog(line: ShownShoppingLine, onDismiss: () -> Unit, onSave: (
     var text by rememberSaveable(line.key) { mutableStateOf(line.note.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Note") },
+        title = { Text(stringResource(R.string.cook_note)) },
         text = {
             Column {
                 Text(line.text, style = MaterialTheme.typography.bodyMedium)
@@ -1727,7 +1719,7 @@ private fun NoteDialog(line: ShownShoppingLine, onDismiss: () -> Unit, onSave: (
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    placeholder = { Text("Add a note") },
+                    placeholder = { Text(stringResource(R.string.cook_add_a_note)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { onSave(text) }),
@@ -1735,8 +1727,8 @@ private fun NoteDialog(line: ShownShoppingLine, onDismiss: () -> Unit, onSave: (
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(text) }, colors = dclTextButtonColors()) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("Cancel") } }
+        confirmButton = { TextButton(onClick = { onSave(text) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_cancel)) } }
     )
 }
 
@@ -1760,13 +1752,13 @@ private fun AddIngredientsDialog(
     val texts = CoachShoppingList.build(recipe, servings).map(CoachShoppingList::addedItemText)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add ingredients to the list") },
+        title = { Text(stringResource(R.string.cook_add_ingredients_to_the_list)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(recipe.name.ifBlank { "Untitled" }, style = MaterialTheme.typography.titleSmall)
+                Text(recipe.name.ifBlank { stringResource(R.string.untitled) }, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 if (client == null) {
-                    Text("Whose list?", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.cook_whose_list), style = MaterialTheme.typography.labelMedium)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -1776,14 +1768,14 @@ private fun AddIngredientsDialog(
                         }
                     }
                 } else {
-                    Text("To ${client.name}'s list.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.to_clients_list, client.name), style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(
                         onClick = { servings = CoachShopping.stepServings(servings, up = false) },
                         enabled = servings > CoachShopping.SERVINGS_STEP,
-                        modifier = Modifier.semantics { contentDescription = "Fewer servings" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.fewer_servings) },
                         colors = dclOutlinedButtonColors()
                     ) { Text("−") }
                     Text(
@@ -1793,13 +1785,13 @@ private fun AddIngredientsDialog(
                     )
                     OutlinedButton(
                         onClick = { servings = CoachShopping.stepServings(servings, up = true) },
-                        modifier = Modifier.semantics { contentDescription = "More servings" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.more_servings) },
                         colors = dclOutlinedButtonColors()
                     ) { Text("+") }
                 }
                 Spacer(Modifier.height(8.dp))
                 if (texts.isEmpty()) {
-                    Text("This recipe has no ingredients to add.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.cook_this_recipe_has_no_ingredients), style = MaterialTheme.typography.bodyMedium)
                 } else {
                     texts.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -1810,9 +1802,9 @@ private fun AddIngredientsDialog(
                 onClick = { client?.let { onAdd(it.id, texts) } },
                 enabled = client != null && texts.isNotEmpty(),
                 colors = dclTextButtonColors()
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.cook_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_cancel)) } }
     )
 }
 
@@ -1932,7 +1924,7 @@ private fun RecipeEditor(
     val requestCancel = { if (changed) confirmingDiscard = true else onCancel() }
     if (confirmingDiscard) {
         DiscardChangesDialog(
-            what = recipe.name.ifBlank { "this recipe" },
+            what = recipe.name.ifBlank { stringResource(R.string.cook_this_recipe) },
             onKeepEditing = { confirmingDiscard = false },
             onDiscard = { confirmingDiscard = false; onCancel() }
         )
@@ -1963,7 +1955,7 @@ private fun RecipeEditor(
     AlertDialog(
         onDismissRequest = requestCancel,
         properties = EditorDialogProperties,
-        title = { Text(if (fromLink || recipe.name.isBlank()) "New recipe" else "Edit recipe") },
+        title = { Text(stringResource(if (fromLink || recipe.name.isBlank()) R.string.cook_new_recipe else R.string.cook_edit_recipe)) },
         text = {
             // Scrolls. It did not, which was harmless with four fields and
             // unusable with the macro section: on a phone the lower fields sat
@@ -1979,7 +1971,7 @@ private fun RecipeEditor(
                         // Stacked, not side by side: in a phone's dialog the pair
                         // does not fit on one line and the second label wrapped.
                         Column {
-                            TextButton(onClick = { pasting = true }, colors = dclTextButtonColors()) { Text("Paste a recipe") }
+                            TextButton(onClick = { pasting = true }, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_paste_a_recipe)) }
                             TextButton(
                                 onClick = {
                                     pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -1992,7 +1984,7 @@ private fun RecipeEditor(
                             // whatever the coach had typed here.
                             if (!changed) {
                                 TextButton(onClick = { browsingCatalogue = true }, colors = dclTextButtonColors()) {
-                                    Text("From the catalog")
+                                    Text(stringResource(R.string.cook_from_the_catalog))
                                 }
                             }
                             TextButton(onClick = { showingBookmarklet = true }, colors = dclTextButtonColors()) {
@@ -2003,7 +1995,7 @@ private fun RecipeEditor(
                         OutlinedTextField(
                             value = pasteText,
                             onValueChange = { pasteText = it },
-                            label = { Text("Paste the recipe's text") },
+                            label = { Text(stringResource(R.string.cook_paste_the_recipe_s_text)) },
                             colors = dclTextFieldColors()
                         )
                         // After a photo: reading, the numbers to check, or that nothing was read.
@@ -2023,8 +2015,7 @@ private fun RecipeEditor(
                                 onClick = {
                                     val parsed = CaptionRecipe.parse(pasteText)
                                     if (parsed.isEmpty) {
-                                        splitAdvice = "Nothing in that reads as a recipe. " +
-                                            "Paste the ingredients and steps as text."
+                                        splitAdvice = str(R.string.cook_split_nothing)
                                     } else {
                                         name = parsed.name.orEmpty()
                                         ingredients = parsed.ingredientLines.joinToString("\n")
@@ -2035,15 +2026,13 @@ private fun RecipeEditor(
                                         parsed.servings?.let { servings = it.trimZeros() }
                                         splitAdvice = when (parsed.split) {
                                             Split.LABELLED ->
-                                                "Split on the headings in the text \u2014 check it read them right."
+                                                str(R.string.cook_split_labelled)
                                             Split.INFERRED ->
-                                                "The text labeled one section and this worked out the rest, " +
-                                                    "so check the division."
+                                                str(R.string.cook_split_inferred)
                                             Split.UNSORTED ->
-                                                "The text had no headings, so everything landed in Ingredients " +
-                                                    "\u2014 cut any steps out and paste them below."
+                                                str(R.string.cook_split_unsorted)
                                         } + if (parsed.servings == null) {
-                                            " It didn't say how many this serves; set it below."
+                                            " " + str(R.string.cook_split_no_servings)
                                         } else ""
                                         pasting = false
                                         pasteText = ""
@@ -2051,12 +2040,12 @@ private fun RecipeEditor(
                                     }
                                 },
                                 colors = dclTextButtonColors()
-                            ) { Text("Read it") }
+                            ) { Text(stringResource(R.string.cook_read_it)) }
                             TextButton(
                                 onClick = { pasting = false; pasteText = ""; photo = PhotoImport() },
                                 enabled = photo.canPick,
                                 colors = dclTextButtonColors()
-                            ) { Text("Cancel") }
+                            ) { Text(stringResource(R.string.cook_cancel)) }
                         }
                     }
                     splitAdvice?.let {
@@ -2070,13 +2059,13 @@ private fun RecipeEditor(
                     Spacer(Modifier.height(8.dp))
                 }
                 OutlinedTextField(value = name, onValueChange = { name = it },
-                                  label = { Text("Name") }, singleLine = true, colors = dclTextFieldColors())
+                                  label = { Text(stringResource(R.string.cook_name)) }, singleLine = true, colors = dclTextFieldColors())
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(value = servings, onValueChange = { servings = it },
-                                  label = { Text("Serves") }, singleLine = true, colors = dclTextFieldColors())
+                                  label = { Text(stringResource(R.string.cook_serves)) }, singleLine = true, colors = dclTextFieldColors())
 
                 Spacer(Modifier.height(12.dp))
-                Text("Total weight of the finished dish", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.cook_total_weight_of_the_finished), style = MaterialTheme.typography.labelLarge)
                 Row {
                     RecipeWeightUnit.entries.forEach { unit ->
                         TextButton(
@@ -2099,7 +2088,7 @@ private fun RecipeEditor(
                 OutlinedTextField(
                     value = totalWeight,
                     onValueChange = { totalWeight = it },
-                    label = { Text("Total weight (${weightUnit.abbreviation})") },
+                    label = { Text(stringResource(R.string.cook_total_weight_unit, weightUnit.abbreviation)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -2109,16 +2098,15 @@ private fun RecipeEditor(
                     Text(it, style = MaterialTheme.typography.bodySmall)
                 }
                 Text(
-                    "Optional. With it, a serving has a weight a client can put on a scale, " +
-                        "which a count never gives them.",
+                    stringResource(R.string.cook_weight_note),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(value = ingredients, onValueChange = { ingredients = it },
-                                  label = { Text("Ingredients, one per line") }, colors = dclTextFieldColors())
+                                  label = { Text(stringResource(R.string.cook_ingredients_one_per_line)) }, colors = dclTextFieldColors())
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(value = steps, onValueChange = { steps = it },
-                                  label = { Text("Steps, one per line") }, colors = dclTextFieldColors())
+                                  label = { Text(stringResource(R.string.cook_steps_one_per_line)) }, colors = dclTextFieldColors())
 
                 Spacer(Modifier.height(12.dp))
                 TagsField(tags = tags, tagChips = tagChips, onTags = { tags = it })
@@ -2130,30 +2118,28 @@ private fun RecipeEditor(
                 // correctly, and a coach simply had no way to enter or correct
                 // any of it on this device.
                 Spacer(Modifier.height(16.dp))
-                Text("Macros, per serving", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.cook_macros_per_serving), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    "Leave blank if you don't know them. Blank stays unknown — it " +
-                        "will not log as zero on your client's phone.",
+                    stringResource(R.string.cook_macros_note),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(8.dp))
-                MacroField("Calories", "kcal", calories) { calories = it }
-                MacroField("Protein", "g", protein) { protein = it }
-                MacroField("Carbs", "g", carbs) { carbs = it }
-                MacroField("Fat", "g", fat) { fat = it }
-                MacroField("Fiber", "g", fiber) { fiber = it }
+                MacroField(stringResource(R.string.macro_calories), "kcal", calories) { calories = it }
+                MacroField(stringResource(R.string.macro_protein), "g", protein) { protein = it }
+                MacroField(stringResource(R.string.macro_carbs), "g", carbs) { carbs = it }
+                MacroField(stringResource(R.string.macro_fat), "g", fat) { fat = it }
+                MacroField(stringResource(R.string.macro_fiber), "g", fiber) { fiber = it }
 
                 Spacer(Modifier.height(8.dp))
-                Text("Also per serving", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.cook_also_per_serving), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    "Optional, and tracked only \u2014 there is no target for these. " +
-                        "Each one you leave blank stays unknown.",
+                    stringResource(R.string.cook_also_per_serving_note),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(8.dp))
-                MacroField("Saturated fat", "g", saturatedFat) { saturatedFat = it }
-                MacroField("Sugar", "g", sugar) { sugar = it }
-                MacroField("Sodium", "mg", sodium) { sodium = it }
+                MacroField(stringResource(R.string.nutrient_saturated_fat), "g", saturatedFat) { saturatedFat = it }
+                MacroField(stringResource(R.string.nutrient_sugar), "g", sugar) { sugar = it }
+                MacroField(stringResource(R.string.nutrient_sodium), "mg", sodium) { sodium = it }
 
                 // Coach iOS's line under the macros of an imported estimate,
                 // with the source's own note. Save carries the flag, so this
@@ -2186,9 +2172,9 @@ private fun RecipeEditor(
                     )
                 },
                 colors = dclTextButtonColors()
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.cook_save)) }
         },
-        dismissButton = { TextButton(onClick = requestCancel, colors = dclTextButtonColors()) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = requestCancel, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_cancel)) } }
     )
 }
 
@@ -2296,8 +2282,8 @@ internal fun perServingWeight(totalText: String, servingsText: String, unit: Rec
     val total = totalText.trim().toDoubleOrNull()?.takeIf { it > 0 } ?: return null
     val count = servingsText.trim().toDoubleOrNull()?.takeIf { it > 0 } ?: return null
     val each = roundOne(total / count).trimZeros()
-    val servingsWord = if (count == 1.0) "serving" else "servings"
-    return "${count.trimZeros()} $servingsWord \u00B7 $each ${unit.abbreviation} each"
+    return plural(R.plurals.servings_count, if (count == 1.0) 1 else 2, count.trimZeros()) +
+        " \u00B7 " + str(R.string.cook_weight_each, each, unit.abbreviation)
 }
 
 
@@ -2320,7 +2306,7 @@ private fun TagsField(tags: List<String>, tagChips: List<String>, onTags: (List<
         onTags(RecipeTags.normalize(tags + text))
         draft = ""
     }
-    Text("Tags", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.cook_tags), style = MaterialTheme.typography.labelLarge)
     if (tags.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tags.forEach { tag ->
@@ -2329,7 +2315,7 @@ private fun TagsField(tags: List<String>, tagChips: List<String>, onTags: (List<
                     onClick = { onTags(tags.filterNot { it == tag }) },
                     label = { Text(tag) },
                     trailingIcon = { Text("\u00D7") },
-                    modifier = Modifier.semantics { contentDescription = "Remove $tag" }
+                    modifier = Modifier.semantics { contentDescription = str(R.string.remove_name, tag) }
                 )
             }
         }
@@ -2338,14 +2324,14 @@ private fun TagsField(tags: List<String>, tagChips: List<String>, onTags: (List<
         OutlinedTextField(
             value = draft,
             onValueChange = { draft = it.take(RecipeTags.EDITOR_MAX_LENGTH) },
-            placeholder = { Text("Add tag") },
+            placeholder = { Text(stringResource(R.string.cook_add_tag)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (draft.isNotBlank()) add(draft) }),
-            modifier = Modifier.weight(1f).semantics { contentDescription = "Add tag" },
+            modifier = Modifier.weight(1f).semantics { contentDescription = str(R.string.cook_add_tag) },
             colors = dclTextFieldColors()
         )
-        TextButton(onClick = { add(draft) }, enabled = draft.isNotBlank(), colors = dclTextButtonColors()) { Text("Add tag") }
+        TextButton(onClick = { add(draft) }, enabled = draft.isNotBlank(), colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_add_tag)) }
     }
     val suggestions = RecipeTags.suggestions(draft, tags, tagChips)
     if (suggestions.isNotEmpty()) {

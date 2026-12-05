@@ -252,7 +252,7 @@ class TapeTest {
         val start = client.indexOf("private fun TapeCard(")
         assertTrue("TapeCard is not in ClientScreen.kt", start > 0)
         val body = client.substring(start, client.indexOf("\n}\n", start))
-        assertTrue(body.contains("Tape measurements"))
+        assertTrue(body.contains("R.string.client_tape"))
         assertFalse(body, Regex("""color|Color|Dcl|delta|warn|arrow""").containsMatchIn(body))
         assertFalse(Regex("tape", RegexOption.IGNORE_CASE).containsMatchIn(File(ui, "RosterScreen.kt").readText()))
         assertFalse(Regex("tape", RegexOption.IGNORE_CASE).containsMatchIn(File(NoAppConnection.mainSources(), "java/com/dugcanlift/coach/data/Roster.kt").readText()))

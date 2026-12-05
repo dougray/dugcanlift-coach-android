@@ -1,5 +1,10 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.str
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,11 +93,11 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
             Column(Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        recipe.name.ifBlank { "Untitled" },
+                        recipe.name.ifBlank { stringResource(R.string.untitled) },
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f).semantics { heading() }
                     )
-                    TextButton(onClick = onClose, colors = dclTextButtonColors()) { Text("Close") }
+                    TextButton(onClick = onClose, colors = dclTextButtonColors()) { Text(stringResource(R.string.cookmode_close)) }
                 }
 
                 if (!mode.hasSteps) {
@@ -103,7 +108,7 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
                     ) {
                         Text(CookMode.NO_STEPS, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = onEdit) { Text("Edit") }
+                        Button(onClick = onEdit) { Text(stringResource(R.string.cookmode_edit)) }
                     }
                     return@Column
                 }
@@ -135,15 +140,15 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
                         onClick = { moveTo(mode.back()) },
                         enabled = mode.canGoBack,
                         colors = dclOutlinedButtonColors()
-                    ) { Text("Back") }
+                    ) { Text(stringResource(R.string.cookmode_back)) }
                     Spacer(Modifier.weight(1f))
                     TextButton(
                         onClick = { showingIngredients = true },
                         enabled = recipe.rawIngredients.isNotEmpty(),
                         colors = dclTextButtonColors()
-                    ) { Text("Ingredients") }
+                    ) { Text(stringResource(R.string.cookmode_ingredients)) }
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = { moveTo(mode.next()) }, enabled = mode.canGoNext) { Text("Next") }
+                    Button(onClick = { moveTo(mode.next()) }, enabled = mode.canGoNext) { Text(stringResource(R.string.cookmode_next)) }
                 }
             }
         }
@@ -153,14 +158,14 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
                 Column(
                     Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())
                 ) {
-                    Text("Ingredients", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                    Text(stringResource(R.string.cookmode_ingredients), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(8.dp))
                     // By 1, never below 1, from the recipe's own servings.
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(
                             onClick = { servings = mode.stepServings(-CookMode.SERVINGS_STEP).servings },
                             enabled = mode.servings > CookMode.MIN_SERVINGS,
-                            modifier = Modifier.semantics { contentDescription = "Fewer servings" },
+                            modifier = Modifier.semantics { contentDescription = str(R.string.fewer_servings) },
                             colors = dclOutlinedButtonColors()
                         ) { Text("−") }
                         Text(
@@ -170,7 +175,7 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
                         )
                         OutlinedButton(
                             onClick = { servings = mode.stepServings(CookMode.SERVINGS_STEP).servings },
-                            modifier = Modifier.semantics { contentDescription = "More servings" },
+                            modifier = Modifier.semantics { contentDescription = str(R.string.more_servings) },
                             colors = dclOutlinedButtonColors()
                         ) { Text("+") }
                     }

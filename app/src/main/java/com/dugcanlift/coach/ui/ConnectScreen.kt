@@ -1,5 +1,11 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import com.dugcanlift.coach.ui.adaptive.BackArrowButton
 
 import com.dugcanlift.coach.data.AppAppearance
@@ -75,11 +81,10 @@ private const val BACKUP_FILENAME = "coach-backup.json"
  * "I'm your coach, your coach on LIFT". An empty email reads as "[enter your email above]".
  */
 internal fun inviteText(coachName: String, coachEmail: String): String {
-    val intro = if (coachName.isBlank()) "I'm your coach on LIFT" else "I'm ${coachName.trim()}, your coach on LIFT"
-    val email = coachEmail.ifEmpty { "[enter your email above]" }
-    return "Hi! $intro. To share your training and " +
-        "nutrition log with me, open LIFT, go to Settings, and use " +
-        "\"Send to Coach\" with this email address: $email"
+    val intro = if (coachName.isBlank()) str(R.string.invite_intro_unnamed)
+    else str(R.string.invite_intro_named, coachName.trim())
+    val email = coachEmail.ifEmpty { str(R.string.invite_email_placeholder) }
+    return str(R.string.invite_text, intro, email)
 }
 
 /**
@@ -87,15 +92,12 @@ internal fun inviteText(coachName: String, coachEmail: String): String {
  * than explained after.
  */
 internal fun restoreWarning(clients: Int, recipes: Int, routines: Int): String {
-    fun n(count: Int, one: String, many: String) = "$count ${if (count == 1) one else many}"
-    val what = listOf(
-        n(clients, "client", "clients"),
-        n(recipes, "recipe", "recipes"),
-        n(routines, "routine", "routines")
+    return str(
+        R.string.restore_warning,
+        plural(R.plurals.clients_count, clients),
+        plural(R.plurals.recipes_count, recipes),
+        plural(R.plurals.routines_count, routines)
     )
-    return "Restoring replaces your ${what[0]}, ${what[1]} and ${what[2]}, with their plans " +
-        "and bookings, with what is in the backup. This can't be undone, so save a backup of " +
-        "this device first if you might want it back."
 }
 
 /** Where this device's own copy of the opaque library (recipes/meals/routines/sessions) from the
@@ -165,21 +167,21 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
         }
         AlertDialog(
             onDismissRequest = { confirmingRestore = false },
-            title = { Text("Replace everything on this device?") },
+            title = { Text(stringResource(R.string.connect_replace_everything_on_this_device)) },
             text = { Text(restoreWarning(counts.first, counts.second, counts.third)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmingRestore = false
                     restoreBackupLauncher.launch(arrayOf("application/json"))
-                }, colors = dclTextButtonColors()) { Text("Choose Backup") }
+                }, colors = dclTextButtonColors()) { Text(stringResource(R.string.connect_choose_backup)) }
             },
             dismissButton = {
                 Row {
                     TextButton(onClick = {
                         confirmingRestore = false
                         createBackupLauncher.launch(BACKUP_FILENAME)
-                    }, colors = dclTextButtonColors()) { Text("Save Backup First") }
-                    TextButton(onClick = { confirmingRestore = false }, colors = dclTextButtonColors()) { Text("Cancel") }
+                    }, colors = dclTextButtonColors()) { Text(stringResource(R.string.connect_save_backup_first)) }
+                    TextButton(onClick = { confirmingRestore = false }, colors = dclTextButtonColors()) { Text(stringResource(R.string.connect_cancel)) }
                 }
             }
         )
@@ -190,7 +192,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
             // Back as the other pushed screens (Cook, Train, a client) have it. Without it the
             // only way off Connect was the system back gesture.
             TopAppBar(
-                title = { Text("Connect") },
+                title = { Text(stringResource(R.string.connect_connect)) },
                 navigationIcon = { if (showBack) BackArrowButton(onClick = onBack) }
             )
         }
@@ -205,7 +207,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
                 .widthIn(max = AdaptiveLayout.MAX_FORM_DP.dp)
                 .padding(16.dp)
         ) {
-            Text("Appearance", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.connect_appearance), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Row {
                 AppAppearance.entries.forEach { option ->
@@ -218,7 +220,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
                 }
             }
             Text(
-                "System follows your phone's light or dark setting.",
+                stringResource(R.string.connect_system_follows),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -226,7 +228,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
 
             // How effort reads on every screen here: a client's logged sets, Booked, the workout
             // cards and the printout. Only the words change; what is stored and sent stays RPE.
-            Text("Training", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.connect_training), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier
@@ -238,7 +240,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Show effort as RIR", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.connect_show_effort_as_rir), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Switch(checked = effort == EffortScale.RIR, onCheckedChange = null)
             }
             Text(
@@ -248,12 +250,12 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
             )
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text("Your Info", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.connect_your_info), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = coachName,
                 onValueChange = ::updateCoachName,
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.connect_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = dclTextFieldColors()
@@ -262,7 +264,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
             OutlinedTextField(
                 value = coachEmail,
                 onValueChange = ::updateCoachEmail,
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.connect_email)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = dclTextFieldColors()
@@ -272,7 +274,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
             HorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text("Invite a Client", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.connect_invite_a_client), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Text(inviteText(coachName, coachEmail), style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(8.dp))
@@ -282,25 +284,25 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, inviteText(coachName, coachEmail))
                     }
-                    context.startActivity(Intent.createChooser(send, "Share Invite"))
+                    context.startActivity(Intent.createChooser(send, str(R.string.connect_share_invite)))
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Share Invite")
+                Text(stringResource(R.string.connect_share_invite))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text("Backup", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.connect_backup), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { createBackupLauncher.launch(BACKUP_FILENAME) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = dclOutlinedButtonColors()
             ) {
-                Text("Save Backup")
+                Text(stringResource(R.string.connect_save_backup))
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
@@ -308,7 +310,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
                 modifier = Modifier.fillMaxWidth(),
                 colors = dclOutlinedButtonColors()
             ) {
-                Text("Restore from Backup")
+                Text(stringResource(R.string.connect_restore_from_backup))
             }
             statusMessage?.let { message ->
                 Spacer(modifier = Modifier.height(8.dp))
@@ -332,9 +334,7 @@ fun ConnectScreen(repo: ClientRepository, onBack: () -> Unit, showBack: Boolean 
 
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                "Everything stays on this device. There's no account and no server — " +
-                    "a backup file is the only way to move your roster, your recipes and " +
-                    "your workouts to another device.",
+                stringResource(R.string.connect_everything_stays),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

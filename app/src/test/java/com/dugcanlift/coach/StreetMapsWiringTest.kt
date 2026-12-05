@@ -58,7 +58,10 @@ class StreetMapsWiringTest {
         assertTrue(screen.contains("RouteMap("))
         assertTrue(screen.contains("fallback = { m -> RouteCanvas(points, m, aspectRatio) }"))
         assertTrue(screen.contains("StreetsSheet("))
-        assertTrue(screen.contains("This asks for the area around your client's route."))
+        // The sentence lives in the string table now; the screen names it.
+        assertTrue(screen.contains("R.string.client_route_note"))
+        assertTrue(text("src/main/res/values/strings.xml")
+            .contains("This asks for the area around your client\\'s route."))
     }
 
     @Test fun `the Connect screen carries the Maps card with no location offer`() {

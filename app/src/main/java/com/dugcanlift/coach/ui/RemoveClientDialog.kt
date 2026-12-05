@@ -1,5 +1,8 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,16 +57,16 @@ fun RemoveClientDialog(
         // Already gone (removed from another pane, or restored over). Say so rather than offer Remove.
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Client not found") },
-            text = { Text("This client is no longer on this device.") },
-            confirmButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("OK") } }
+            title = { Text(stringResource(R.string.remove_client_not_found)) },
+            text = { Text(stringResource(R.string.remove_this_client_is_no_longer)) },
+            confirmButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text(stringResource(R.string.remove_ok)) } }
         )
         return
     }
 
     AlertDialog(
         onDismissRequest = { if (!working) onDismiss() },
-        title = { Text("Remove ${current.clientName}?") },
+        title = { Text(stringResource(R.string.remove_client_title, current.clientName)) },
         text = { Text(ClientRemoval.confirmationText(current)) },
         confirmButton = {
             TextButton(
@@ -87,8 +90,8 @@ fun RemoveClientDialog(
                     }
                 },
                 colors = dclTextButtonColors()
-            ) { Text("Remove") }
+            ) { Text(stringResource(R.string.remove_remove)) }
         },
-        dismissButton = { TextButton(enabled = !working, onClick = onDismiss, colors = dclTextButtonColors()) { Text("Keep") } }
+        dismissButton = { TextButton(enabled = !working, onClick = onDismiss, colors = dclTextButtonColors()) { Text(stringResource(R.string.remove_keep)) } }
     )
 }

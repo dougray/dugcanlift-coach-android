@@ -1,5 +1,11 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import com.dugcanlift.coach.str
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import com.dugcanlift.coach.ui.adaptive.BackArrowButton
 
 import androidx.compose.foundation.horizontalScroll
@@ -110,8 +116,10 @@ import kotlinx.coroutines.launch
  * state lives where: the picked client is held here, not inside the Schedule
  * section, so switching sections does not lose it.
  */
-private enum class TrainSection(val label: String) {
-    ROUTINES("Routines"), SCHEDULE("Schedule")
+private enum class TrainSection(private val labelId: Int) {
+    ROUTINES(R.string.train_routines), SCHEDULE(R.string.train_schedule);
+
+    val label: String get() = str(labelId)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,7 +157,7 @@ fun TrainScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Train") },
+                title = { Text(stringResource(R.string.train_train)) },
                 navigationIcon = { if (showBack) BackArrowButton(onClick = onBack) }
             )
         }
@@ -161,9 +169,7 @@ fun TrainScreen(
 
             if (library.isUnreadable) {
                 Text(
-                    "This device's routines can't be read. Nothing has been deleted — " +
-                        "restore a backup from Connect before adding anything new, or the " +
-                        "next save will write over what is still there.",
+                    stringResource(R.string.train_unreadable),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 return@Column
@@ -203,7 +209,7 @@ fun TrainScreen(
                     onDuplicate = { routine ->
                         runCatching { train.duplicate(routine.id) }
                             .onSuccess { copy -> revision++; copy?.let { editingId = it.id } }
-                            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the copy. Nothing was changed.") } }
+                            .onFailure { scope.launch { snackbar.showSnackbar(str(R.string.couldnt_save_copy)) } }
                     }
                 )
 
@@ -273,7 +279,7 @@ fun TrainScreen(
                                 putExtra(android.content.Intent.EXTRA_TEXT, send.message)
                             }
                             context.startActivity(
-                                android.content.Intent.createChooser(intent, "Send this week")
+                                android.content.Intent.createChooser(intent, str(R.string.send_this_week))
                             )
                         },
                         onPrint = {
@@ -285,7 +291,7 @@ fun TrainScreen(
                             val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
                             val coach = context.getSharedPreferences("connect", android.content.Context.MODE_PRIVATE)
                                 .getString("coachName", "")
-                            val name = clientName ?: "Plan"
+                            val name = clientName ?: str(R.string.printout_plan)
                             val lines = PlanPrintout.lines(
                                 clientName = name,
                                 weekStart = weekStart,
@@ -314,7 +320,7 @@ fun TrainScreen(
                 train.upsertRoutine(it)
                 editingId = null
                 revision++
-                scope.launch { snackbar.showSnackbar("Saved ${it.name}.") }
+                scope.launch { snackbar.showSnackbar(str(R.string.saved_name, it.name)) }
             }
         )
     }
@@ -323,21 +329,20 @@ fun TrainScreen(
         val booked = library.sessions.count { it.routineId == routine.id }
         AlertDialog(
             onDismissRequest = { confirmingDelete = null },
-            title = { Text("Delete ${routine.name}?") },
+            title = { Text(stringResource(R.string.delete_name_title, routine.name)) },
             text = {
                 Text(
                     if (booked > 0)
-                        "This also removes $booked booked session(s) built from it. " +
-                            "A plan already sent to a client is unaffected — it left as a link."
-                    else "This cannot be undone."
+                        pluralStringResource(R.plurals.train_delete_removes_sessions, booked, booked)
+                    else stringResource(R.string.cannot_be_undone)
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     train.deleteRoutine(routine.id); confirmingDelete = null; revision++
-                }, colors = dclTextButtonColors()) { Text("Delete") }
+                }, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmingDelete = null }, colors = dclTextButtonColors()) { Text("Keep") } }
+            dismissButton = { TextButton(onClick = { confirmingDelete = null }, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_keep)) } }
         )
     }
 }
@@ -351,13 +356,12 @@ private fun RoutineList(
     onDelete: (Routine) -> Unit,
     onDuplicate: (Routine) -> Unit
 ) {
-    Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a routine") }
+    Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text(stringResource(R.string.train_write_a_routine)) }
     Spacer(Modifier.height(12.dp))
 
     if (routines.isEmpty()) {
         Text(
-            "No routines yet. Write the ones you actually prescribe — a client's " +
-                "week is booked from these.",
+            stringResource(R.string.train_no_routines),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -366,9 +370,10 @@ private fun RoutineList(
     val card: @Composable (Routine, Modifier) -> Unit = { routine, modifier ->
         Card(modifier.fillMaxWidth(), border = dclCardBorder()) {
             Column(Modifier.padding(12.dp)) {
-                Text(routine.name.ifBlank { "Untitled" }, style = MaterialTheme.typography.titleMedium)
+                Text(routine.name.ifBlank { stringResource(R.string.untitled) }, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${routine.exercises.size} exercise(s) · ${routine.setCount} set(s)",
+                    pluralStringResource(R.plurals.train_exercise_count, routine.exercises.size, routine.exercises.size) + " · " +
+                        pluralStringResource(R.plurals.train_set_count, routine.setCount, routine.setCount),
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (routine.exercises.isNotEmpty()) {
@@ -387,13 +392,13 @@ private fun RoutineList(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onEdit(routine) }, colors = dclOutlinedButtonColors()) { Text("Edit") }
+                    OutlinedButton(onClick = { onEdit(routine) }, colors = dclOutlinedButtonColors()) { Text(stringResource(R.string.train_edit)) }
                     TextButton(
                         onClick = { onDuplicate(routine) },
-                        modifier = Modifier.semantics { contentDescription = "Duplicate ${routine.name.ifBlank { "Untitled" }}" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.duplicate_name, routine.name.ifBlank { str(R.string.untitled) }) },
                         colors = dclTextButtonColors()
-                    ) { Text("Duplicate") }
-                    TextButton(onClick = { onDelete(routine) }, colors = dclTextButtonColors()) { Text("Delete") }
+                    ) { Text(stringResource(R.string.train_duplicate)) }
+                    TextButton(onClick = { onDelete(routine) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_delete)) }
                 }
             }
         }
@@ -439,14 +444,13 @@ private fun ScheduleList(
 ) {
     if (clients.isEmpty()) {
         Text(
-            "No clients yet. A session is booked for someone, so import a client " +
-                "from the roster first — the routines above are yours either way.",
+            stringResource(R.string.train_no_clients),
             style = MaterialTheme.typography.bodyMedium
         )
         return
     }
 
-    Text("Booking for", style = MaterialTheme.typography.labelMedium)
+    Text(stringResource(R.string.train_booking_for), style = MaterialTheme.typography.labelMedium)
     Spacer(Modifier.height(4.dp))
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -463,12 +467,12 @@ private fun ScheduleList(
     Spacer(Modifier.height(12.dp))
 
     if (clientName == null) {
-        Text("Pick a client to book for.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.train_pick_a_client_to_book), style = MaterialTheme.typography.bodyMedium)
         return
     }
 
     if (routines.isEmpty()) {
-        Text("Write a routine first — a session is booked from one.",
+        Text(stringResource(R.string.train_write_a_routine_first_a),
              style = MaterialTheme.typography.bodyMedium)
         return
     }
@@ -480,14 +484,14 @@ private fun ScheduleList(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        TextButton(onClick = { onWeek(week.advanced(-1)) }, colors = dclTextButtonColors()) { Text("‹ Earlier") }
+        TextButton(onClick = { onWeek(week.advanced(-1)) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_earlier)) }
         Text(
             week.label(),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center
         )
-        TextButton(onClick = { onWeek(week.advanced(1)) }, colors = dclTextButtonColors()) { Text("Later ›") }
+        TextButton(onClick = { onWeek(week.advanced(1)) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_later)) }
     }
     Spacer(Modifier.height(8.dp))
 
@@ -496,7 +500,7 @@ private fun ScheduleList(
     // for gating the same button.
     if (send.isSendable) {
         Button(onClick = onSend, modifier = Modifier.wideButton(columns)) {
-            Text("Send this week to $clientName")
+            Text(stringResource(R.string.send_this_week_to, clientName))
         }
         Spacer(Modifier.height(4.dp))
     }
@@ -508,7 +512,7 @@ private fun ScheduleList(
             modifier = Modifier.wideButton(columns),
             colors = dclOutlinedButtonColors()
         ) {
-            Text("Print or save as PDF")
+            Text(stringResource(R.string.train_print_or_save_as_pdf))
         }
         Spacer(Modifier.height(4.dp))
     }
@@ -519,8 +523,7 @@ private fun ScheduleList(
     )
     if (send.removedBookings > 0) {
         Text(
-            "${send.removedBookings} booking(s) this week point at a workout that has been " +
-                "deleted — they are not sent. Remove them or rebuild the routine before sending.",
+            pluralStringResource(R.plurals.train_removed_bookings, send.removedBookings, send.removedBookings),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -534,7 +537,7 @@ private fun ScheduleList(
                 Text(day, style = MaterialTheme.typography.bodySmall)
                 val booked = sessions.filter { it.dayKey == day }
                 if (booked.isEmpty()) {
-                    Text("Rest.", style = MaterialTheme.typography.bodySmall,
+                    Text(stringResource(R.string.train_rest), style = MaterialTheme.typography.bodySmall,
                          color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 booked.forEach { session ->
@@ -544,13 +547,13 @@ private fun ScheduleList(
                             // Coach iOS's name for a booking whose template is
                             // gone. It is dropped from the link rather than sent
                             // as a day carrying nothing.
-                            routinesById[session.routineId]?.name?.ifBlank { "Untitled" } ?: "Removed workout",
+                            routinesById[session.routineId]?.name?.ifBlank { stringResource(R.string.untitled) } ?: stringResource(R.string.removed_workout),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        TextButton(onClick = { onRemove(session) }, colors = dclTextButtonColors()) { Text("Remove") }
+                        TextButton(onClick = { onRemove(session) }, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_remove)) }
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -576,11 +579,11 @@ private fun ScheduleList(
 private fun BookMenu(routines: List<Routine>, onBook: (Routine) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { open = true }, colors = dclOutlinedButtonColors()) { Text("Book") }
+        OutlinedButton(onClick = { open = true }, colors = dclOutlinedButtonColors()) { Text(stringResource(R.string.train_book)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             routines.forEach { routine ->
                 DropdownMenuItem(
-                    text = { Text(routine.name.ifBlank { "Untitled" }) },
+                    text = { Text(routine.name.ifBlank { stringResource(R.string.untitled) }) },
                     onClick = { open = false; onBook(routine) }
                 )
             }
@@ -642,7 +645,7 @@ private fun RoutineEditor(routine: Routine, onCancel: () -> Unit, onSave: (Routi
     val requestCancel = { if (changed) confirmingDiscard = true else onCancel() }
     if (confirmingDiscard) {
         DiscardChangesDialog(
-            what = routine.name.ifBlank { "this routine" },
+            what = routine.name.ifBlank { stringResource(R.string.train_this_routine) },
             onKeepEditing = { confirmingDiscard = false },
             onDiscard = { confirmingDiscard = false; onCancel() }
         )
@@ -651,18 +654,18 @@ private fun RoutineEditor(routine: Routine, onCancel: () -> Unit, onSave: (Routi
     AlertDialog(
         onDismissRequest = requestCancel,
         properties = EditorDialogProperties,
-        title = { Text(if (routine.name.isBlank()) "New routine" else "Edit routine") },
+        title = { Text(stringResource(if (routine.name.isBlank()) R.string.train_new_routine else R.string.train_edit_routine)) },
         text = {
             // Scrolls: the picker below can add forty rows to this dialog, and
             // an AlertDialog's own content does not scroll for you.
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(value = name, onValueChange = { name = it },
-                                  label = { Text("Name") }, singleLine = true, colors = dclTextFieldColors())
+                                  label = { Text(stringResource(R.string.train_name)) }, singleLine = true, colors = dclTextFieldColors())
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = lines, onValueChange = { lines = it },
-                    label = { Text("One exercise per line, weights in kg") },
-                    supportingText = { Text("Bench | Barbell | 3 x 8 @ 60 kg  (or @ 135 lb)") },
+                    label = { Text(stringResource(R.string.train_one_exercise_per_line_weights)) },
+                    supportingText = { Text(stringResource(R.string.train_bench_barbell_3_x_8)) },
                     colors = dclTextFieldColors()
                 )
                 edited.forEachIndexed { index, exercise ->
@@ -711,9 +714,9 @@ private fun RoutineEditor(routine: Routine, onCancel: () -> Unit, onSave: (Routi
                     onSave(routine.copy(name = name.trim(), exercises = edited))
                 },
                 colors = dclTextButtonColors()
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.train_save)) }
         },
-        dismissButton = { TextButton(onClick = requestCancel, colors = dclTextButtonColors()) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = requestCancel, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_cancel)) } }
     )
 }
 
@@ -762,28 +765,28 @@ private fun ExerciseSidesEditor(
             FilterChip(
                 selected = exercise.eachSide,
                 onClick = { onEachSide(!exercise.eachSide) },
-                label = { Text("Each side") },
+                label = { Text(stringResource(R.string.train_each_side)) },
                 modifier = Modifier.semantics {
-                    stateDescription = if (exercise.eachSide) "Every set is done on both sides"
-                    else "Sets counted once"
+                    stateDescription = if (exercise.eachSide) str(R.string.train_each_side_on)
+                    else str(R.string.train_each_side_off)
                 }
             )
             if (groupedWithNext != null) {
                 FilterChip(
                     selected = groupedWithNext,
                     onClick = { onGroupedWithNext(!groupedWithNext) },
-                    label = { Text("Superset with next") },
+                    label = { Text(stringResource(R.string.train_superset_with_next)) },
                     modifier = Modifier.semantics {
-                        stateDescription = if (groupedWithNext) "Done round by round with the next exercise, then the rest"
-                        else "Not grouped with the next exercise"
+                        stateDescription = if (groupedWithNext) str(R.string.train_grouped_on)
+                        else str(R.string.train_grouped_off)
                     }
                 )
             }
             if (!shown && exercise.sets.isNotEmpty()) {
-                TextButton(onClick = onAsk, colors = dclTextButtonColors()) { Text("Set a side") }
+                TextButton(onClick = onAsk, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_set_a_side)) }
             }
             if (!kindsShown && exercise.sets.size > 1) {
-                TextButton(onClick = onAskKinds, colors = dclTextButtonColors()) { Text("Drop / rest-pause") }
+                TextButton(onClick = onAskKinds, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_drop_rest_pause)) }
             }
         }
         if (shown || kindsShown) {
@@ -841,7 +844,11 @@ internal fun weightUnitSuffix(sets: List<PrescribedSet>): String =
 @Composable
 private fun SideControl(setIndex: Int, current: SetSide?, onChoose: (SetSide?) -> Unit) {
     SingleChoiceSegmentedButtonRow {
-        val choices = listOf<Pair<SetSide?, String>>(null to "Both", SetSide.LEFT to "L", SetSide.RIGHT to "R")
+        val choices = listOf<Pair<SetSide?, String>>(
+            null to stringResource(R.string.side_both),
+            SetSide.LEFT to SetSide.LEFT.short,
+            SetSide.RIGHT to SetSide.RIGHT.short
+        )
         choices.forEachIndexed { c, (side, label) ->
             SegmentedButton(
                 selected = current == side,
@@ -849,7 +856,7 @@ private fun SideControl(setIndex: Int, current: SetSide?, onChoose: (SetSide?) -
                 shape = SegmentedButtonDefaults.itemShape(index = c, count = choices.size),
                 icon = {},
                 modifier = Modifier.semantics {
-                    contentDescription = "Set ${setIndex + 1}, " + (side?.label ?: "both sides")
+                    contentDescription = str(R.string.train_set_side_description, setIndex + 1, side?.label ?: str(R.string.train_both_sides))
                 }
             ) { Text(label, maxLines = 1) }
         }
@@ -860,7 +867,7 @@ private fun SideControl(setIndex: Int, current: SetSide?, onChoose: (SetSide?) -
 @Composable
 private fun KindControl(setIndex: Int, current: SetKind?, onChoose: (SetKind?) -> Unit) {
     SingleChoiceSegmentedButtonRow {
-        val choices = listOf<Pair<SetKind?, String>>(null to "Straight") + SetKind.entries.map { it to it.displayName }
+        val choices = listOf<Pair<SetKind?, String>>(null to stringResource(R.string.set_kind_straight)) + SetKind.entries.map { it to it.displayName }
         choices.forEachIndexed { c, (kind, label) ->
             SegmentedButton(
                 selected = current == kind,
@@ -868,11 +875,11 @@ private fun KindControl(setIndex: Int, current: SetKind?, onChoose: (SetKind?) -
                 shape = SegmentedButtonDefaults.itemShape(index = c, count = choices.size),
                 icon = {},
                 modifier = Modifier.semantics {
-                    contentDescription = "Set ${setIndex + 1}, " + when (kind) {
-                        null -> "straight set"
-                        SetKind.DROP -> "drop set: no rest before it"
-                        SetKind.REST_PAUSE -> "rest-pause: a short pause before it"
-                    }
+                    contentDescription = str(R.string.train_set_side_description, setIndex + 1, when (kind) {
+                        null -> str(R.string.train_kind_straight_description)
+                        SetKind.DROP -> str(R.string.train_kind_drop_description)
+                        SetKind.REST_PAUSE -> str(R.string.train_kind_rest_pause_description)
+                    })
                 }
             ) { Text(label, maxLines = 1) }
         }
@@ -974,7 +981,7 @@ private fun ExerciseLibraryPicker(onPick: (LibraryExercise) -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },
-        label = { Text("Find an exercise") },
+        label = { Text(stringResource(R.string.train_find_an_exercise)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         colors = dclTextFieldColors()
@@ -983,12 +990,11 @@ private fun ExerciseLibraryPicker(onPick: (LibraryExercise) -> Unit) {
     Spacer(Modifier.height(8.dp))
 
     when {
-        loading -> Text("Loading the exercise library...",
+        loading -> Text(stringResource(R.string.train_loading_the_exercise_library),
                         style = MaterialTheme.typography.bodySmall)
 
         loadError != null -> Text(
-            "Could not load the exercise library ($loadError). " +
-                "You can still write exercises by hand above.",
+            stringResource(R.string.train_library_failed, loadError.toString()),
             style = MaterialTheme.typography.bodySmall
         )
 
@@ -998,7 +1004,7 @@ private fun ExerciseLibraryPicker(onPick: (LibraryExercise) -> Unit) {
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
             ) {
                 FilterChip(selected = filter.isEmpty(), onClick = { filter = "" },
-                           label = { Text("All") })
+                           label = { Text(stringResource(R.string.train_all)) })
                 EQUIPMENT_FILTERS.forEach { option ->
                     FilterChip(
                         selected = filter == option,
@@ -1011,13 +1017,13 @@ private fun ExerciseLibraryPicker(onPick: (LibraryExercise) -> Unit) {
             Spacer(Modifier.height(8.dp))
 
             if (results.isEmpty()) {
-                Text("Nothing matches that.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.train_nothing_matches_that), style = MaterialTheme.typography.bodySmall)
             } else {
                 results.forEach { hit ->
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(role = Role.Button, onClickLabel = "Add to the routine") { onPick(hit) }
+                            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.train_add_to_routine)) { onPick(hit) }
                             .padding(vertical = 6.dp)
                     ) {
                         Text(hit.name, style = MaterialTheme.typography.bodyMedium)

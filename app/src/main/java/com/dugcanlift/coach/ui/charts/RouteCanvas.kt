@@ -1,5 +1,8 @@
 package com.dugcanlift.coach.ui.charts
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +51,7 @@ fun RouteCanvas(points: List<Pair<Double, Double>>, modifier: Modifier = Modifie
             .fillMaxWidth()
             .aspectRatio(aspectRatio)
             // The distance and time are read from the text under it; this says what the shape is.
-            .semantics { contentDescription = "Map of the route" }
+            .semantics { contentDescription = str(R.string.route_map_description) }
             .clip(RoundedCornerShape(12.dp))
             .background(DclBg)
     ) {

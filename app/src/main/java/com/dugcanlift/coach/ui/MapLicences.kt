@@ -1,5 +1,8 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -68,24 +71,24 @@ fun MapLicencesSection() {
     Spacer(modifier = Modifier.height(24.dp))
     HorizontalDivider()
     Spacer(modifier = Modifier.height(16.dp))
-    Text("Map credits", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.maps_map_credits), style = MaterialTheme.typography.titleMedium)
     Text(
         MapLicences.credit,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp),
     )
-    TextButton(onClick = { open = true }, colors = dclTextButtonColors()) { Text("Map licences") }
+    TextButton(onClick = { open = true }, colors = dclTextButtonColors()) { Text(stringResource(R.string.maps_map_licences)) }
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("Map licences") },
+            title = { Text(stringResource(R.string.maps_map_licences)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(MapLicences.text, style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false }, colors = dclTextButtonColors()) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { open = false }, colors = dclTextButtonColors()) { Text(stringResource(R.string.maps_close)) } },
         )
     }
 }

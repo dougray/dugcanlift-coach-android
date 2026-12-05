@@ -1,4 +1,8 @@
 package com.dugcanlift.coach.ui.adaptive
+import com.dugcanlift.coach.str
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,8 +35,10 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 /** The four places the rail leads. A client's page belongs to [ROSTER]. */
-enum class TopLevel(val label: String) {
-    ROSTER("Roster"), TRAIN("Train"), COOK("Cook"), CONNECT("Connect")
+enum class TopLevel(private val labelId: Int) {
+    ROSTER(R.string.nav_roster), TRAIN(R.string.nav_train), COOK(R.string.nav_cook), CONNECT(R.string.nav_connect);
+
+    val label: String get() = str(labelId)
 }
 
 /**
@@ -86,7 +92,7 @@ fun CoachNavigationBar(current: TopLevel?, onSelect: (TopLevel) -> Unit, modifie
 @Composable
 fun BackArrowButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Icon(BackArrowIcon, contentDescription = "Back")
+        Icon(BackArrowIcon, contentDescription = stringResource(R.string.back))
     }
 }
 
