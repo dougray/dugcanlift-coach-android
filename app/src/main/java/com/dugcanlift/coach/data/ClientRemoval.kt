@@ -33,6 +33,9 @@ data class RemovalOutcome(val removed: Boolean, val message: String, val problem
  * alone would break all three. Coach web's own road-picks branch left its copy alone for the same
  * reason.
  *
+ * **Their shopping list goes too** -- items added to it, notes on it and its ticks
+ * ([ShoppingState.removeClient]) -- and the sentence does not change either, for the same reason.
+ *
  * Out of the Composable for the reason `BackupService` is: this repo has no way to test logic that
  * lives only in a screen. Blocking I/O: call it from `Dispatchers.IO`.
  */
@@ -75,8 +78,14 @@ class ClientRemoval(
         val cookLibrary = cook.load()
         if (cookLibrary.isUnreadable) {
             skipped += "planned meals"
-        } else if (cookLibrary.meals.any { it.clientId == clientId }) {
-            cook.save(cookLibrary.recipes, cookLibrary.meals.filterNot { it.clientId == clientId })
+        } else if (cookLibrary.meals.any { it.clientId == clientId } || cookLibrary.shopping.hasClient(clientId)) {
+            // Their shopping list goes in the same write: the items added to it, the notes on it,
+            // and its ticks, `added:` ones included. Another client's list is untouched.
+            cook.save(
+                cookLibrary.recipes,
+                cookLibrary.meals.filterNot { it.clientId == clientId },
+                cookLibrary.shopping.removeClient(clientId)
+            )
         }
         val trainLibrary = train.load()
         if (trainLibrary.isUnreadable) {

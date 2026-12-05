@@ -1,6 +1,7 @@
 package com.dugcanlift.coach.data
 
 import com.dugcanlift.kit.DayKey
+import com.dugcanlift.kit.EffortScale
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -49,7 +50,8 @@ object PlanPrintout {
         week: PlanWeek,
         clientId: String,
         sessions: List<ScheduledSession>,
-        routines: List<Routine>
+        routines: List<Routine>,
+        effort: EffortScale = EffortScale.RPE
     ): List<Day> {
         val byId = routines.associateBy { it.id }
         val mine = sessions.filter { it.clientId == clientId }
@@ -64,7 +66,7 @@ object PlanPrintout {
                     routine.exercises.map { exercise ->
                         Exercise(
                             name = exerciseName(exercise),
-                            prescription = PrescriptionSides.summary(exercise),
+                            prescription = PrescriptionSides.summary(exercise, effort),
                             note = exercise.note?.takeIf { it.isNotBlank() }
                         )
                     }
@@ -134,42 +136,33 @@ object PlanPrintout {
 
     // MARK: - The page
 
-    /** US Letter, in points, which A4 printers also take without cropping a margin this wide. */
-    const val PAGE_WIDTH = 612
-    const val PAGE_HEIGHT = 792
-    const val MARGIN = 54f
+    /** US Letter, in points: [TextPrint]'s page, which every printout shares. */
+    const val PAGE_WIDTH = TextPrint.PAGE_WIDTH
+    const val PAGE_HEIGHT = TextPrint.PAGE_HEIGHT
+    const val MARGIN = TextPrint.MARGIN
 
     /**
-     * Which blocks go on which page: a block that does not fit below the last
-     * one starts a new page, and the space above a block is dropped at the top
-     * of a page. A block taller than a whole page still gets a page of its own
-     * rather than an empty one before it.
-     *
-     * @param heights each block's measured text height, without its space above.
-     * @param before each block's space above it.
-     * @return the indices of the blocks on each page, in order; one empty page
-     *   when there are no blocks.
+     * Which blocks go on which page -- [TextPrint.paginate], the one rule every printout follows,
+     * kept here under its old name because the week is where it was first written down.
      */
     fun paginate(
         heights: List<Float>,
         before: List<Float>,
         pageHeight: Float = PAGE_HEIGHT.toFloat(),
         margin: Float = MARGIN
-    ): List<List<Int>> {
-        val pages = mutableListOf(mutableListOf<Int>())
-        var y = margin
-        heights.forEachIndexed { index, height ->
-            val space = if (pages.last().isEmpty()) 0f else before.getOrElse(index) { 0f }
-            if (pages.last().isNotEmpty() && y + space + height > pageHeight - margin) {
-                pages += mutableListOf<Int>()
-                y = margin
-                pages.last() += index
-                y += height
-            } else {
-                pages.last() += index
-                y += space + height
-            }
-        }
-        return pages
+    ): List<List<Int>> = TextPrint.paginate(heights, before, pageHeight, margin)
+
+    /** How each line is set, the iPhone page's sizes: 20 bold, 10 gray, 14 and 12 semibold, 11, 10 gray, 11. */
+    fun look(style: Style): TextPrint.Look = when (style) {
+        Style.TITLE -> TextPrint.Look(20f, TextPrint.Weight.BOLD)
+        Style.SUBTITLE -> TextPrint.Look(10f, gray = true)
+        Style.DAY -> TextPrint.Look(14f, TextPrint.Weight.SEMIBOLD)
+        Style.WORKOUT -> TextPrint.Look(12f, TextPrint.Weight.SEMIBOLD)
+        Style.EXERCISE -> TextPrint.Look(11f, indent = 12f)
+        Style.BODY -> TextPrint.Look(11f)
+        Style.NOTE -> TextPrint.Look(10f, gray = true, indent = 24f)
     }
+
+    /** The week's lines as [TextPrint] blocks, each with its look and its space above. */
+    fun blocks(lines: List<Line>): List<TextPrint.Block> = lines.map { TextPrint.Block(it.text, look(it.style), it.before) }
 }

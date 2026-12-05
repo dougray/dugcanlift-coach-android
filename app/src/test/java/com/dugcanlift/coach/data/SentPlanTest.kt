@@ -122,14 +122,14 @@ class SentPlanTest {
 
     @Test fun `a coach who has sent nothing writes the backup file they always did`() {
         val json = BackupCodec.export(emptyList(), null, emptyList(), emptyList(), emptyList(),
-            emptyList(), emptyMap(), emptyList())
+            emptyList(), emptyMap(), emptyList(), emptyList(), emptyList())
         assertTrue(!JSONObject(json).has("sentPlans"))
     }
 
     @Test fun `the backup carries sends and reads them back`() {
         val rows = listOf(row("a", "c", 100, "h1"))
         val json = BackupCodec.export(emptyList(), null, emptyList(), emptyList(), emptyList(),
-            emptyList(), emptyMap(), rows)
+            emptyList(), emptyMap(), rows, emptyList(), emptyList())
         val restored = BackupCodec.restore(json)
         assertEquals(listOf("a"), restored.sentPlans.map { it.id })
         assertEquals("c", restored.sentPlans[0].clientId)

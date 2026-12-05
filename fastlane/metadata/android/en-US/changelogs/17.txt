@@ -1,0 +1,7 @@
+Street maps behind every route card: download the streets once and they draw offline. The download is the only time Coach uses the internet, and only when you start it.
+
+Meal plans show day totals. Shopping list: add your own items and notes, add a recipe's ingredients, share or print.
+
+Recipes: search, share or print, and a dough calculator.
+
+Road Food: Jimmy John's and Casey's, and updated chain menus.

@@ -26,8 +26,8 @@ android {
         applicationId = "com.dugcanlift.coach"
         minSdk = 26
         targetSdk = 37
-        versionCode = 16
-        versionName = "1.14"
+        versionCode = 17
+        versionName = "1.15"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -57,13 +57,38 @@ android {
         }
         release {
             resValue("string", "app_name", "Coach")
+            // R8 shrinks and renames the release's code (Doug, 2026-12-03): it takes about 9 MB
+            // off each APK. Nothing here reads JSON by reflection (org.json
+            // by hand throughout), and Tesseract binds its native methods by name, which R8's
+            // default rules keep. Debug builds are not shrunk, so CI's tests never see R8.
             optimization {
-                enable = false
+                enable = true
             }
             if (hasSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+    // One APK per CPU type next to the universal one, a smaller download: MapLibre's
+    // native library alone is ~10 MB per CPU type.
+    // The universal APK is still the one the website links to. Every CPU type ships, so x86
+    // Chromebooks keep working (Doug, 2026-12-03, as on LIFT). No ndk abiFilters anywhere: beside
+    // these splits AGP still builds the x86 APKs, but strips x86 from the universal one, which is
+    // the APK the website links to (checked on AGP 9.5, 2026-12-03). PhotoImportTest pins it.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+    // The dependency list AGP embeds in an APK is encrypted with a Google key, so
+    // F-Droid can't read it and rejects it. Play still gets it in
+    // the App Bundle.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -112,8 +137,11 @@ dependencies {
     implementation(libs.androidx.window)
     // Per-module JitPack coordinates, pinned exactly (never the repo-level one: from 1.11.0 that is
     // an aggregate that pulls liftmap and MapLibre into anything that names it).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.11.1")
-    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.11.1")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.15.0")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.15.0")
+    // Import from a photo: Tesseract on the device (Tesseract4Android and the eng "fast" data, both
+    // inside this module). No permission, no request; every CPU type ships it (see splits).
+    implementation("com.github.dougray.dugcanlift-kit-android:liftocr:1.15.0")
     testImplementation(libs.junit)
     testImplementation(libs.json)
     testImplementation(libs.robolectric)

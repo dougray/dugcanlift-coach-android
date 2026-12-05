@@ -63,6 +63,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -80,6 +81,7 @@ import com.dugcanlift.coach.data.searchExerciseLibrary
 import com.dugcanlift.coach.data.titleCaseAscii
 import com.dugcanlift.coach.data.ClientRepository
 import com.dugcanlift.coach.data.PlanWeek
+import com.dugcanlift.coach.data.EffortStore
 import com.dugcanlift.coach.data.PlanPrintout
 import com.dugcanlift.coach.data.LB_PER_KG
 import com.dugcanlift.coach.data.PrescribedSet
@@ -196,7 +198,13 @@ fun TrainScreen(
                     columns = columns,
                     onAdd = { editingId = Routine(name = "").id },
                     onEdit = { editingId = it.id },
-                    onDelete = { confirmingDelete = it }
+                    onDelete = { confirmingDelete = it },
+                    // A copy saved at once under the kit's copy name, then its editor: Cancel keeps it.
+                    onDuplicate = { routine ->
+                        runCatching { train.duplicate(routine.id) }
+                            .onSuccess { copy -> revision++; copy?.let { editingId = it.id } }
+                            .onFailure { scope.launch { snackbar.showSnackbar("Couldn't save the copy. Nothing was changed.") } }
+                    }
                 )
 
                 TrainSection.SCHEDULE -> {
@@ -282,8 +290,10 @@ fun TrainScreen(
                                 clientName = name,
                                 weekStart = weekStart,
                                 coachName = coach,
+                                // Effort reads as the cards read it: "@8", or "RIR 2" under Connect's RIR.
                                 days = PlanPrintout.days(week, clientId ?: return@ScheduleList,
-                                                         library.sessions, library.routines),
+                                                         library.sessions, library.routines,
+                                                         EffortStore.get(context).scale.value),
                                 dayTitle = { PlanPrintout.dayTitle(it, locale, pattern) }
                             )
                             PlanPrintoutDocument.print(context, PlanPrintout.fileName(name, weekStart), lines)
@@ -338,7 +348,8 @@ private fun RoutineList(
     columns: Int,
     onAdd: () -> Unit,
     onEdit: (Routine) -> Unit,
-    onDelete: (Routine) -> Unit
+    onDelete: (Routine) -> Unit,
+    onDuplicate: (Routine) -> Unit
 ) {
     Button(onClick = onAdd, modifier = Modifier.wideButton(columns)) { Text("Write a routine") }
     Spacer(Modifier.height(12.dp))
@@ -377,6 +388,11 @@ private fun RoutineList(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onEdit(routine) }, colors = dclOutlinedButtonColors()) { Text("Edit") }
+                    TextButton(
+                        onClick = { onDuplicate(routine) },
+                        modifier = Modifier.semantics { contentDescription = "Duplicate ${routine.name.ifBlank { "Untitled" }}" },
+                        colors = dclTextButtonColors()
+                    ) { Text("Duplicate") }
                     TextButton(onClick = { onDelete(routine) }, colors = dclTextButtonColors()) { Text("Delete") }
                 }
             }
@@ -725,13 +741,16 @@ private fun ExerciseSidesEditor(
     onAskKinds: () -> Unit,
     onKind: (Int, SetKind?) -> Unit
 ) {
+    // "@8", or "RIR 2" when Connect shows effort as RIR. The template still stores RPE.
+    val context = LocalContext.current
+    val effort by remember(context) { EffortStore.get(context) }.scale.collectAsState()
     Column(Modifier.fillMaxWidth()) {
         groupLabel?.let {
             Text(it.text, style = MaterialTheme.typography.labelMedium, color = DclAccentText)
         }
         Text(exercise.displayName, style = MaterialTheme.typography.titleSmall)
         Text(
-            PrescriptionSides.summary(exercise) + weightUnitSuffix(exercise.sets),
+            PrescriptionSides.summary(exercise, effort) + weightUnitSuffix(exercise.sets),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -777,7 +796,7 @@ private fun ExerciseSidesEditor(
                     exercise.sets.forEachIndexed { i, set ->
                         val label: @Composable (Modifier) -> Unit = { modifier ->
                             Text(
-                                "${i + 1}.  ${PrescriptionSides.setText(set)}${weightUnitSuffix(listOf(set))}",
+                                "${i + 1}.  ${PrescriptionSides.setText(set, effort)}${weightUnitSuffix(listOf(set))}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = modifier
                             )

@@ -99,7 +99,9 @@ class BackupService(
                 trainLibrary.routines,
                 trainLibrary.sessions,
                 storedPicks.byClient,
-                storedSends.rows
+                storedSends.rows,
+                library.shopping.items,
+                library.shopping.notes
             )
             val stream = openOutput() ?: throw IllegalStateException("Couldn't open that location.")
             stream.use { it.write(json.toByteArray()) }
@@ -154,7 +156,9 @@ class BackupService(
             // Replace, matching how the roster restores and how this app has always treated a
             // restored library. iOS merges by id instead; that inconsistency predates Cook and is
             // documented in coach-ios's own BackupCodec.
-            cook.replaceAll(decoded.recipes, decoded.meals)
+            // Tags union into a recipe this device already has: an older file never takes a tag away.
+            val recipesHere = cook.load().let { if (it.isUnreadable) emptyList() else it.recipes }
+            cook.replaceAll(withLocalTags(decoded.recipes, recipesHere), decoded.meals)
             train.replaceAll(decoded.routines, decoded.sessions)
             // Per client, not replace: a client this device already has picks
             // for keeps them, and one it has none for takes the file's list.
@@ -164,6 +168,13 @@ class BackupService(
             // By id, additively: an older backup must never delete a newer send, and a file
             // written before sent plans existed has no key at all and changes nothing.
             sentPlans.merge(decoded.sentPlans)
+            // Items by id and notes by (key, client), this device's copy winning; then, because
+            // the roster was just replaced, anything naming a client no longer here goes, with
+            // the `added:` ticks of items that went.
+            val onDevice = decoded.clients.map { it.id }.toSet()
+            cook.updateShopping {
+                it.mergeBackup(decoded.shoppingItems, decoded.shoppingNotes).keepClients(onDevice)
+            }
         } catch (e: Exception) {
             return@withContext BackupOutcome(
                 "Restored ${decoded.clients.size} clients, but couldn't save this backup's recipes: " +

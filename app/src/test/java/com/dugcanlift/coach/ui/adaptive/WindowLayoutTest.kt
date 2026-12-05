@@ -79,6 +79,13 @@ class WindowLayoutTest {
         assertEquals(4, AdaptiveLayout.cardColumns(4000f))
     }
 
+    @Test fun `five section tabs scroll on a phone and sit fixed from a tablet's width`() {
+        assertTrue(AdaptiveLayout.sectionTabsScroll(328f, 5))   // 360 dp phone
+        assertTrue(AdaptiveLayout.sectionTabsScroll(379f, 5))
+        assertFalse(AdaptiveLayout.sectionTabsScroll(568f, 5))  // 600 dp window
+        assertFalse(AdaptiveLayout.sectionTabsScroll(328f, 3))  // three still fit a phone
+    }
+
     @Test fun `plan days sit side by side up to a whole week`() {
         assertEquals(1, AdaptiveLayout.planDayColumns(379f))
         assertEquals(2, AdaptiveLayout.planDayColumns(600f))

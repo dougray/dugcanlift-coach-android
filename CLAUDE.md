@@ -58,6 +58,17 @@ Both must carry `RELEASE_CERT_SHA256` or nothing is published, and
 whose `storeFile` does not exist on this Mac fails `validateSigningRelease`
 instead, so build from a clean checkout to check the bundle.
 
+**The release is shrunk** (`optimization { enable = true }`, R8; Doug, 2026-12-03). It took the
+arm64 APK from 32.2 MB to 23.6 MB, where native code (MapLibre,
+Tesseract) is most of what is left. The app reads and writes JSON with `org.json` by hand, so R8 has no
+reflection to break; Tesseract4Android ships no keep rules, but its native methods bind by name and
+R8's default rules keep `native` methods, and its one callback, `onProgressValues`, survives too.
+Debug builds are not shrunk, so CI's tests never run R8 code: a library that reads a class by name,
+or JSON by reflection, needs its keep rule checked on a release build. Checked on an emulator on
+2026-12-03: 3,000 monkey events without a crash, and Import from a photo reading a page in full.
+A release's stack traces are renamed; `app/build/outputs/mapping/release/mapping.txt` from the same
+build reads them.
+
 ## Uploading to Google Play
 
 ```bash
@@ -116,7 +127,7 @@ covered by the kit's own tests.
   that reads a `Share*` type.
 
 The app depends on it per module, `com.github.dougray.dugcanlift-kit-android:liftcore`
-and `…:liftmap` (never the repo-level `com.github.dougray:dugcanlift-kit-android`,
+`…:liftmap` and `…:liftocr` (never the repo-level `com.github.dougray:dugcanlift-kit-android`,
 which from 1.11.0 is an aggregate that pulls both modules), pinned
 to an **exact release tag** in `app/build.gradle.kts` — never a branch, never
 `SNAPSHOT`, never a version range — resolved through JitPack. A range or a
@@ -133,7 +144,7 @@ kitPath=../dugcanlift-kit-android
 
 in `local.properties` (gitignored, not committed) — path is relative to this
 Gradle root. `settings.gradle.kts` turns that into an `includeBuild` with a
-dependency substitution, so the local `:liftcore` and `:liftmap` projects win over the
+dependency substitution, so the local `:liftcore`, `:liftmap` and `:liftocr` projects win over the
 JitPack artifacts with no network resolution. Remove the line (or delete the
 file) to go back to building against the pinned tag.
 
@@ -216,8 +227,8 @@ about it are easy to get backwards:
   number still looks like a plausible timestamp — it doesn't crash, it just
   quietly lies. Both directions are pinned by `BackupCodecTest`.
 - **Every top-level key this codec does not model is carried opaquely** —
-  anything outside `v`, `clients`, `recipes`, `meals`, `routines` and
-  `sessions` (`ENVELOPE_KEYS`): the web build's `plans`/`workouts`/`settings`,
+  anything outside `v`, `clients`, `recipes`, `meals`, `routines`,
+  `sessions`, `roadPicks`, `sentPlans`, `shoppingItems` and `shoppingNotes` (`ENVELOPE_KEYS`): the web build's `plans`/`workouts`/`settings`,
   and anything a newer Coach iOS file adds. Preservation is by *exclusion*,
   not by an enumerated list: a list only protects the keys someone remembered
   to add to it, and a `programs` array from a future iOS build would be read,
@@ -414,6 +425,46 @@ there first.
   fixture's sides correctly through them -- the "old decoder" check. `PlanLog` (the Booked card)
   masks sides the same way and counts sets, so a set type changes no count there.
 
+## Tape measurements
+
+A client's tape measurements arrive on the day they were taken, as a day's `tm` (SHARE-FORMAT "Tape
+measurements"; spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`, item 25). The kit reads
+`tm` (`ShareDay.tape`, `TapeSite`) leniently: a `tm` that is not an object, a code it does not know,
+or a value that is not a finite number above 0 drops only itself, and the rest of the day stays.
+`data/Tape.kt` is a port of Coach web's `coach/tape.js`.
+
+- **Inches, always, as sent.** `TrainingDay.tape` holds what the wire said; a kilogram client reads
+  centimeters to one decimal, trimmed ("78 cm"), at the point of display and nowhere else -- the
+  rule weights follow.
+- **A day holding only `tm` is still a day**, and days are replaced whole, so a reading the client
+  deleted goes with its day. It is not a session (the Session Log lists sets and outdoor days) and
+  not food. It does count as the client reporting in for the roster's "days since", as a
+  bodyweight-only day already does here and on Coach iPhone (Doug's call, 2026-09-13); Coach web's
+  `lastLogged` counts neither.
+- **In a backup** a day carries `tape`, the backup's site names (`waist`, `leftArm`, ...) to inches,
+  omitted when none, never `{}` (BACKUP-FORMAT "The Coach backup's tape"). Read as leniently as the
+  wire; a file written before tape restores unchanged.
+- **The card** is "Tape measurements", beside Bodyweight, only when a day has tape: one line per site
+  measured, in site order, `Waist 32.5 in · Nov 28 (33.5 in · Nov 3)` -- the latest, and the earliest
+  in the log beside it. **Shown, never graded**: plain text, no color, no arrow, no "lost", no roster
+  column. `TapeTest` checks the words and scans the card's and the roster's source for all of that.
+- `tape-share-link.txt` / `tape-share-expected.json` were written by LIFT web's encoder and copied
+  from Coach web unchanged; `tape-sites.json` is the kit's, pinned by its `.sha256`. Never regenerate
+  them.
+
+## Effort as RIR
+
+Connect → Training → "Show effort as RIR", off by default (spec item 27), stored per device in
+`EffortStore` (`coach_settings`, `effort`), not in the backup. The footer is Coach web's sentence.
+Every place Coach prints effort goes through the kit's `Effort`: a logged set's `@ RPE 8` becomes
+`@ RIR 2` (`formatSetLine`), and a prescription's or a Booked row's `@8` becomes `RIR 2`
+(`PrescriptionSides`, `PlanLog`, the printout). An RPE outside 0 to 10 keeps its RPE text. **Only
+the words change**: storage, the backup, every link and every encoder stay RPE, and
+`EffortDisplayTest` fails if an encoder, the backup or the importer so much as names `Effort`.
+Coach Android's template editor has no RPE field (a routine is typed as text), so there is no
+typed-RIR path to convert. `effort-cases.json` is the kit's, pinned by its `.sha256`.
+
 ## The recipe catalogue
 
 Cook's new-recipe editor offers **From the catalogue** beside "Paste a recipe"
@@ -524,14 +575,201 @@ reaches both on every device. It shows for any booking in the week, a removed on
   cards read it (kilograms, as this app stores them); and the exercise's note under it. A week with
   nothing booked says "Nothing is booked this week." Change these lines in all three builds or in
   none.
-- **`PlanPrintout` is a value with no Android in it**, and so is `PlanPrintout.paginate`: a block
-  that does not fit starts a new page. `PlanPrintoutTest` pins the lines and that 80 exercises run
-  onto a second page. `PlanPrintoutDocument` only measures with `StaticLayout` and draws with
-  `PdfDocument`, which Robolectric cannot run natively -- check a change there on a device.
+- **`PlanPrintout` is a value with no Android in it**, and so is the page: `data/TextPrint.kt`'s
+  `paginate` (which `PlanPrintout.paginate` now calls) puts a block that does not fit on a new
+  page. Every Coach printout -- the week, a recipe, a dough -- goes through it and through
+  `ui/TextPrintDocument.kt`, which only measures with `StaticLayout` and draws with `PdfDocument`,
+  which Robolectric cannot run natively -- check a change there on a device. `PlanPrintoutTest`
+  pins the week's lines and that 80 exercises run onto a second page; `TextPrintTest` that a long
+  recipe does, with no line lost.
 - **Dates are the reader's locale**, from `getBestDateTimePattern(locale, "EEEdMMM")`;
   `PlanPrintoutDocumentTest` checks what en-US gets so the pinned words are real ones.
 - **Printing records nothing.** No `SentPlan` row: a printout is not a plan the client's app
   received.
+
+## Dough, recipe search, and a recipe as text
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-11-13-dough-and-shopping-list-design.md`
+sections 2 and 3 and the plan beside it (Phase A). Coach web's `coach/dough.js` and its Dough
+section in `app.js` are the sibling build this matches in behavior and wording.
+
+- **Cook -> Dough, after Road** (`ui/DoughSection.kt`): baker's percentages for pizza and bread.
+  The maths, the style table and every string -- the table, the summary, the shared text, the
+  saved lines and steps -- are the kit's `DoughFormula` / `DoughStyles` (1.12.0), checked here
+  against `fixtures/dough-cases.json`, a copy of `dugcanlift-kit/data/`'s file pinned by its
+  `.sha256` (`DoughSaveTest`). Copy both over together; never regenerate them.
+- **The form's rules are `DoughForm`** (`data/DoughSave.kt`), a value with no Compose in it: a
+  style resets pieces, weight, size and percentages and keeps the yeast and fermentation; a new
+  yeast type or fermentation keeps edited water, salt, oil and sugar and converts the style's yeast
+  again; a blank, junk or negative percentage reads as 0; typing a weight unpicks the size. State is
+  in memory only, from Neapolitan's defaults. The piece weight is held in grams and shown in the
+  recipe editor's own `recipeWeightUnit` preference; switching converts through grams. The dough
+  converts ounces with the kit's 28.349523125 g -- `RecipeWeightUnit` still has its own 28.3495 for
+  the editor's dish weight, a display-only difference of under 0.0001%.
+- **Save as recipe is `DoughSave`**: an ordinary recipe written by `CookRepository.upsertRecipe`,
+  its lines through `editorLines`, the function the editor's own Save uses -- grams, no grouping,
+  so `IngredientParser` reads back the table's grams in any locale (`DoughSaveTest` runs en-US and
+  de-DE). No nutrition; the editor opens on it so the coach can cost it.
+- **Search** sits over the recipe list: a substring of the title or any ingredient line, any case
+  (`RecipeSearch`). Nothing is stored; changing section clears it.
+- **Share and Print on every recipe card**, through the kit's `RecipeText`: Share is a plain-text
+  `ACTION_SEND`, Print the system print dialog. Dough has the same two over `DoughFormula.text`.
+  Neither is a send and nothing is recorded.
+- **Five tabs do not fit a phone**, so below `AdaptiveLayout.sectionTabsScroll` (96 dp a tab) Cook's
+  tab row scrolls; from a tablet's width it is the fixed row it always was.
+- **The shopping list prints amounts with the kit's `ShoppingAmountFormat`** since Phase B (see
+  the next section): two decimals, units sorted, and a line that never parsed in its own words.
+
+## The shopping list you can write on
+
+Spec: the same design, section 1 and "Storage"; the plan's Phase B and its **"Shared details,
+settled 2026-11-30"**, which fix the words, the backup shape, the tick keys and the order for all six
+Cook builds. The rules are `data/ShoppingAdded.kt`, values with no Compose in them, pinned by
+`ShoppingListTest` (whose test names are the plan's, so the six suites read side by side). Coach has
+no Scan.
+
+- **One list per client** (Cook -> Shopping, with its own "Shopping for" chips on the same
+  `planClientId` as Plan and Road): the week's derived lines (`CoachShoppingList.build`) and the
+  client's added items, sorted by lowercased name, a derived line before an added one of the same
+  name, added ones by `addedAt`. An added item is just text and an optional note, and is **not
+  week-scoped**: it stays until removed (Remove, or a swipe) or ticked and cleared.
+- **Ticks are per client** and keyed by the derived line's `ShoppingLine.key` (lowercased, trimmed
+  name) or `added:<lowercase id>`, so an added "oats" never ticks the planned oats. **Clear ticks**
+  is the selected client's only: it unticks everything and deletes their ticked added items, with
+  the footnote "Ticked items you added are removed." Coach Android had no ticks before this.
+- **A note** on a derived line is keyed as its tick is; it is hidden, never deleted, while the plan
+  does not make the line. A note on an added line is part of the item. An empty note removes it.
+- **"Add ingredients to the list"** on every recipe card: a stepper from the recipe's servings, by
+  0.5, never below 0.5, then Add, to the plan's client (chips in the dialog when none is picked; the
+  action is off with "Add a client first." when there are no clients). It uses
+  `CoachShoppingList.build(recipe, servings)`, **the same aggregate the plan's list uses** (a port of
+  the iOS kit's `ShoppingList.aggregate`), and stores each line as `addedItemText`: "chicken thigh,
+  600 g", the name alone with no amounts. Adding twice adds twice.
+- **Share and Print** write the kit's `ShoppingListText`, ungrouped, in the screen's order, with
+  notes; the screen line is the same text without its box (`ShownShoppingLine.text`). **An
+  unparsed line reads once** (kit 1.12.1): unparsed text whose trimmed, case-insensitive value is
+  the line's own name is left out, so a line that never parsed reads "salt to taste", not "salt to
+  taste, salt to taste", and "1 tbsp olive oil" plus a bare "olive oil" reads "olive oil, 1 tbsp".
+  The kit does it for the shared text; this app owns the screen line and `addedItemText`, and both
+  go through `CoachShoppingList.unparsedBesidesName`, so the list and an added item never read
+  differently (`anUnparsedLineReadsOnce`). **Nothing here reaches the plan link**
+  (`planLinkByteIdenticalWithNotesAndItems`).
+- **Storage is the cook library file**: `shoppingItems`, `shoppingNotes` and `shoppingTicks`, flat
+  arrays whose rows name their `clientId`, each left out when empty, so an older file loads
+  unchanged. `CookRepository.save(recipes, meals)` keeps whatever list is on disk; edits go through
+  `updateShopping`, which refuses an unreadable file as every other write does.
+- **The backup** has top-level `shoppingItems: [{id, text, note?, addedAt, clientId}]` (epoch ms)
+  and `shoppingNotes: [{key, text, clientId}]`, omitted when empty; ticks are not backed up. Ids are
+  written lowercase and read case-insensitively; a row with no id, blank text or no client is
+  skipped; a missing `addedAt` reads as the restore's time. A restore **merges** (items by id, notes
+  by `(key, clientId)`, this device's copy winning, an older file deleting nothing) and then, since
+  the roster was replaced, sweeps items, notes and ticks whose client is not on the device and
+  `added:` ticks whose item is gone. Both keys are in `ENVELOPE_KEYS`.
+- **A client removal takes their items, notes and ticks** in the same write as their meals. The
+  confirmation sentence does not change.
+
+## Day totals in the plan
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`. Each day card
+in Cook -> Plan shows, under its date, two lines in the secondary text style (`bodySmall`,
+`onSurfaceVariant`, wrapped, never cut short) -- "1640 of 1748 kcal · from 3 of 4 meals" and
+"Protein 120 of 160 g · Carbs 150 of 167 g · Fat 55 of 49 g" -- or nothing.
+
+- **The words, sums and rounding are the kit's `PlanDayTotals`** (1.13.0): a meal without
+  nutrition, or with the all-zero "macros not set" shape, is left out and counted in "from N of M
+  meals", never added as zero; each number is rounded once, last, half-up, with no grouping.
+  `fixtures/plan-day-totals-cases.json` is the kit's file, pinned by its `.sha256`
+  (`CookDayTotalsTest`); copy both over together, never regenerate them.
+- **What goes in is `data/CookDayTotals.kt`**, values with no Compose in it. A meal's figures are
+  its recipe's **current** per-serving nutrition times the meal's servings -- the `u` and `q`
+  `CookPlanEncoder` sends, so the day reads what the client's LIFT will show -- never the
+  booking's snapshot. A meal whose recipe is gone has no nutrition.
+- **The goal is the selected plan client's own** `Client.goal`, from their link. None, or one whose
+  calories are 0, reads totals only. Measuring against a goal the client set is allowed; there is
+  no colour, bar, score or "over budget", and nothing is graded.
+- **Nothing is stored and the plan link does not change** (`planLinkIsByteIdenticalAndNothingIsStored`).
+
+## Photos, Cook mode, aisles and tags (ReciMe)
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`;
+the execution plan `2026-11-30-recime-features.md` and its "Shared details", which fix the words for
+all six Cook builds. The rules are the kit's (`liftcore` 1.14.0: `ShoppingAisle`, `CookMode`,
+`RecipeTags`, `PhotoRecipeText`; `liftocr` 1.14.0: `TesseractRecipeReader`); this app adds screens
+and the places that feed them.
+
+- **Aisles.** `ShoppingLine.aisle` is stamped in `CoachShoppingList.aggregate` from the line's key
+  by `ShoppingAisle.of`, given each contributing unit, so a can, jar or tin on any ingredient makes
+  the line Canned & jarred; a line with no parsed item is Other. An added line's aisle is
+  `ShoppingAisle.ofAddedText(text)`. **Nothing is stored**: the aisle is derived each time
+  (`ShownShoppingLine.aisle`), so the kit's table can improve with no migration. "Other is fine, a
+  wrong aisle is not." **Group by aisle** is the `cook` preferences' `shoppingGroupByAisle`, on by
+  default, per device, never in a backup. `CoachShopping.sections` is the one place lines are
+  grouped: one section per non-empty aisle in the kit's order, each keeping the list's own order.
+  Share and Print follow the switch (`CoachShopping.text(lines, grouped)`). Ticks, notes, swipe and
+  Remove, Clear ticks and Add ingredients are unchanged, and ticks stay per client
+  (`ShoppingAisleLineTest`).
+- **Cook mode** (`ui/CookModeScreen.kt`): **Cook** on every recipe card opens a full-screen dialog,
+  one step a page (swipe, or Back and Next; Next stops at the last step), Ingredients in a sheet
+  scaled by a stepper (by 1, floor 1, from the recipe's servings, 0 or missing as 1). Numbers in a
+  step never scale. No steps: "This recipe has no steps yet." and Edit. **The screen is held while
+  Cook mode is open and in front** (`keepScreenOn` on the dialog's view) and let go on close and on
+  pause; `CookModeHold` holds that rule and is the only writer -- Coach has no other screen hold.
+- **Tags** live on this app's own recipe record (`Recipe.tags`, JSON `tags`, omitted when empty,
+  read with `RecipeTags.lenient`); never on a kit model, never in a plan link, a total or the
+  shopping list (`aTagNeverReachesAPlanLink`). The editor's Tags field stops at 40 characters
+  (`RecipeTags.EDITOR_MAX_LENGTH`); the rule never cuts, so a long tag from a backup is kept whole.
+  The recipe list's chips (All, then most-used first) narrow the list **with** the search
+  (`recipesShown`); a chip whose last recipe went falls back to All. **A restore unions tags**
+  (`withLocalTags`): a recipe this device already has keeps its tags and gains the file's, ignoring
+  case -- even though the recipes themselves still restore by replace. Coach iPhone and web files
+  carry the same key. Deleting a recipe deletes its tags with it.
+- **Import from a photo** sits beside "Paste a recipe" on a new recipe: the system Photo Picker
+  (images, up to four, **no permission**), read on the device by `liftocr` (Tesseract4Android with
+  the `eng` fast data in that module, no ML Kit, no Play services), joined by `PhotoRecipeText`, and
+  put in the paste box as a paste is. `PhotoImport` (`ui/`) is the state: "Reading the photo…",
+  "Check the numbers. A photo can misread them." under the box, or "Couldn't read any text in that
+  photo. Try a clearer or closer one." A picture is never stored, backed up or sent; nothing is
+  saved until Read it and Save. **Every CPU type ships it** -- the per-CPU splits' four ABIs and the
+  universal APK -- so x86 Chromebooks keep the app (Doug, 2026-12-03, as on LIFT). No
+  `ndk { abiFilters }` anywhere: beside the splits AGP still builds the x86 APKs but strips x86 from
+  the universal APK, the one the website links to (`everyCpuTypeShipsPhotoImport`). `PermissionsPinTest`
+  and `NoAppConnection` pass unchanged with `liftocr` linked. Tesseract4Android resolves from
+  JitPack (its publisher's only repository), which this build already reads.
+
+## Cook week tools: Fill this week, Move, Add all, Duplicate
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`
+(items 19, 20, 30, 31) and the plan beside it. The words are the spec's, shared by all six Cook
+builds; change them everywhere or nowhere. Nothing here reaches a plan link, a backup or a format.
+
+- **Fill this week** (`data/FillWeekInput.kt`, `ui/FillWeekDialog.kt`) aims at the **selected plan
+  client's own goal** -- the one day totals read against -- and grades nothing: the search and its
+  summary lines are the kit's `FillWeek` (1.15.0), checked against `fixtures/fill-week-cases.json`
+  (the kit's bytes with its `.sha256`; never regenerate). Only this client's meals in the shown week
+  go in, each read as day totals read it (the recipe's current figures times servings); a recipe
+  without macros is counted and never picked; days before today are skipped. No goal (or 0
+  calories) disables the button with "<name> hasn't sent a goal, so there is nothing to aim at."
+  The review shows the kit's day lines over planned plus suggested meals, and **nothing is booked
+  until "Add N meals to the plan"**, one write (`CookRepository.addMeals`). Back and Cancel write
+  nothing; there is no undo. The slots are `fillWeekSlots` in the `cook` preferences, per device.
+- **Move** beside Remove on every planned meal: a Day and Meal dialog, Move off until one changes,
+  and a long press on the meal's name drags it (`dragAndDropSource`, local only, its id under
+  `application/x-dugcanlift-meal`) onto any slot of the shown week, outlined in the accent.
+  `CookPlanWeek.move` changes only day and meal (id, servings, snapshot and `clientId` stay); its
+  own slot is no move and writes nothing; an occupied slot gains it beside. TalkBack hears "Moved
+  Turkey chili to Dec 8, dinner." -- the day as the plan labels it.
+- **Add all to the list**: a collection is a tag. Under a selected chip, every recipe shown (chip
+  and search both apply) with the Add ingredients stepper, one aggregate
+  (`CoachShoppingList.build(portions)`, the plan's own), stored as added lines that never merge; to
+  the plan's client, off with "Add a client first." with none.
+- **Duplicate** on every recipe card (beside Share) and routine card (after Edit): a new id and
+  the kit's `CopyName.next` ("Push A copy", "Push A copy 2"), every other field copied -- tags,
+  `unknownKeys` and `nutritionUnknownKeys` as **new** objects, each side, sides, groups and kinds
+  (fields here, so nothing to re-key) -- saved at once, then the editor opens; Cancel keeps it. No
+  meal, session, shopping line or sent plan is copied. `RecipeDuplicateTest` fails on a `Recipe`
+  field it does not name.
+- `CookWeekToolsFlowTest` (Robolectric Compose) moves a meal with the dialog alone and shows Fill
+  booking nothing until Add.
 
 ## Road picks
 
@@ -900,8 +1138,9 @@ before anything does; `data/ClientRemoval.kt` does the work. It deletes the
 client's file under `ShareLinkImporter`'s import lock, then the planned meals and
 booked sessions carrying that client's id -- invisible and unsendable once the
 client is gone, yet still written into every backup. Recipes and routines stay.
-It also takes the client's road picks and the record
-of the plans sent to them, neither of which is in the confirmation sentence.
+It also takes the client's road picks, the record
+of the plans sent to them and their shopping list (added items, notes, ticks), none of which is in
+the confirmation sentence.
 An unreadable cook or train library is left untouched (rewriting it would
 destroy it) and the message says what stayed. Coach web removes only the
 client; the privacy policy promises the client's data leaves the device, which

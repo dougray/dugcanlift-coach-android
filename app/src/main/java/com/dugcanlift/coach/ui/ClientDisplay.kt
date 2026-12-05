@@ -4,6 +4,8 @@ import com.dugcanlift.coach.data.ExerciseSet
 import com.dugcanlift.coach.data.LiftProgression
 import com.dugcanlift.coach.data.SetSide
 import com.dugcanlift.coach.data.SideBalance
+import com.dugcanlift.kit.Effort
+import com.dugcanlift.kit.EffortScale
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.round
@@ -148,7 +150,8 @@ fun formatDuration(seconds: Double): String {
 fun formatDistance(meters: Double): String = "${trimmedNumber(meters)}m"
 
 /**
- * Renders one set the way a coach reads it -- "225 × 5 @ RPE 8" -- weight in [unit], with
+ * Renders one set the way a coach reads it -- "225 × 5 @ RPE 8", or "225 × 5 @ RIR 2" when [effort]
+ * is RIR (Connect's "Show effort as RIR"; the stored value is RPE either way) -- weight in [unit], with
  * missing pieces simply omitted rather than shown as zero: a bodyweight set skips the weight
  * (`"8 reps"`, not `"0 × 8"`), a set with no RPE skips the "@ RPE" suffix, and a timed set
  * with neither weight nor reps shows its duration instead.
@@ -160,7 +163,7 @@ fun formatDistance(meters: Double): String = "${trimmedNumber(meters)}m"
  * rather than falling through to the em dash, which used to render a real distance-only set
  * identically to a set nobody logged at all.
  */
-fun formatSetLine(set: ExerciseSet, unit: String): String {
+fun formatSetLine(set: ExerciseSet, unit: String, effort: EffortScale = EffortScale.RPE): String {
     val reps = set.reps
     val weight = set.weightLb
     val duration = set.durationSec
@@ -180,7 +183,9 @@ fun formatSetLine(set: ExerciseSet, unit: String): String {
         distance != null -> formatDistance(distance)
         else -> "—"
     }
-    val withRpe = set.rpe?.let { "$descriptor @ RPE ${trimmedNumber(it)}" } ?: descriptor
+    // "@ RPE 8", or "@ RIR 2" when Connect shows effort as RIR -- the kit's Effort, which keeps an
+    // RPE outside 0 to 10 as RPE under either scale. The stored value is RPE either way.
+    val withRpe = set.rpe?.let { "$descriptor @ ${Effort.labeled(it, effort)}" } ?: descriptor
     // "185 x 5 L", trailing, as LIFT for Android writes it. A both-sided set says nothing: printing
     // "both" on every bench press set would be noise on every screen, and absent already means both
     // everywhere else this value travels.
