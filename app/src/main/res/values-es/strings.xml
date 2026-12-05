@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-pass Spanish, needs review by Coach's testers (2026-12-05).
+     Not reviewed: every entry below is a first pass until a tester's correction or OK lands.
+     Terms and the sentences that must read the same in every build come from the LIFT
+     superproject's docs/superpowers/specs/2026-12-05-languages-glossary-es.md. -->
+<resources>
+    <!-- Palabras compartidas -->
+    <string name="meal_breakfast">Desayuno</string>
+    <string name="meal_lunch">Almuerzo</string>
+    <string name="meal_dinner">Cena</string>
+    <string name="meal_snack">Refrigerio</string>
+    <string name="side_left">Izquierda</string>
+    <string name="side_right">Derecha</string>
+    <string name="side_short_left">I</string>
+    <string name="side_short_right">D</string>
+    <string name="side_both">Ambos</string>
+    <string name="side_word_left">izquierda</string>
+    <string name="side_word_right">derecha</string>
+    <string name="each_side">por lado</string>
+    <string name="reps_short">%1$d reps</string>
+    <plurals name="servings_count">
+        <item quantity="one">%1$s porción</item>
+        <item quantity="many">%1$s porciones</item>
+        <item quantity="other">%1$s porciones</item>
+    </plurals>
+    <plurals name="sets_count">
+        <item quantity="one">%1$d serie</item>
+        <item quantity="many">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+
+    <!-- Reservado: lo que enviaste junto a lo que registraron (PlanLog) -->
+    <string name="plan_log_spoken_day">%1$s %2$d de %3$s</string>
+    <string name="plan_log_spoken_day_month">%1$d de %2$s</string>
+    <string name="plan_log_spoken_range_same_month">del %1$d al %2$d de %3$s</string>
+    <string name="plan_log_spoken_range">del %1$d de %2$s al %3$d de %4$s</string>
+    <string name="plan_log_exercise_fallback">Ejercicio</string>
+    <string name="plan_log_session_fallback">Sesión</string>
+    <string name="plan_log_recipe_fallback">Receta</string>
+    <string name="plan_log_spoken_weight_by_reps">%1$s por %2$d</string>
+    <string name="plan_log_as_written">según lo escrito</string>
+    <string name="plan_log_no_equipment">sin equipo</string>
+    <string name="plan_log_both_count">%1$d ambos</string>
+    <string name="plan_log_spoken_side_counts">izquierda %1$d de %2$d, derecha %3$d de %4$d</string>
+    <string name="plan_log_substitution">Pedido %1$s · registrado %2$s</string>
+    <plurals name="plan_log_count_line">
+        <item quantity="one">Pedida %1$d serie · registradas %2$d</item>
+        <item quantity="many">Pedidas %1$d series · registradas %2$d</item>
+        <item quantity="other">Pedidas %1$d series · registradas %2$d</item>
+    </plurals>
+    <string name="plan_log_asked">Pedido</string>
+    <string name="plan_log_logged_row">Registrado</string>
+    <string name="plan_log_logged">registrado</string>
+    <string name="plan_log_not_logged">sin registrar</string>
+    <string name="plan_log_outside">fuera del registro que enviaron</string>
+    <string name="plan_log_not_booked">sin reservar</string>
+    <string name="plan_log_footer">Esto es lo que compartiste. Si llegó, y si lo abrieron, solo ellos lo saben.</string>
+    <string name="plan_log_meal_note">Una fila de comida dice lo que el registro tiene en esa comida. Si fue este platillo, solo ellos lo saben.</string>
+    <string name="plan_log_food_totals_only">Comida registrada ese día, sin detallar</string>
+    <string name="plan_log_no_food">No se registró comida ese día</string>
+    <plurals name="plan_log_foods_logged">
+        <item quantity="one">%1$d alimento registrado ese día</item>
+        <item quantity="many">%1$d alimentos registrados ese día</item>
+        <item quantity="other">%1$d alimentos registrados ese día</item>
+    </plurals>
+    <string name="plan_log_not_tied_to_meal">%1$d sin asignar a una comida</string>
+    <string name="plan_log_nothing_logged_at">Nada registrado en: %1$s</string>
+    <string name="plan_log_logged_at">Registrado en: %1$s</string>
+    <plurals name="plan_log_booked_days">
+        <item quantity="one">Reservado %1$d día, %2$s</item>
+        <item quantity="many">Reservados %1$d días, %2$s</item>
+        <item quantity="other">Reservados %1$d días, %2$s</item>
+    </plurals>
+    <plurals name="plan_log_meals_booked">
+        <item quantity="one">%1$d comida reservada</item>
+        <item quantity="many">%1$d comidas reservadas</item>
+        <item quantity="other">%1$d comidas reservadas</item>
+    </plurals>
+    <string name="plan_log_no_log_covering">ningún registro los cubre</string>
+    <string name="plan_log_logged_count">registrados %1$d</string>
+    <plurals name="plan_log_training_days">
+        <item quantity="one">%1$d día de entrenamiento, %2$d registrados</item>
+        <item quantity="many">%1$d días de entrenamiento, %2$d registrados</item>
+        <item quantity="other">%1$d días de entrenamiento, %2$d registrados</item>
+    </plurals>
+    <string name="plan_log_outside_count">%1$d fuera del registro que enviaron</string>
+    <plurals name="plan_log_other_days">
+        <item quantity="one">%1$d otro día registrado</item>
+        <item quantity="many">%1$d otros días registrados</item>
+        <item quantity="other">%1$d otros días registrados</item>
+    </plurals>
+    <string name="plan_log_also_logged">También registrado</string>
+    <string name="plan_log_meals">Comidas</string>
+    <string name="plan_log_by_lift">Por levantamiento</string>
+
+    <!-- Desequilibrio por lado (imbalanceLines de Coach web) -->
+    <string name="imbalance_needs_sessions">Necesita %1$d sesiones por lado · %2$d izquierda, %3$d derecha hasta ahora</string>
+    <string name="imbalance_gap_widening">la brecha se abre</string>
+    <string name="imbalance_gap_closing">la brecha se cierra</string>
+    <string name="imbalance_gap_steady">la brecha se mantiene</string>
+    <string name="imbalance_ahead_by">%1$s adelante por %2$s%%</string>
+    <string name="imbalance_sides_level">Lados parejos</string>
+    <string name="imbalance_mean">Media del 1RM estimado de las últimas %1$d sesiones de cada lado</string>
+
+    <!-- Grasa saturada, azúcar y sodio -->
+    <string name="nutrient_saturated_fat">Grasa saturada</string>
+    <string name="nutrient_sugar">Azúcar</string>
+    <string name="nutrient_sodium">Sodio</string>
+    <string name="nutrient_from_foods">de %1$d de %2$d alimentos</string>
+    <string name="nutrient_partial_days">%1$d con solo algunos alimentos</string>
+    <string name="nutrient_average_line">%1$s %2$s al día · %3$s</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+
+    <!-- Apariencia y esfuerzo -->
+    <string name="appearance_system">Sistema</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Oscuro</string>
+    <string name="effort_footer">RIR son las repeticiones en reserva: cuántas más podrían haber hecho. Coach lo muestra como 10 − RPE y sigue guardando y enviando RPE, así tú y tus clientes leen el mismo registro.</string>
+
+    <!-- Clientes -->
+    <string name="roster_nothing_logged_yet">Nada registrado todavía</string>
+    <string name="roster_logged_today">Registró hoy</string>
+    <string name="roster_logged_yesterday">Registró ayer</string>
+    <plurals name="roster_logged_days_ago">
+        <item quantity="one">Registró hace %1$d día</item>
+        <item quantity="many">Registró hace %1$d días</item>
+        <item quantity="other">Registró hace %1$d días</item>
+    </plurals>
+
+    <!-- Quitar un cliente -->
+    <string name="removal_this_client">Este cliente</string>
+    <string name="removal_failed">No se pudo quitar a %1$s. No se cambió nada.</string>
+    <string name="removal_part_planned_meals">comidas planeadas</string>
+    <string name="removal_part_booked_sessions">sesiones reservadas</string>
+    <string name="removal_part_road_picks">elegidos en ruta</string>
+    <string name="removal_part_sent_plans">planes enviados</string>
+    <string name="removal_done">Se quitó a %1$s.</string>
+    <string name="removal_done_partly">Se quitó a %1$s. No se pudieron quitar sus %2$s, porque esa parte de la biblioteca de este dispositivo no se puede leer.</string>
+    <string name="list_and">y</string>
+    <plurals name="removal_logged_days">
+        <item quantity="one">%1$d día registrado</item>
+        <item quantity="many">%1$d días registrados</item>
+        <item quantity="other">%1$d días registrados</item>
+    </plurals>
+    <plurals name="removal_planned_meals">
+        <item quantity="one">%1$d comida planeada</item>
+        <item quantity="many">%1$d comidas planeadas</item>
+        <item quantity="other">%1$d comidas planeadas</item>
+    </plurals>
+    <plurals name="removal_booked_sessions">
+        <item quantity="one">%1$d sesión reservada</item>
+        <item quantity="many">%1$d sesiones reservadas</item>
+        <item quantity="other">%1$d sesiones reservadas</item>
+    </plurals>
+    <string name="removal_confirm_also">", y las %1$s que preparaste para esta persona"</string>
+    <string name="removal_confirm">Se quitarán de este dispositivo sus %1$s%2$s. Tus recetas y rutinas se quedan. Un archivo de copia de seguridad que guardaste antes todavía los tiene. Esto no se puede deshacer.</string>
+
+</resources>

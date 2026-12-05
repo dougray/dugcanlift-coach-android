@@ -1,5 +1,7 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
 import com.dugcanlift.kit.DayKey
 import com.dugcanlift.kit.ShareSide
 import com.dugcanlift.kit.TapeSite
@@ -64,9 +66,15 @@ data class Goal(
  * importer. A backup is read by humans and by three platforms; a field you can read with your eyes
  * survives that.
  */
-enum class SetSide(val wire: String, val short: String, val label: String) {
-    LEFT("left", "L", "Left"),
-    RIGHT("right", "R", "Right");
+enum class SetSide(val wire: String, private val shortId: Int, private val labelId: Int) {
+    LEFT("left", R.string.side_short_left, R.string.side_left),
+    RIGHT("right", R.string.side_short_right, R.string.side_right);
+
+    /** "L" / "R" after a set, in the reader's language. Never stored: [wire] is what travels. */
+    val short: String get() = str(shortId)
+
+    /** "Left" / "Right", as a chart line or a control names it. */
+    val label: String get() = str(labelId)
 
     companion object {
         /**

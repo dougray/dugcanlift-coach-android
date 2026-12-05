@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.coach.data.DayNutrientTotals
 import com.dugcanlift.coach.data.Nutrient
 import com.dugcanlift.coach.data.NutrientAverage
@@ -34,7 +38,7 @@ fun dayNutrientLines(totals: DayNutrientTotals?): List<String> {
         val total = nutrient.total(totals) ?: return@mapNotNull null
         val covered = nutrient.covered(totals)
         val base = "${nutrient.label} ${formatNutrientAmount(total, nutrient)}"
-        if (covered < totals.foods) "$base · from $covered of ${totals.foods} foods" else base
+        if (covered < totals.foods) "$base · " + str(R.string.nutrient_from_foods, covered, totals.foods) else base
     }
 }
 
@@ -44,7 +48,8 @@ fun dayNutrientLines(totals: DayNutrientTotals?): List<String> {
  * too: "· 4 days, 1 from only some foods".
  */
 fun nutrientAverageLine(average: NutrientAverage): String {
-    val days = if (average.days == 1) "1 day" else "${average.days} days"
-    val partial = if (average.partialDays > 0) ", ${average.partialDays} from only some foods" else ""
-    return "${average.nutrient.label} ${formatNutrientAmount(average.perDay, average.nutrient)} a day · $days$partial"
+    val days = plural(R.plurals.days_count, average.days)
+    val partial = if (average.partialDays > 0) ", " + str(R.string.nutrient_partial_days, average.partialDays) else ""
+    return str(R.string.nutrient_average_line, average.nutrient.label,
+        formatNutrientAmount(average.perDay, average.nutrient), days + partial)
 }

@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.DayKey
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
@@ -14,10 +18,13 @@ data class FoodTotals(
 )
 
 /** Saturated fat, sugar and sodium -- tracked and shown, never targeted. */
-enum class Nutrient(val label: String, val unit: String) {
-    SATURATED_FAT("Saturated fat", "g"),
-    SUGAR("Sugar", "g"),
-    SODIUM("Sodium", "mg");
+enum class Nutrient(private val labelId: Int, val unit: String) {
+    SATURATED_FAT(R.string.nutrient_saturated_fat, "g"),
+    SUGAR(R.string.nutrient_sugar, "g"),
+    SODIUM(R.string.nutrient_sodium, "mg");
+
+    /** "Saturated fat", in the reader's language. */
+    val label: String get() = str(labelId)
 
     /** This nutrient's total on a day, or null when no food that day recorded it. */
     fun total(t: DayNutrientTotals): Double? = when (this) {

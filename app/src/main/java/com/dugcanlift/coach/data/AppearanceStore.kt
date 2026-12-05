@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * A StateFlow rather than a plain preference so the theme recomposes the moment
  * the choice changes, without restarting the activity.
  */
-enum class AppAppearance(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
+enum class AppAppearance(private val labelId: Int) {
+    SYSTEM(R.string.appearance_system), LIGHT(R.string.appearance_light), DARK(R.string.appearance_dark);
+
+    val label: String get() = str(labelId)
+}
 
 class AppearanceStore private constructor(context: Context) {
 

@@ -10,6 +10,8 @@ open class CoachApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Before anything builds a sentence outside composition: see [Words].
+        Words.install(ResourceWords(this))
         installMapGuard()
     }
 

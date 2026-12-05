@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import java.io.File
 
 /** What removing one client takes with it, counted before the coach confirms. */
@@ -64,12 +68,12 @@ class ClientRemoval(
     }
 
     fun remove(clientId: String): RemovalOutcome {
-        val name = repo.get(clientId)?.name ?: "This client"
+        val name = repo.get(clientId)?.name ?: str(R.string.removal_this_client)
         // Under the import lock, so a link arriving mid-removal cannot write the client back
         // between the read above and the delete, or be deleted straight after it reported success.
         val deleted = ShareLinkImporter.withImportLock { repo.delete(clientId) }
         if (!deleted) {
-            return RemovalOutcome(false, "Couldn't remove $name. Nothing was changed.", problem = true)
+            return RemovalOutcome(false, str(R.string.removal_failed, name), problem = true)
         }
 
         // An unreadable library is left alone rather than rewritten: saving over it is what would
@@ -77,7 +81,7 @@ class ClientRemoval(
         val skipped = mutableListOf<String>()
         val cookLibrary = cook.load()
         if (cookLibrary.isUnreadable) {
-            skipped += "planned meals"
+            skipped += str(R.string.removal_part_planned_meals)
         } else if (cookLibrary.meals.any { it.clientId == clientId } || cookLibrary.shopping.hasClient(clientId)) {
             // Their shopping list goes in the same write: the items added to it, the notes on it,
             // and its ticks, `added:` ones included. Another client's list is untouched.
@@ -89,7 +93,7 @@ class ClientRemoval(
         }
         val trainLibrary = train.load()
         if (trainLibrary.isUnreadable) {
-            skipped += "booked sessions"
+            skipped += str(R.string.removal_part_booked_sessions)
         } else if (trainLibrary.sessions.any { it.clientId == clientId }) {
             train.save(trainLibrary.routines, trainLibrary.sessions.filterNot { it.clientId == clientId })
         }
@@ -97,25 +101,24 @@ class ClientRemoval(
         // read, which is what would destroy every other client's ticks.
         val storedPicks = picks.load()
         if (storedPicks.isUnreadable) {
-            skipped += "road picks"
+            skipped += str(R.string.removal_part_road_picks)
         } else if (storedPicks.forClient(clientId).isNotEmpty()) {
             picks.removeClient(clientId)
         }
         // And the same rule again for what was sent to them.
         val storedSends = sentPlans.load()
         if (storedSends.isUnreadable) {
-            skipped += "sent plans"
+            skipped += str(R.string.removal_part_sent_plans)
         } else if (storedSends.forClient(clientId).isNotEmpty()) {
             sentPlans.removeClient(clientId)
         }
 
         return if (skipped.isEmpty()) {
-            RemovalOutcome(true, "Removed $name.")
+            RemovalOutcome(true, str(R.string.removal_done, name))
         } else {
             RemovalOutcome(
                 true,
-                "Removed $name. Their ${andList(skipped)} couldn't be removed, because " +
-                    "that part of this device's library can't be read.",
+                str(R.string.removal_done_partly, name, andList(skipped)),
                 problem = true
             )
         }
@@ -123,20 +126,22 @@ class ClientRemoval(
 
     companion object {
         /** "a", "a and b", "a, b and c" -- the two-item form is what this message always had. */
-        private fun andList(parts: List<String>): String =
-            if (parts.size < 3) parts.joinToString(" and ")
-            else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+        private fun andList(parts: List<String>): String {
+            val and = " " + str(R.string.list_and) + " "
+            return if (parts.size < 3) parts.joinToString(and)
+            else parts.dropLast(1).joinToString(", ") + and + parts.last()
+        }
 
         /** The confirmation's body: what goes, in words, before anything does. */
         fun confirmationText(impact: RemovalImpact): String {
-            val days = if (impact.loggedDays == 1) "1 logged day" else "${impact.loggedDays} logged days"
+            val days = plural(R.plurals.removal_logged_days, impact.loggedDays)
             val planned = listOfNotNull(
-                impact.plannedMeals.takeIf { it > 0 }?.let { if (it == 1) "1 planned meal" else "$it planned meals" },
-                impact.bookedSessions.takeIf { it > 0 }?.let { if (it == 1) "1 booked session" else "$it booked sessions" }
+                impact.plannedMeals.takeIf { it > 0 }?.let { plural(R.plurals.removal_planned_meals, it) },
+                impact.bookedSessions.takeIf { it > 0 }?.let { plural(R.plurals.removal_booked_sessions, it) }
             )
-            val also = if (planned.isEmpty()) "" else ", and the ${planned.joinToString(" and ")} you made for them"
-            return "Their $days will be removed from this device$also. Your recipes and routines stay. " +
-                "A backup file you saved earlier still has them. This can't be undone."
+            val also = if (planned.isEmpty()) ""
+            else str(R.string.removal_confirm_also, planned.joinToString(" " + str(R.string.list_and) + " "))
+            return str(R.string.removal_confirm, days, also)
         }
     }
 }

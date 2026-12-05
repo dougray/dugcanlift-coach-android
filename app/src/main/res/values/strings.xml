@@ -1,2 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every word Coach shows. Spanish is in values-es; a sentence that must read the same in
+     every Coach build says so in its section comment, and changes in all of them or in none. -->
 <resources>
+    <!-- Shared words -->
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_snack">Snack</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="side_short_left">L</string>
+    <string name="side_short_right">R</string>
+    <string name="side_both">Both</string>
+    <string name="side_word_left">left</string>
+    <string name="side_word_right">right</string>
+    <string name="each_side">each side</string>
+    <string name="reps_short">%1$d reps</string>
+    <plurals name="servings_count">
+        <item quantity="one">%1$s serving</item>
+        <item quantity="other">%1$s servings</item>
+    </plurals>
+    <plurals name="sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+
+    <!-- Booked: what you sent beside what they logged (PlanLog) -->
+    <string name="plan_log_spoken_day">%1$s %2$d %3$s</string>
+    <string name="plan_log_spoken_day_month">%1$d %2$s</string>
+    <string name="plan_log_spoken_range_same_month">%1$d to %2$d %3$s</string>
+    <string name="plan_log_spoken_range">%1$d %2$s to %3$d %4$s</string>
+    <string name="plan_log_exercise_fallback">Exercise</string>
+    <string name="plan_log_session_fallback">Session</string>
+    <string name="plan_log_recipe_fallback">Recipe</string>
+    <string name="plan_log_spoken_weight_by_reps">%1$s by %2$d</string>
+    <string name="plan_log_as_written">as written</string>
+    <string name="plan_log_no_equipment">no equipment</string>
+    <string name="plan_log_both_count">%1$d both</string>
+    <string name="plan_log_spoken_side_counts">left %1$d of %2$d, right %3$d of %4$d</string>
+    <string name="plan_log_substitution">Asked %1$s · logged %2$s</string>
+    <plurals name="plan_log_count_line">
+        <item quantity="one">Asked %1$d set · logged %2$d</item>
+        <item quantity="other">Asked %1$d sets · logged %2$d</item>
+    </plurals>
+    <string name="plan_log_asked">Asked</string>
+    <string name="plan_log_logged_row">Logged</string>
+    <string name="plan_log_logged">logged</string>
+    <string name="plan_log_not_logged">not logged</string>
+    <string name="plan_log_outside">outside the log they sent</string>
+    <string name="plan_log_not_booked">not booked</string>
+    <string name="plan_log_footer">This is what you shared. Whether it arrived, and whether they opened it, only they know.</string>
+    <string name="plan_log_meal_note">A meal row says what the log holds at that meal. Whether it was this dish, only they know.</string>
+    <string name="plan_log_food_totals_only">Food logged that day, not itemized</string>
+    <string name="plan_log_no_food">No food logged that day</string>
+    <plurals name="plan_log_foods_logged">
+        <item quantity="one">%1$d food logged that day</item>
+        <item quantity="other">%1$d foods logged that day</item>
+    </plurals>
+    <string name="plan_log_not_tied_to_meal">%1$d not tied to a meal</string>
+    <string name="plan_log_nothing_logged_at">Nothing logged at %1$s</string>
+    <string name="plan_log_logged_at">Logged at %1$s</string>
+    <plurals name="plan_log_booked_days">
+        <item quantity="one">Booked %1$d day, %2$s</item>
+        <item quantity="other">Booked %1$d days, %2$s</item>
+    </plurals>
+    <plurals name="plan_log_meals_booked">
+        <item quantity="one">%1$d meal booked</item>
+        <item quantity="other">%1$d meals booked</item>
+    </plurals>
+    <string name="plan_log_no_log_covering">no log covering them</string>
+    <string name="plan_log_logged_count">logged %1$d</string>
+    <plurals name="plan_log_training_days">
+        <item quantity="one">%1$d training day, %2$d logged</item>
+        <item quantity="other">%1$d training days, %2$d logged</item>
+    </plurals>
+    <string name="plan_log_outside_count">%1$d outside the log they sent</string>
+    <plurals name="plan_log_other_days">
+        <item quantity="one">%1$d other day logged</item>
+        <item quantity="other">%1$d other days logged</item>
+    </plurals>
+    <string name="plan_log_also_logged">Also logged</string>
+    <string name="plan_log_meals">Meals</string>
+    <string name="plan_log_by_lift">By lift</string>
+
+    <!-- Per-limb imbalance (Coach web's imbalanceLines, word for word) -->
+    <string name="imbalance_needs_sessions">Needs %1$d sessions a side · %2$d left, %3$d right so far</string>
+    <string name="imbalance_gap_widening">gap widening</string>
+    <string name="imbalance_gap_closing">gap closing</string>
+    <string name="imbalance_gap_steady">gap steady</string>
+    <string name="imbalance_ahead_by">%1$s ahead by %2$s%%</string>
+    <string name="imbalance_sides_level">Sides level</string>
+    <string name="imbalance_mean">Mean estimated 1RM of the last %1$d sessions each</string>
+
+    <!-- Saturated fat, sugar and sodium -->
+    <string name="nutrient_saturated_fat">Saturated fat</string>
+    <string name="nutrient_sugar">Sugar</string>
+    <string name="nutrient_sodium">Sodium</string>
+    <string name="nutrient_from_foods">from %1$d of %2$d foods</string>
+    <string name="nutrient_partial_days">%1$d from only some foods</string>
+    <string name="nutrient_average_line">%1$s %2$s a day · %3$s</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <!-- Appearance and effort -->
+    <string name="appearance_system">System</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="effort_footer">RIR is reps in reserve: how many more they could have done. Coach shows it as 10 − RPE and still saves and sends RPE, so you and your clients read the same log.</string>
+
+    <!-- Roster -->
+    <string name="roster_nothing_logged_yet">Nothing logged yet</string>
+    <string name="roster_logged_today">Logged today</string>
+    <string name="roster_logged_yesterday">Logged yesterday</string>
+    <plurals name="roster_logged_days_ago">
+        <item quantity="one">Logged %1$d day ago</item>
+        <item quantity="other">Logged %1$d days ago</item>
+    </plurals>
+
+    <!-- Removing a client (Coach Android's sentence, word for word) -->
+    <string name="removal_this_client">This client</string>
+    <string name="removal_failed">Couldn\'t remove %1$s. Nothing was changed.</string>
+    <string name="removal_part_planned_meals">planned meals</string>
+    <string name="removal_part_booked_sessions">booked sessions</string>
+    <string name="removal_part_road_picks">road picks</string>
+    <string name="removal_part_sent_plans">sent plans</string>
+    <string name="removal_done">Removed %1$s.</string>
+    <string name="removal_done_partly">Removed %1$s. Their %2$s couldn\'t be removed, because that part of this device\'s library can\'t be read.</string>
+    <string name="list_and">and</string>
+    <plurals name="removal_logged_days">
+        <item quantity="one">%1$d logged day</item>
+        <item quantity="other">%1$d logged days</item>
+    </plurals>
+    <plurals name="removal_planned_meals">
+        <item quantity="one">%1$d planned meal</item>
+        <item quantity="other">%1$d planned meals</item>
+    </plurals>
+    <plurals name="removal_booked_sessions">
+        <item quantity="one">%1$d booked session</item>
+        <item quantity="other">%1$d booked sessions</item>
+    </plurals>
+    <string name="removal_confirm_also">", and the %1$s you made for them"</string>
+    <string name="removal_confirm">Their %1$s will be removed from this device%2$s. Your recipes and routines stay. A backup file you saved earlier still has them. This can\'t be undone.</string>
+
 </resources>
