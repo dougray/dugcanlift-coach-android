@@ -38,7 +38,7 @@
     <string name="plan_log_session_fallback">Sesión</string>
     <string name="plan_log_recipe_fallback">Receta</string>
     <string name="plan_log_spoken_weight_by_reps">%1$s por %2$d</string>
-    <string name="plan_log_as_written">según lo escrito</string>
+    <string name="plan_log_as_written">tal como está escrito</string>
     <string name="plan_log_no_equipment">sin equipo</string>
     <string name="plan_log_both_count">%1$d ambos</string>
     <string name="plan_log_spoken_side_counts">izquierda %1$d de %2$d, derecha %3$d de %4$d</string>
@@ -55,7 +55,7 @@
     <string name="plan_log_outside">fuera del registro que enviaron</string>
     <string name="plan_log_not_booked">sin reservar</string>
     <string name="plan_log_footer">Esto es lo que compartiste. Si llegó, y si lo abrieron, solo ellos lo saben.</string>
-    <string name="plan_log_meal_note">Una fila de comida dice lo que el registro tiene en esa comida. Si fue este platillo, solo ellos lo saben.</string>
+    <string name="plan_log_meal_note">Una fila de comida dice lo que el registro tiene en esa comida. Si fue este plato, solo ellos lo saben.</string>
     <string name="plan_log_food_totals_only">Comida registrada ese día, sin detallar</string>
     <string name="plan_log_no_food">No se registró comida ese día</string>
     <plurals name="plan_log_foods_logged">
@@ -64,7 +64,7 @@
         <item quantity="other">%1$d alimentos registrados ese día</item>
     </plurals>
     <string name="plan_log_not_tied_to_meal">%1$d sin asignar a una comida</string>
-    <string name="plan_log_nothing_logged_at">Nada registrado en: %1$s</string>
+    <string name="plan_log_nothing_logged_at">Nada registrado en %1$s</string>
     <string name="plan_log_logged_at">Registrado en: %1$s</string>
     <plurals name="plan_log_booked_days">
         <item quantity="one">Reservado %1$d día, %2$s</item>
@@ -119,10 +119,10 @@
     <string name="appearance_system">Sistema</string>
     <string name="appearance_light">Claro</string>
     <string name="appearance_dark">Oscuro</string>
-    <string name="effort_footer">RIR son las repeticiones en reserva: cuántas más podrían haber hecho. Coach lo muestra como 10 − RPE y sigue guardando y enviando RPE, así tú y tus clientes leen el mismo registro.</string>
+    <string name="effort_footer">RIR son las repeticiones en reserva: cuántas más podrían haber hecho. Coach lo muestra como 10 − RPE y sigue guardando y enviando RPE, así que tú y tus clientes leen el mismo registro.</string>
 
     <!-- Clientes -->
-    <string name="roster_nothing_logged_yet">Nada registrado todavía</string>
+    <string name="roster_nothing_logged_yet">Todavía no hay nada registrado</string>
     <string name="roster_logged_today">Registró hoy</string>
     <string name="roster_logged_yesterday">Registró ayer</string>
     <plurals name="roster_logged_days_ago">
@@ -179,7 +179,7 @@
     <string name="outdoor_fastest_pace">Ritmo más rápido</string>
 
     <!-- Prescripciones y tipos de serie -->
-    <string name="prescription_no_sets">todavía no hay series</string>
+    <string name="prescription_no_sets">todavía sin series</string>
     <string name="set_kind_drop">descendente</string>
     <string name="set_kind_rest_pause">descanso-pausa</string>
     <string name="set_kind_drop_name">Descendente</string>
@@ -211,7 +211,7 @@
     <string name="printout_file_name">%1$s – semana del %2$s.pdf</string>
 
     <!-- El plan de Cocina -->
-    <string name="cook_moved_line">%1$s se movió a %2$s, %3$s.</string>
+    <string name="cook_moved_line">Se movió %1$s a %2$s, %3$s.</string>
     <string name="cook_move_title">Mover %1$s</string>
 
     <string name="fill_fill_this_week">Llenar esta semana</string>
@@ -222,11 +222,11 @@
     <string name="fill_already_planned">Ya planeado:</string>
     <string name="fill_back">Atrás</string>
     <string name="fill_cancel">Cancelar</string>
-    <string name="fill_rule_empty_meals">Solo se llenan las comidas vacías. Una receta se usa como máximo una vez al día y dos veces a la semana.</string>
+    <string name="fill_rule_empty_meals">Solo se llenan las comidas vacías. Una receta se usa como máximo una vez al día y dos veces por semana.</string>
     <string name="fill_rule_tagged">Una receta con la etiqueta desayuno, almuerzo, cena o refrigerio se usa solo para esa comida.</string>
     <string name="fill_no_goal">%1$s no ha enviado un objetivo, así que no hay nada a qué apuntar.</string>
     <string name="fill_intro_picks">Elige entre tus recetas para acercarse al objetivo de %1$s cada día.</string>
-    <string name="fill_intro_nothing_planned">No se planea nada hasta que lo agregues.</string>
+    <string name="fill_intro_nothing_planned">No hay nada planeado hasta que lo agregues.</string>
     <plurals name="fill_add_meals">
         <item quantity="one">Agregar %1$d comida al plan</item>
         <item quantity="many">Agregar %1$d comidas al plan</item>
@@ -264,13 +264,13 @@
     <string name="road_summary">%1$s en %2$s</string>
     <string name="road_gas_station">Gasolinera</string>
     <string name="catalog_kcal_per_serving">%1$d kcal por porción</string>
-    <string name="catalog_macros_whole_dish">Macros de todo el platillo</string>
+    <string name="catalog_macros_whole_dish">Macros del plato completo</string>
     <string name="catalog_no_macros">Sin macros</string>
     <string name="catalog_ingredients_count">%1$d ingredientes</string>
     <string name="catalog_per_serving_at">Por porción con %1$s.</string>
     <string name="catalog_per_serving_published">Por porción, según lo publicado.</string>
-    <string name="catalog_no_yield_macros">Este libro no indica el rendimiento, así que los macros son de todo el platillo. Indica para cuántas porciones rinde antes de enviarla a alguien.</string>
-    <string name="catalog_no_yield">Este libro no indica el rendimiento. Indica para cuántas porciones rinde antes de enviarla a alguien.</string>
+    <string name="catalog_no_yield_macros">Este libro no indica el rendimiento, así que los macros son del plato completo. Indica cuántas porciones rinde antes de enviarla a alguien.</string>
+    <string name="catalog_no_yield">Este libro no indica el rendimiento. Indica cuántas porciones rinde antes de enviarla a alguien.</string>
     <string name="weight_unit_grams">Gramos</string>
     <string name="weight_unit_ounces">Onzas</string>
     <string name="dough_water_percent">Agua %</string>
@@ -288,13 +288,13 @@
     <string name="photo_check_the_numbers_a_photo">Revisa los números. Una foto puede leerlos mal.</string>
 
     <string name="bookmarklet_send_recipes_from_your_browser">Enviar recetas desde tu navegador</string>
-    <string name="bookmarklet_save_this_as_a_bookmark">Guarda esto como marcador una vez. En cualquier página de recetas, toca el marcador y la receta se abre aquí para que la revises. Coach nunca visita la página.</string>
+    <string name="bookmarklet_save_this_as_a_bookmark">Guarda esto como marcador una vez. En cualquier página de receta, toca el marcador y la receta se abre aquí para que la revises. Coach nunca visita la página.</string>
     <string name="bookmarklet_send_to_coach">Send to Coach</string>
     <string name="bookmarklet_copy">Copiar</string>
     <string name="bookmarklet_copied">Copiado</string>
     <string name="bookmarklet_done">Listo</string>
     <string name="bookmarklet_step_1">1. Toca Copiar.</string>
-    <string name="bookmarklet_step_2">2. Guarda cualquier página como marcador.</string>
+    <string name="bookmarklet_step_2">2. Agrega cualquier página a tus marcadores.</string>
     <string name="bookmarklet_step_3">3. Edita el marcador. Ponle de nombre Send to Coach y pega encima de su dirección.</string>
     <string name="bookmarklet_step_4">4. En una página de recetas, escribe Send to Coach en la barra de direcciones y toca el marcador.</string>
 
@@ -365,12 +365,12 @@
     <string name="connect_show_effort_as_rir">Mostrar el esfuerzo como RIR</string>
     <string name="connect_your_info">Tu información</string>
     <string name="connect_name">Nombre</string>
-    <string name="connect_email">Correo</string>
+    <string name="connect_email">Correo electrónico</string>
     <string name="connect_invite_a_client">Invitar a un cliente</string>
     <string name="connect_share_invite">Compartir invitación</string>
     <string name="connect_backup">Copia de seguridad</string>
     <string name="connect_save_backup">Guardar copia de seguridad</string>
-    <string name="connect_restore_from_backup">Restaurar desde copia de seguridad</string>
+    <string name="connect_restore_from_backup">Restaurar desde una copia de seguridad</string>
     <string name="fill_all">Todas</string>
     <string name="fill_remove">Quitar</string>
     <string name="cookweek_move">Mover</string>
@@ -407,7 +407,7 @@
         <item quantity="other">Se importaron %1$d días de %2$s</item>
     </plurals>
     <string name="roster_link_newer">Ese enlace es de un LIFT más nuevo; actualiza Coach.</string>
-    <string name="roster_link_malformed">Eso no parece un enlace válido de un registro de LIFT. Revisa que copiaste todo.</string>
+    <string name="roster_link_malformed">Eso no parece un enlace de registro de LIFT válido. Revisa que lo hayas copiado completo.</string>
     <string name="roster_pick_a_client">Elige un cliente para ver su entrenamiento.</string>
     <plurals name="roster_silent">
         <item quantity="one">%1$d cliente no registró nada en una semana: %2$s</item>
@@ -416,12 +416,12 @@
     </plurals>
     <string name="roster_client_actions">Acciones del cliente</string>
     <string name="roster_no_clients_yet">Todavía no hay clientes</string>
-    <string name="roster_paste_to_start">Pega un enlace de registro de un cliente para empezar.</string>
+    <string name="roster_paste_to_start">Pega el enlace de registro de un cliente para empezar.</string>
     <string name="discard_title">¿Descartar los cambios en %1$s?</string>
     <string name="invite_intro_unnamed">Soy tu entrenador en LIFT</string>
     <string name="invite_intro_named">Soy %1$s, tu entrenador en LIFT</string>
-    <string name="invite_email_placeholder">[escribe tu correo arriba]</string>
-    <string name="invite_text">¡Hola! %1$s. Para compartir conmigo tu registro de entrenamiento y nutrición, abre LIFT, ve a Ajustes y usa \"Send to Coach\" con este correo: %2$s</string>
+    <string name="invite_email_placeholder">[escribe tu correo electrónico arriba]</string>
+    <string name="invite_text">¡Hola! %1$s. Para compartir conmigo tu registro de entrenamiento y nutrición, abre LIFT, ve a Ajustes y usa \"Enviar al entrenador\" con este correo electrónico: %2$s</string>
     <string name="restore_warning">Restaurar reemplaza tus %1$s, %2$s y %3$s, con sus planes y reservas, con lo que hay en la copia de seguridad. Esto no se puede deshacer, así que primero guarda una copia de este dispositivo si podrías quererlo de vuelta.</string>
     <plurals name="clients_count">
         <item quantity="one">%1$d cliente</item>
@@ -484,7 +484,7 @@
     <string name="cook_remove">Quitar</string>
     <string name="cook_picking_for">Eligiendo para</string>
     <string name="cook_pick_a_client_to_mark">Elige un cliente para marcar sus elegidos.</string>
-    <string name="cook_clear_these_picks">Borrar estos elegidos</string>
+    <string name="cook_clear_these_picks">Quitar estos elegidos</string>
     <string name="cook_pick_all">Elegir todo</string>
     <string name="cook_shopping_for">Compras para</string>
     <string name="cook_pick_a_client_to_see">Elige un cliente para ver su lista.</string>
@@ -504,7 +504,7 @@
     <string name="cook_read_it">Leerla</string>
     <string name="cook_name">Nombre</string>
     <string name="cook_serves">Porciones</string>
-    <string name="cook_total_weight_of_the_finished">Peso total del platillo terminado</string>
+    <string name="cook_total_weight_of_the_finished">Peso total del plato terminado</string>
     <string name="cook_ingredients_one_per_line">Ingredientes, uno por línea</string>
     <string name="cook_steps_one_per_line">Pasos, uno por línea</string>
     <string name="cook_macros_per_serving">Macros, por porción</string>
@@ -530,7 +530,7 @@
     <string name="cook_shopping_list_title">Lista de compras, %1$s</string>
     <string name="cook_couldnt_save_recipe">No se pudo guardar la receta. No se cambió nada.</string>
     <string name="cook_couldnt_save_plan">No se pudo guardar el plan. No se cambió nada.</string>
-    <string name="cook_clear_picks_title">¿Borrar todos los elegidos en ruta de %1$s?</string>
+    <string name="cook_clear_picks_title">¿Quitar todos los elegidos en ruta de %1$s?</string>
     <string name="cook_clear_picks_body">Sus elegidos dejan de ir en el enlace del plan. Un enlace que ya enviaste no cambia: salió como enlace, y borrarlos aquí no llega a la copia en su teléfono.</string>
     <plurals name="cook_delete_removes_meals">
         <item quantity="one">Esto también quita %1$d comida planeada hecha con ella. Una semana que ya enviaste a un cliente no cambia: salió como enlace.</item>
@@ -549,9 +549,9 @@
     <string name="cook_card_kcal">%1$d kcal/porción</string>
     <string name="cook_estimated">estimado</string>
     <string name="cook_link_from_site">De %1$s. Revísala y luego toca Guardar.</string>
-    <string name="cook_link_no_yield">La página no decía para cuántas porciones rinde; indícalo antes de guardar.</string>
+    <string name="cook_link_no_yield">La página no decía cuántas porciones rinde; indícalo antes de guardar.</string>
     <string name="cook_paste_website_note">La dirección de un sitio de recetas no funciona aquí. Para un sitio web, usa Enviar recetas desde tu navegador.</string>
-    <string name="cook_estimated_note">Estimado a partir de una importación: revísalos antes de enviar.</string>
+    <string name="cook_estimated_note">Estimados a partir de una importación: revísalos antes de enviar.</string>
     <string name="cook_plan_no_clients">Todavía no hay clientes. Una semana se planea para alguien, así que primero importa un cliente desde la lista de clientes; las recetas de arriba son tuyas de todos modos.</string>
     <plurals name="cook_send_road_picks">
         <item quantity="one">Enviar %1$d elegido en ruta a %2$s</item>
@@ -569,28 +569,28 @@
     <string name="cook_change_servings_description">%1$s, %2$s. Cambiar porciones</string>
     <string name="cook_road_no_clients">Todavía no hay clientes. Los elegidos son para una persona, así que primero importa un cliente desde la lista de clientes.</string>
     <string name="cook_road_unreadable">Los elegidos en ruta de este dispositivo no se pueden leer. No se borró nada: restaura una copia de seguridad desde Conectar antes de marcar algo nuevo.</string>
-    <string name="cook_road_explainer">Se marcan aquí y se envían con el enlace del plan. En LIFT aparecen arriba en la lista de ese lugar, con tu nombre. El orden de abajo no cambia y no se oculta nada que encaje.</string>
+    <string name="cook_road_explainer">Se marcan aquí y se envían con el enlace del plan. En LIFT aparecen arriba en la lista de ese lugar, marcados como tuyos. La clasificación de abajo no cambia, y no se oculta nada que encaje.</string>
     <string name="cook_road_load_failed">No se pudo cargar la lista de Road Food. Es parte de la app, así que es una instalación dañada y no un problema de conexión (%1$s).</string>
     <string name="cook_road_loading">Cargando la lista de Road Food...</string>
     <string name="cook_road_nothing_picked">Todavía no hay nada elegido para %1$s.</string>
     <string name="cook_road_picked_for">%1$s elegidos para %2$s.</string>
     <plurals name="cook_road_missing">
-        <item quantity="one">%1$d elegido más no está en los menús de esta copia. Igual se envía; una app omite lo que no encuentra.</item>
-        <item quantity="many">%1$d elegidos más no están en los menús de esta copia. Igual se envían; una app omite lo que no encuentra.</item>
-        <item quantity="other">%1$d elegidos más no están en los menús de esta copia. Igual se envían; una app omite lo que no encuentra.</item>
+        <item quantity="one">%1$d elegido más no está en los menús que tiene esta copia. Igual se envía; una app omite lo que no encuentra.</item>
+        <item quantity="many">%1$d elegidos más no están en los menús que tiene esta copia. Igual se envían; una app omite lo que no encuentra.</item>
+        <item quantity="other">%1$d elegidos más no están en los menús que tiene esta copia. Igual se envían; una app omite lo que no encuentra.</item>
     </plurals>
     <string name="cook_road_picked_of">%1$d de %2$d elegidos</string>
     <string name="cook_road_kcal_not_listed">kcal sin indicar</string>
     <string name="cook_road_protein_not_listed">proteína sin indicar</string>
     <string name="cook_shopping_no_clients">Todavía no hay clientes. Una lista de compras es para una persona, así que primero importa un cliente desde la lista de clientes.</string>
     <string name="cook_note_on">Nota sobre %1$s</string>
-    <string name="cook_new_recipe">Receta nueva</string>
+    <string name="cook_new_recipe">Nueva receta</string>
     <string name="cook_edit_recipe">Editar receta</string>
-    <string name="cook_split_nothing">Nada de eso se lee como una receta. Pega los ingredientes y los pasos como texto.</string>
-    <string name="cook_split_labelled">Se dividió según los títulos del texto: revisa que los haya leído bien.</string>
-    <string name="cook_split_inferred">El texto tenía título en una sección y esto dedujo el resto, así que revisa la división.</string>
-    <string name="cook_split_unsorted">El texto no tenía títulos, así que todo quedó en Ingredientes: corta los pasos y pégalos abajo.</string>
-    <string name="cook_split_no_servings">No decía para cuántas porciones rinde; indícalo abajo.</string>
+    <string name="cook_split_nothing">Nada de eso parece una receta. Pega los ingredientes y los pasos como texto.</string>
+    <string name="cook_split_labelled">Se dividió según los encabezados del texto: revisa que los haya leído bien.</string>
+    <string name="cook_split_inferred">El texto marcaba una sección y el resto se dedujo, así que revisa la división.</string>
+    <string name="cook_split_unsorted">El texto no tenía encabezados, así que todo quedó en Ingredientes: corta los pasos y pégalos abajo.</string>
+    <string name="cook_split_no_servings">No decía cuántas porciones rinde; indícalo abajo.</string>
     <string name="cook_total_weight_unit">Peso total (%1$s)</string>
     <string name="cook_weight_note">Opcional. Con él, una porción tiene un peso que un cliente puede poner en una báscula, algo que un número de porciones nunca le da.</string>
     <string name="cook_macros_note">Déjalos en blanco si no los sabes. En blanco queda como desconocido: no se registrará como cero en el teléfono de tu cliente.</string>
@@ -664,7 +664,7 @@
         <item quantity="other">%1$d reservas de esta semana apuntan a un entrenamiento eliminado; no se envían. Quítalas o vuelve a armar la rutina antes de enviar.</item>
     </plurals>
     <string name="train_this_routine">esta rutina</string>
-    <string name="train_new_routine">Rutina nueva</string>
+    <string name="train_new_routine">Nueva rutina</string>
     <string name="train_edit_routine">Editar rutina</string>
     <string name="train_each_side_on">Cada serie se hace con los dos lados</string>
     <string name="train_each_side_off">Las series se cuentan una vez</string>
@@ -700,7 +700,7 @@
     <string name="dough_diameter">Diámetro</string>
     <string name="dough_inches_short">%1$s in</string>
     <string name="dough_inches">%1$s pulgadas</string>
-    <string name="dough_size_note">Un tamaño sugiere un peso por pieza. Puedes cambiarlo.</string>
+    <string name="dough_size_note">Un tamaño fija un peso sugerido por pieza. Puedes cambiarlo.</string>
     <string name="dough_piece_weight">Peso por pieza</string>
     <string name="dough_piece_weight_unit">Peso por pieza (%1$s)</string>
     <string name="dough_yeast">Levadura</string>
@@ -743,7 +743,7 @@
     <string name="client_distance">Distancia</string>
     <string name="client_time">Tiempo</string>
     <string name="client_pace">Ritmo</string>
-    <string name="client_route_trimmed">La app del cliente deja fuera los primeros y últimos 200 m.</string>
+    <string name="client_route_trimmed">La app del cliente deja fuera los primeros y los últimos 200 m.</string>
     <string name="client_personal_bests">Marcas personales</string>
     <string name="client_recent">Recientes</string>
     <string name="client_latest_day">Último día registrado, %1$s</string>
