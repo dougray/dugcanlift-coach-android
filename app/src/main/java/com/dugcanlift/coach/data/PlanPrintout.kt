@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.DayKey
 import com.dugcanlift.kit.EffortScale
 import java.time.format.DateTimeFormatter
@@ -38,7 +42,7 @@ object PlanPrintout {
     data class Line(val text: String, val style: Style, val before: Float = 0f)
 
     /** Coach iOS's name for a booking whose template is gone, as the week grid says it. */
-    const val REMOVED_WORKOUT = "Removed workout"
+    val REMOVED_WORKOUT: String get() = str(R.string.removed_workout)
 
     /**
      * Days in order, only those with a booking, for one client. A booking whose
@@ -62,7 +66,7 @@ object PlanPrintout {
                 val routine = byId[session.routineId] ?: return@map Workout(REMOVED_WORKOUT, emptyList())
                 Workout(
                     // The week grid's own name for a routine saved without one.
-                    routine.name.ifBlank { "Untitled" },
+                    routine.name.ifBlank { str(R.string.untitled) },
                     routine.exercises.map { exercise ->
                         Exercise(
                             name = exerciseName(exercise),
@@ -100,10 +104,11 @@ object PlanPrintout {
         dayTitle: (String) -> String
     ): List<Line> {
         val out = mutableListOf<Line>()
-        out += Line(clientName.ifBlank { "Plan" }, Style.TITLE)
+        out += Line(clientName.ifBlank { str(R.string.printout_plan) }, Style.TITLE)
         val coach = coachName?.trim()?.takeIf { it.isNotEmpty() }
-        out += Line("Week of ${dayTitle(weekStart)}" + (coach?.let { " · from $it" } ?: ""), Style.SUBTITLE)
-        if (days.isEmpty()) out += Line("Nothing is booked this week.", Style.BODY, before = 12f)
+        out += Line(str(R.string.printout_week_of, dayTitle(weekStart)) +
+            (coach?.let { " · " + str(R.string.printout_from, it) } ?: ""), Style.SUBTITLE)
+        if (days.isEmpty()) out += Line(str(R.string.printout_nothing_booked), Style.BODY, before = 12f)
         for (day in days) {
             out += Line(dayTitle(day.dayKey), Style.DAY, before = 16f)
             for (workout in day.workouts) {
@@ -131,7 +136,7 @@ object PlanPrintout {
     /** "Jordan Reyes – week of 2026-10-26.pdf", with what a file name cannot hold taken out. */
     fun fileName(clientName: String, weekStart: String): String {
         val safe = clientName.filterNot { it in "/\\:?*\"<>|" }
-        return "${safe.ifEmpty { "Plan" }} – week of $weekStart.pdf"
+        return str(R.string.printout_file_name, safe.ifEmpty { str(R.string.printout_plan) }, weekStart)
     }
 
     // MARK: - The page

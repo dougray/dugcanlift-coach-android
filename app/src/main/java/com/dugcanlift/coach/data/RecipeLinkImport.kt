@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.ImportedRecipe
 import com.dugcanlift.kit.RecipeJsonLd
 import org.json.JSONObject
@@ -29,12 +33,10 @@ object RecipeLinkImport {
     // Both sentences are the wording every build shares for this feature, word for word.
 
     /** The link could not be unwrapped at all: a refusal in [RecipeLink.decode]. */
-    const val UNREADABLE = "That recipe link could not be read, so nothing was added. Open the " +
-        "recipe page and tap Send to Coach again."
+    val UNREADABLE: String get() = str(R.string.recipe_link_that_recipe_link_could_not)
 
     /** The link was fine, but no block in it is a recipe [RecipeJsonLd] can read. */
-    const val NO_RECIPE = "That page has no recipe Coach can read. Copy the recipe text and use " +
-        "Paste a recipe instead."
+    val NO_RECIPE: String get() = str(R.string.recipe_link_that_page_has_no_recipe)
 
     fun read(link: String, id: String): RecipeLinkReview {
         val decoded = RecipeLink.decode(link) ?: return RecipeLinkReview.Refused(UNREADABLE)

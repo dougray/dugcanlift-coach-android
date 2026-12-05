@@ -144,4 +144,168 @@
     <string name="removal_confirm_also">", and the %1$s you made for them"</string>
     <string name="removal_confirm">Their %1$s will be removed from this device%2$s. Your recipes and routines stay. A backup file you saved earlier still has them. This can\'t be undone.</string>
 
+    <!-- Road Food dates -->
+    <string name="road_published_checked">Published %1$s · checked %2$s</string>
+    <string name="road_published">Published %1$s</string>
+    <string name="road_checked">Checked %1$s</string>
+
+    <!-- Outdoor -->
+    <string name="outdoor_run">Run</string>
+    <string name="outdoor_walk">Walk</string>
+    <string name="outdoor_hike">Hike</string>
+    <string name="outdoor_activity">Activity</string>
+    <plurals name="outdoor_activities">
+        <item quantity="one">%1$d activity</item>
+        <item quantity="other">%1$d activities</item>
+    </plurals>
+    <string name="outdoor_farthest">Farthest</string>
+    <string name="outdoor_longest">Longest</string>
+    <string name="outdoor_fastest_pace">Fastest pace</string>
+
+    <!-- Prescriptions and set types (Coach web's and LIFT's words) -->
+    <string name="prescription_no_sets">no sets yet</string>
+    <string name="set_kind_drop">drop</string>
+    <string name="set_kind_rest_pause">rest-pause</string>
+    <string name="set_kind_drop_name">Drop</string>
+    <string name="set_kind_rest_pause_name">Rest-pause</string>
+    <string name="set_kind_straight">Straight</string>
+    <string name="group_superset">Superset %1$s</string>
+    <string name="group_circuit">Circuit %1$s</string>
+
+    <!-- Sending a week -->
+    <string name="this_week">This week</string>
+    <plurals name="sessions_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <string name="train_send_nothing_booked">Nothing booked for this client this week yet.</string>
+    <string name="plan_send_size">%1$s · about %2$s KB of email.</string>
+    <string name="plan_send_too_long">That is long enough that some mail apps will break it — send fewer days.</string>
+    <string name="train_send_message">Here\'s your training — %1$s.</string>
+    <string name="your_coach">Your coach</string>
+
+    <!-- The printed week (Coach iOS's PlanPrintout, line for line) -->
+    <string name="removed_workout">Removed workout</string>
+    <string name="untitled">Untitled</string>
+    <string name="printout_plan">Plan</string>
+    <string name="printout_week_of">Week of %1$s</string>
+    <string name="printout_from">from %1$s</string>
+    <string name="printout_nothing_booked">Nothing is booked this week.</string>
+    <string name="printout_file_name">%1$s – week of %2$s.pdf</string>
+
+    <!-- Cook's plan -->
+    <string name="cook_moved_line">Moved %1$s to %2$s, %3$s.</string>
+    <string name="cook_move_title">Move %1$s</string>
+
+    <string name="fill_fill_this_week">Fill this week</string>
+    <string name="fill_none_of_your_recipes_has">None of your recipes has macros yet.</string>
+    <string name="fill_meals_to_fill">Meals to fill</string>
+    <string name="fill_recipes">Recipes</string>
+    <string name="fill_suggest">Suggest</string>
+    <string name="fill_already_planned">Already planned:</string>
+    <string name="fill_back">Back</string>
+    <string name="fill_cancel">Cancel</string>
+    <string name="fill_rule_empty_meals">Only empty meals are filled. A recipe is used at most once a day and twice a week.</string>
+    <string name="fill_rule_tagged">A recipe tagged breakfast, lunch, dinner or snack is used only for that meal.</string>
+    <string name="fill_no_goal">%1$s hasn\'t sent a goal, so there is nothing to aim at.</string>
+    <string name="fill_intro_picks">Picks from your recipes to come close to %1$s\'s goal each day.</string>
+    <string name="fill_intro_nothing_planned">Nothing is planned until you add it.</string>
+    <plurals name="fill_add_meals">
+        <item quantity="one">Add %1$d meal to the plan</item>
+        <item quantity="other">Add %1$d meals to the plan</item>
+    </plurals>
+    <string name="fill_servings_of">Servings of %1$s</string>
+    <string name="fill_change_slot">Change %1$s %2$s</string>
+    <string name="fill_remove_suggestion">Remove %1$s from the suggestions</string>
+
+    <string name="shopping_group_by_aisle">Group by aisle</string>
+    <string name="shopping_ticked_items_you_added_are">Ticked items you added are removed.</string>
+    <string name="shopping_add_a_client_first">Add a client first.</string>
+    <string name="shopping_add_all_to_the_list">Add all to the list</string>
+    <string name="shopping_no_ingredients">No ingredients</string>
+    <plurals name="shopping_added_items">
+        <item quantity="one">Added %1$d item to the list</item>
+        <item quantity="other">Added %1$d items to the list</item>
+    </plurals>
+    <plurals name="recipes_count">
+        <item quantity="one">%1$d recipe</item>
+        <item quantity="other">%1$d recipes</item>
+    </plurals>
+    <plurals name="items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="places_count">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <string name="road_summary">%1$s at %2$s</string>
+    <string name="road_gas_station">Gas station</string>
+    <string name="catalog_kcal_per_serving">%1$d kcal per serving</string>
+    <string name="catalog_macros_whole_dish">Macros for the whole dish</string>
+    <string name="catalog_no_macros">No macros</string>
+    <string name="catalog_ingredients_count">%1$d ingredients</string>
+    <string name="catalog_per_serving_at">Per serving at %1$s.</string>
+    <string name="catalog_per_serving_published">Per serving, as published.</string>
+    <string name="catalog_no_yield_macros">This book states no yield, so the macros are for the whole dish. Set how many it serves before sending it to anyone.</string>
+    <string name="catalog_no_yield">This book states no yield. Set how many it serves before sending it to anyone.</string>
+    <string name="weight_unit_grams">Grams</string>
+    <string name="weight_unit_ounces">Ounces</string>
+    <string name="dough_water_percent">Water %</string>
+    <string name="dough_salt_percent">Salt %</string>
+    <string name="dough_oil_percent">Olive oil %</string>
+    <string name="dough_sugar_percent">Sugar %</string>
+    <string name="dough_yeast_percent">Yeast %</string>
+
+    <string name="recipe_link_that_recipe_link_could_not">That recipe link could not be read, so nothing was added. Open the recipe page and tap Send to Coach again.</string>
+    <string name="recipe_link_that_page_has_no_recipe">That page has no recipe Coach can read. Copy the recipe text and use Paste a recipe instead.</string>
+
+    <string name="photo_import_from_a_photo">Import from a photo</string>
+    <string name="photo_reading_the_photo">Reading the photo…</string>
+    <string name="photo_couldn_t_read_any_text">Couldn\'t read any text in that photo. Try a clearer or closer one.</string>
+    <string name="photo_check_the_numbers_a_photo">Check the numbers. A photo can misread them.</string>
+
+    <string name="bookmarklet_send_recipes_from_your_browser">Send recipes from your browser</string>
+    <string name="bookmarklet_save_this_as_a_bookmark">Save this as a bookmark once. On any recipe page, tap the bookmark and the recipe opens here for you to check. Coach never visits the page.</string>
+    <string name="bookmarklet_send_to_coach">Send to Coach</string>
+    <string name="bookmarklet_copy">Copy</string>
+    <string name="bookmarklet_copied">Copied</string>
+    <string name="bookmarklet_done">Done</string>
+    <string name="bookmarklet_step_1">1. Tap Copy.</string>
+    <string name="bookmarklet_step_2">2. Bookmark any page.</string>
+    <string name="bookmarklet_step_3">3. Edit the bookmark. Name it Send to Coach, and paste over its address.</string>
+    <string name="bookmarklet_step_4">4. On a recipe page, type Send to Coach in the address bar and tap the bookmark.</string>
+
+    <!-- Backups -->
+    <plurals name="backup_unreadable_clients">
+        <item quantity="one">Couldn\'t create a backup: %1$d client file(s) on this device can\'t be read, and a backup without them would lose them. Nothing was written.</item>
+        <item quantity="other">Couldn\'t create a backup: %1$d client file(s) on this device can\'t be read, and a backup without them would lose them. Nothing was written.</item>
+    </plurals>
+    <string name="backup_unreadable_routines">Couldn\'t create a backup: this device\'s routines and scheduled sessions can\'t be read, and a backup without them would lose them. Nothing was written.</string>
+    <string name="backup_unreadable_recipes">Couldn\'t create a backup: this device\'s recipes and meal plans can\'t be read, and a backup without them would lose them. Nothing was written.</string>
+    <string name="backup_cant_open_location">Couldn\'t open that location.</string>
+    <string name="backup_saved_without_picks">Backup saved. This device\'s road picks couldn\'t be read, so they aren\'t in it; nothing was changed, and a restore never deletes picks.</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_unreadable_saved_library">Couldn\'t create a backup: this device\'s saved recipes and routines can\'t be read, and a backup without them would lose them. Nothing was written.</string>
+    <string name="backup_failed">Couldn\'t create a backup: %1$s</string>
+    <string name="backup_cant_access_file">Couldn\'t access that file.</string>
+    <string name="backup_not_valid">That doesn\'t look like a valid backup file.</string>
+    <string name="backup_restore_failed">Couldn\'t restore that backup: %1$s Your existing roster is unchanged.</string>
+    <plurals name="backup_restored_recipes_failed">
+        <item quantity="one">Restored %1$d clients, but couldn\'t save this backup\'s recipes: %2$s</item>
+        <item quantity="other">Restored %1$d clients, but couldn\'t save this backup\'s recipes: %2$s</item>
+    </plurals>
+    <plurals name="backup_restored_set_aside">
+        <item quantity="one">Restored %1$d clients. This device\'s previously saved recipes and routines couldn\'t be read and were set aside, not deleted.</item>
+        <item quantity="other">Restored %1$d clients. This device\'s previously saved recipes and routines couldn\'t be read and were set aside, not deleted.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">Restored %1$d clients.</item>
+        <item quantity="other">Restored %1$d clients.</item>
+    </plurals>
+    <plurals name="backup_restored_library_failed">
+        <item quantity="one">Restored %1$d clients, but couldn\'t save this backup\'s recipes and routines: %2$s</item>
+        <item quantity="other">Restored %1$d clients, but couldn\'t save this backup\'s recipes and routines: %2$s</item>
+    </plurals>
+
 </resources>

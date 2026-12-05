@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.coach.data.OutdoorActivity
 import com.dugcanlift.coach.data.OutdoorBest
 import com.dugcanlift.coach.data.TrainingDay
@@ -21,10 +25,10 @@ import kotlin.math.roundToLong
  */
 
 private const val METERS_PER_MILE = 1609.344
-private val OUTDOOR_TYPE_LABELS = listOf("Run", "Walk", "Hike")
+private val OUTDOOR_TYPE_LABELS = listOf(R.string.outdoor_run, R.string.outdoor_walk, R.string.outdoor_hike)
 
 /** "Run", "Walk" or "Hike" for the wire's 0, 1, 2; null for a type this app does not know. */
-fun outdoorTypeLabel(type: Int): String? = OUTDOOR_TYPE_LABELS.getOrNull(type)
+fun outdoorTypeLabel(type: Int): String? = OUTDOOR_TYPE_LABELS.getOrNull(type)?.let { str(it) }
 
 /** "km" for a client whose unit is kg, "mi" for everyone else -- the same split as their weights. */
 fun distanceUnitFor(displayUnit: String): String = if (displayUnit == "kg") "km" else "mi"
@@ -60,13 +64,13 @@ fun activityPace(distanceMeters: Long, durationSec: Long, distanceUnit: String):
 
 /** "Run · 2 activities" / "Walk · 1 activity". */
 fun bestHeading(best: OutdoorBest): String =
-    "${outdoorTypeLabel(best.type) ?: "Activity"} · ${best.count} ${if (best.count == 1) "activity" else "activities"}"
+    "${outdoorTypeLabel(best.type) ?: str(R.string.outdoor_activity)} · ${plural(R.plurals.outdoor_activities, best.count)}"
 
 /** Farthest, Longest and Fastest pace, each a dash when the client has nothing to show for it. */
 fun bestStats(best: OutdoorBest, distanceUnit: String): List<Pair<String, String>> = listOf(
-    "Farthest" to (best.farthestMeters?.let { formatActivityDistance(it, distanceUnit) } ?: "—"),
-    "Longest" to (best.longestSec?.let { formatActivityDuration(it) } ?: "—"),
-    "Fastest pace" to (best.fastestSecPerKm?.let { formatPace(it.toDouble(), distanceUnit) } ?: "—")
+    str(R.string.outdoor_farthest) to (best.farthestMeters?.let { formatActivityDistance(it, distanceUnit) } ?: "—"),
+    str(R.string.outdoor_longest) to (best.longestSec?.let { formatActivityDuration(it) } ?: "—"),
+    str(R.string.outdoor_fastest_pace) to (best.fastestSecPerKm?.let { formatPace(it.toDouble(), distanceUnit) } ?: "—")
 )
 
 /** The Last route card's date, e.g. "Wed, Sep 16", in the phone's own zone. */

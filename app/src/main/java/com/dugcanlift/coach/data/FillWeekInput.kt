@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.FillWeek
 import com.dugcanlift.kit.PlanDayTotals
 
@@ -22,23 +26,21 @@ object FillWeekInput {
     /** Breakfast, lunch and dinner on, snack off, until the coach chooses. */
     val DEFAULT_SLOTS: List<String> = listOf("breakfast", "lunch", "dinner")
 
-    const val BUTTON = "Fill this week"
-    const val NO_MACROS_LINE = "None of your recipes has macros yet."
-    const val MEALS_TO_FILL = "Meals to fill"
-    const val RECIPES = "Recipes"
-    const val SUGGEST = "Suggest"
-    val RULES: List<String> = listOf(
-        "Only empty meals are filled. A recipe is used at most once a day and twice a week.",
-        "A recipe tagged breakfast, lunch, dinner or snack is used only for that meal."
-    )
+    val BUTTON: String get() = str(R.string.fill_fill_this_week)
+    val NO_MACROS_LINE: String get() = str(R.string.fill_none_of_your_recipes_has)
+    val MEALS_TO_FILL: String get() = str(R.string.fill_meals_to_fill)
+    val RECIPES: String get() = str(R.string.fill_recipes)
+    val SUGGEST: String get() = str(R.string.fill_suggest)
+    val RULES: List<String>
+        get() = listOf(str(R.string.fill_rule_empty_meals), str(R.string.fill_rule_tagged))
 
     /** The disabled button's line when the plan client sent no goal, or one with no calories. */
-    fun noGoalLine(clientName: String): String = "$clientName hasn't sent a goal, so there is nothing to aim at."
+    fun noGoalLine(clientName: String): String = str(R.string.fill_no_goal, clientName)
 
     /** The sheet's two opening lines, Coach's wording: the client's goal, not the coach's. */
     fun intro(clientName: String): List<String> = listOf(
-        "Picks from your recipes to come close to $clientName's goal each day.",
-        "Nothing is planned until you add it."
+        str(R.string.fill_intro_picks, clientName),
+        str(R.string.fill_intro_nothing_planned)
     )
 
     /** The slots a stored preference names, in the day's order; nothing stored is [DEFAULT_SLOTS]. */
@@ -120,9 +122,9 @@ data class FillSuggestion(
  */
 object FillWeekReview {
 
-    const val ALREADY_PLANNED = "Already planned:"
-    const val BACK = "Back"
-    const val CANCEL = "Cancel"
+    val ALREADY_PLANNED: String get() = str(R.string.fill_already_planned)
+    val BACK: String get() = str(R.string.fill_back)
+    val CANCEL: String get() = str(R.string.fill_cancel)
 
     fun suggestions(result: FillWeek.Result): List<FillSuggestion> =
         result.picks.mapIndexed { i, p -> FillSuggestion(i, p.day, p.slot, p.recipeId, p.servings) }
@@ -133,8 +135,7 @@ object FillWeekReview {
     /** "Add 1 meal to the plan" / "Add 18 meals to the plan", or null when nothing is left (the button is hidden). */
     fun addLabel(count: Int): String? = when {
         count <= 0 -> null
-        count == 1 -> "Add 1 meal to the plan"
-        else -> "Add $count meals to the plan"
+        else -> plural(R.plurals.fill_add_meals, count)
     }
 
     /** A suggestion's figures: its recipe's current per-serving figures times its servings, as a booked meal's. */
@@ -184,7 +185,8 @@ object FillWeekReview {
         }
 
     /** TalkBack names, the spec's. [dayLabel] is the plan's own day label. */
-    fun servingsName(recipeName: String): String = "Servings of $recipeName"
-    fun changeName(dayLabel: String, slot: String): String = "Change $dayLabel ${slot.lowercase()}"
-    fun removeName(recipeName: String): String = "Remove $recipeName from the suggestions"
+    fun servingsName(recipeName: String): String = str(R.string.fill_servings_of, recipeName)
+    fun changeName(dayLabel: String, slot: String): String =
+        str(R.string.fill_change_slot, dayLabel, CookPlanWeek.slotLabel(slot).lowercase())
+    fun removeName(recipeName: String): String = str(R.string.fill_remove_suggestion, recipeName)
 }

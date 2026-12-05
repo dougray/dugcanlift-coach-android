@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.DoughFermentation
 import com.dugcanlift.kit.DoughFormula
 import com.dugcanlift.kit.DoughInput
@@ -122,7 +126,12 @@ data class DoughForm(
         const val MAX_PIECES = 24
 
         /** The five fields' labels, in [percentTexts]' order. Coach web's words. */
-        val PERCENT_FIELDS = listOf("Water %", "Salt %", "Olive oil %", "Sugar %", "Yeast %")
+        val PERCENT_FIELDS: List<String>
+            get() = listOf(
+                str(R.string.dough_water_percent), str(R.string.dough_salt_percent),
+                str(R.string.dough_oil_percent), str(R.string.dough_sugar_percent),
+                str(R.string.dough_yeast_percent)
+            )
         private const val YEAST = 4
         private const val PERCENT_PLACES = 4
         private const val WEIGHT_PLACES = 2

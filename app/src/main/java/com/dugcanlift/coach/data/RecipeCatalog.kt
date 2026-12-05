@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import android.content.Context
 import com.dugcanlift.kit.RecipeNutrition
 import com.dugcanlift.kit.trimZeros
@@ -301,7 +305,7 @@ class RecipeCatalog(val recipes: List<CatalogRecipe>) {
 
         /** iOS's `CookFormat.servingsLabel`. */
         fun servingsLabel(value: Double): String =
-            if (value == 1.0) "1 serving" else "${value.trimZeros()} servings"
+            plural(R.plurals.servings_count, if (value == 1.0) 1 else 2, value.trimZeros())
 
         /**
          * The second line of a list row. Said in the list, not only the detail,
@@ -309,11 +313,11 @@ class RecipeCatalog(val recipes: List<CatalogRecipe>) {
          */
         fun rowSummary(recipe: CatalogRecipe): String {
             val macros = when {
-                recipe.caloriesPerServing != null -> "${whole(recipe.caloriesPerServing)} kcal per serving"
-                recipe.needsServings -> "Macros for the whole dish"
-                else -> "No macros"
+                recipe.caloriesPerServing != null -> str(R.string.catalog_kcal_per_serving, whole(recipe.caloriesPerServing))
+                recipe.needsServings -> str(R.string.catalog_macros_whole_dish)
+                else -> str(R.string.catalog_no_macros)
             }
-            return "$macros · ${recipe.ingredients.size} ingredients"
+            return "$macros · " + str(R.string.catalog_ingredients_count, recipe.ingredients.size)
         }
 
         /**
@@ -332,8 +336,8 @@ class RecipeCatalog(val recipes: List<CatalogRecipe>) {
 
         /** What the Macros section says the figure is per. */
         fun macroBasis(recipe: CatalogRecipe, servings: Double): String =
-            if (recipe.needsServings) "Per serving at ${servingsLabel(servings)}."
-            else "Per serving, as published."
+            if (recipe.needsServings) str(R.string.catalog_per_serving_at, servingsLabel(servings))
+            else str(R.string.catalog_per_serving_published)
 
         /**
          * The line under the stepper. iOS's sentence where the macros are
@@ -342,9 +346,8 @@ class RecipeCatalog(val recipes: List<CatalogRecipe>) {
          */
         fun noYieldNote(recipe: CatalogRecipe): String =
             if (recipe.needsServings)
-                "This book states no yield, so the macros are for the whole dish. " +
-                    "Set how many it serves before sending it to anyone."
-            else "This book states no yield. Set how many it serves before sending it to anyone."
+                str(R.string.catalog_no_yield_macros)
+            else str(R.string.catalog_no_yield)
 
         /** The count a recipe opens at: its own yield, or the default for the coach to change. */
         fun openingServings(recipe: CatalogRecipe): Double = recipe.servings ?: DEFAULT_SERVINGS

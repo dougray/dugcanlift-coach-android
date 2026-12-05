@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -51,9 +55,9 @@ object RoadFoodDates {
         val published = documentText(publishedOn, locale, monthYearPattern)
         val checked = dayText(checkedOn, locale)
         return when {
-            published != null && checked != null -> "Published $published · checked $checked"
-            published != null -> "Published $published"
-            checked != null -> "Checked $checked"
+            published != null && checked != null -> str(R.string.road_published_checked, published, checked)
+            published != null -> str(R.string.road_published, published)
+            checked != null -> str(R.string.road_checked, checked)
             else -> null
         }
     }

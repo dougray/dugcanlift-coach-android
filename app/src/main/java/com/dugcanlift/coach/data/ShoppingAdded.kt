@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.ShoppingAisle
 import com.dugcanlift.kit.ShoppingAmountFormat
 import com.dugcanlift.kit.ShoppingListText
@@ -255,31 +259,31 @@ object CoachShopping {
         )
 
     /** The switch's words, and its `SharedPreferences` key in the `cook` file (on by default, per device, never in a backup). */
-    const val GROUP_BY_AISLE = "Group by aisle"
+    val GROUP_BY_AISLE: String get() = str(R.string.shopping_group_by_aisle)
     const val GROUP_BY_AISLE_KEY = "shoppingGroupByAisle"
 
     /** "Added 1 item to the list" / "Added 3 items to the list". The shared words. */
     fun addedMessage(count: Int): String =
-        if (count == 1) "Added 1 item to the list" else "Added $count items to the list"
+        plural(R.plurals.shopping_added_items, count)
 
     /** Under Clear ticks, in every build. */
-    const val CLEAR_TICKS_FOOTNOTE = "Ticked items you added are removed."
+    val CLEAR_TICKS_FOOTNOTE: String get() = str(R.string.shopping_ticked_items_you_added_are)
 
     /** The Add ingredients action's line when there is nobody to add for. */
-    const val NO_CLIENTS_LINE = "Add a client first."
+    val NO_CLIENTS_LINE: String get() = str(R.string.shopping_add_a_client_first)
 
     /** Under a selected tag chip (not All): every recipe shown, to one list. The spec's words. */
-    const val ADD_ALL = "Add all to the list"
+    val ADD_ALL: String get() = str(R.string.shopping_add_all_to_the_list)
 
     /** The line under a disabled Add all (and Add ingredients): nobody to add for. Null when there is someone. */
     fun noClientLine(clients: List<Client>): String? = if (clients.isEmpty()) NO_CLIENTS_LINE else null
 
     /** Beside a recipe in Add all that adds nothing. */
-    const val NO_INGREDIENTS = "No ingredients"
+    val NO_INGREDIENTS: String get() = str(R.string.shopping_no_ingredients)
 
     /** Add all's second line: "Thanksgiving · 5 recipes" / "Thanksgiving · 1 recipe". */
     fun addAllHeading(tag: String, count: Int): String =
-        "$tag \u00B7 $count ${if (count == 1) "recipe" else "recipes"}"
+        "$tag \u00B7 " + plural(R.plurals.recipes_count, count)
 
     /**
      * What Add all adds: the recipes shown, each at its stepper's servings, as one aggregate

@@ -159,4 +159,180 @@
     <string name="removal_confirm_also">", y las %1$s que preparaste para esta persona"</string>
     <string name="removal_confirm">Se quitarán de este dispositivo sus %1$s%2$s. Tus recetas y rutinas se quedan. Un archivo de copia de seguridad que guardaste antes todavía los tiene. Esto no se puede deshacer.</string>
 
+    <!-- Fechas de Road Food -->
+    <string name="road_published_checked">Publicado %1$s · revisado %2$s</string>
+    <string name="road_published">Publicado %1$s</string>
+    <string name="road_checked">Revisado %1$s</string>
+
+    <!-- Al aire libre -->
+    <string name="outdoor_run">Carrera</string>
+    <string name="outdoor_walk">Caminata</string>
+    <string name="outdoor_hike">Senderismo</string>
+    <string name="outdoor_activity">Actividad</string>
+    <plurals name="outdoor_activities">
+        <item quantity="one">%1$d actividad</item>
+        <item quantity="many">%1$d actividades</item>
+        <item quantity="other">%1$d actividades</item>
+    </plurals>
+    <string name="outdoor_farthest">Más lejos</string>
+    <string name="outdoor_longest">Más larga</string>
+    <string name="outdoor_fastest_pace">Ritmo más rápido</string>
+
+    <!-- Prescripciones y tipos de serie -->
+    <string name="prescription_no_sets">todavía no hay series</string>
+    <string name="set_kind_drop">descendente</string>
+    <string name="set_kind_rest_pause">descanso-pausa</string>
+    <string name="set_kind_drop_name">Descendente</string>
+    <string name="set_kind_rest_pause_name">Descanso-pausa</string>
+    <string name="set_kind_straight">Normal</string>
+    <string name="group_superset">Superserie %1$s</string>
+    <string name="group_circuit">Circuito %1$s</string>
+
+    <!-- Enviar una semana -->
+    <string name="this_week">Esta semana</string>
+    <plurals name="sessions_count">
+        <item quantity="one">%1$d sesión</item>
+        <item quantity="many">%1$d sesiones</item>
+        <item quantity="other">%1$d sesiones</item>
+    </plurals>
+    <string name="train_send_nothing_booked">Todavía no hay nada reservado para este cliente esta semana.</string>
+    <string name="plan_send_size">%1$s · unos %2$s KB de correo.</string>
+    <string name="plan_send_too_long">Es tan largo que algunas apps de correo lo van a cortar; envía menos días.</string>
+    <string name="train_send_message">Aquí está tu entrenamiento: %1$s.</string>
+    <string name="your_coach">Tu entrenador</string>
+
+    <!-- La semana impresa -->
+    <string name="removed_workout">Entrenamiento eliminado</string>
+    <string name="untitled">Sin título</string>
+    <string name="printout_plan">Plan</string>
+    <string name="printout_week_of">Semana del %1$s</string>
+    <string name="printout_from">de %1$s</string>
+    <string name="printout_nothing_booked">No hay nada reservado esta semana.</string>
+    <string name="printout_file_name">%1$s – semana del %2$s.pdf</string>
+
+    <!-- El plan de Cocina -->
+    <string name="cook_moved_line">%1$s se movió a %2$s, %3$s.</string>
+    <string name="cook_move_title">Mover %1$s</string>
+
+    <string name="fill_fill_this_week">Llenar esta semana</string>
+    <string name="fill_none_of_your_recipes_has">Ninguna de tus recetas tiene macros todavía.</string>
+    <string name="fill_meals_to_fill">Comidas por llenar</string>
+    <string name="fill_recipes">Recetas</string>
+    <string name="fill_suggest">Sugerir</string>
+    <string name="fill_already_planned">Ya planeado:</string>
+    <string name="fill_back">Atrás</string>
+    <string name="fill_cancel">Cancelar</string>
+    <string name="fill_rule_empty_meals">Solo se llenan las comidas vacías. Una receta se usa como máximo una vez al día y dos veces a la semana.</string>
+    <string name="fill_rule_tagged">Una receta con la etiqueta desayuno, almuerzo, cena o refrigerio se usa solo para esa comida.</string>
+    <string name="fill_no_goal">%1$s no ha enviado un objetivo, así que no hay nada a qué apuntar.</string>
+    <string name="fill_intro_picks">Elige entre tus recetas para acercarse al objetivo de %1$s cada día.</string>
+    <string name="fill_intro_nothing_planned">No se planea nada hasta que lo agregues.</string>
+    <plurals name="fill_add_meals">
+        <item quantity="one">Agregar %1$d comida al plan</item>
+        <item quantity="many">Agregar %1$d comidas al plan</item>
+        <item quantity="other">Agregar %1$d comidas al plan</item>
+    </plurals>
+    <string name="fill_servings_of">Porciones de %1$s</string>
+    <string name="fill_change_slot">Cambiar %1$s %2$s</string>
+    <string name="fill_remove_suggestion">Quitar %1$s de las sugerencias</string>
+
+    <string name="shopping_group_by_aisle">Agrupar por pasillo</string>
+    <string name="shopping_ticked_items_you_added_are">Se quitan los artículos marcados que agregaste.</string>
+    <string name="shopping_add_a_client_first">Primero agrega un cliente.</string>
+    <string name="shopping_add_all_to_the_list">Agregar todo a la lista</string>
+    <string name="shopping_no_ingredients">Sin ingredientes</string>
+    <plurals name="shopping_added_items">
+        <item quantity="one">Se agregó %1$d artículo a la lista</item>
+        <item quantity="many">Se agregaron %1$d artículos a la lista</item>
+        <item quantity="other">Se agregaron %1$d artículos a la lista</item>
+    </plurals>
+    <plurals name="recipes_count">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="many">%1$d recetas</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <plurals name="items_count">
+        <item quantity="one">%1$d artículo</item>
+        <item quantity="many">%1$d artículos</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
+    <plurals name="places_count">
+        <item quantity="one">%1$d lugar</item>
+        <item quantity="many">%1$d lugares</item>
+        <item quantity="other">%1$d lugares</item>
+    </plurals>
+    <string name="road_summary">%1$s en %2$s</string>
+    <string name="road_gas_station">Gasolinera</string>
+    <string name="catalog_kcal_per_serving">%1$d kcal por porción</string>
+    <string name="catalog_macros_whole_dish">Macros de todo el platillo</string>
+    <string name="catalog_no_macros">Sin macros</string>
+    <string name="catalog_ingredients_count">%1$d ingredientes</string>
+    <string name="catalog_per_serving_at">Por porción con %1$s.</string>
+    <string name="catalog_per_serving_published">Por porción, según lo publicado.</string>
+    <string name="catalog_no_yield_macros">Este libro no indica el rendimiento, así que los macros son de todo el platillo. Indica para cuántas porciones rinde antes de enviarla a alguien.</string>
+    <string name="catalog_no_yield">Este libro no indica el rendimiento. Indica para cuántas porciones rinde antes de enviarla a alguien.</string>
+    <string name="weight_unit_grams">Gramos</string>
+    <string name="weight_unit_ounces">Onzas</string>
+    <string name="dough_water_percent">Agua %</string>
+    <string name="dough_salt_percent">Sal %</string>
+    <string name="dough_oil_percent">Aceite de oliva %</string>
+    <string name="dough_sugar_percent">Azúcar %</string>
+    <string name="dough_yeast_percent">Levadura %</string>
+
+    <string name="recipe_link_that_recipe_link_could_not">No se pudo leer ese enlace de receta, así que no se agregó nada. Abre la página de la receta y toca Send to Coach otra vez.</string>
+    <string name="recipe_link_that_page_has_no_recipe">Esa página no tiene una receta que Coach pueda leer. Copia el texto de la receta y usa Pegar una receta.</string>
+
+    <string name="photo_import_from_a_photo">Importar desde una foto</string>
+    <string name="photo_reading_the_photo">Leyendo la foto…</string>
+    <string name="photo_couldn_t_read_any_text">No se pudo leer texto en esa foto. Prueba con una más clara o más cercana.</string>
+    <string name="photo_check_the_numbers_a_photo">Revisa los números. Una foto puede leerlos mal.</string>
+
+    <string name="bookmarklet_send_recipes_from_your_browser">Enviar recetas desde tu navegador</string>
+    <string name="bookmarklet_save_this_as_a_bookmark">Guarda esto como marcador una vez. En cualquier página de recetas, toca el marcador y la receta se abre aquí para que la revises. Coach nunca visita la página.</string>
+    <string name="bookmarklet_send_to_coach">Send to Coach</string>
+    <string name="bookmarklet_copy">Copiar</string>
+    <string name="bookmarklet_copied">Copiado</string>
+    <string name="bookmarklet_done">Listo</string>
+    <string name="bookmarklet_step_1">1. Toca Copiar.</string>
+    <string name="bookmarklet_step_2">2. Guarda cualquier página como marcador.</string>
+    <string name="bookmarklet_step_3">3. Edita el marcador. Ponle de nombre Send to Coach y pega encima de su dirección.</string>
+    <string name="bookmarklet_step_4">4. En una página de recetas, escribe Send to Coach en la barra de direcciones y toca el marcador.</string>
+
+    <!-- Copias de seguridad -->
+    <plurals name="backup_unreadable_clients">
+        <item quantity="one">No se pudo crear una copia de seguridad: %1$d archivo de cliente en este dispositivo no se puede leer, y una copia sin él lo perdería. No se escribió nada.</item>
+        <item quantity="many">No se pudo crear una copia de seguridad: %1$d archivos de clientes en este dispositivo no se pueden leer, y una copia sin ellos los perdería. No se escribió nada.</item>
+        <item quantity="other">No se pudo crear una copia de seguridad: %1$d archivos de clientes en este dispositivo no se pueden leer, y una copia sin ellos los perdería. No se escribió nada.</item>
+    </plurals>
+    <string name="backup_unreadable_routines">No se pudo crear una copia de seguridad: las rutinas y sesiones programadas de este dispositivo no se pueden leer, y una copia sin ellas las perdería. No se escribió nada.</string>
+    <string name="backup_unreadable_recipes">No se pudo crear una copia de seguridad: las recetas y planes de comidas de este dispositivo no se pueden leer, y una copia sin ellos los perdería. No se escribió nada.</string>
+    <string name="backup_cant_open_location">No se pudo abrir esa ubicación.</string>
+    <string name="backup_saved_without_picks">Copia de seguridad guardada. Los elegidos en ruta de este dispositivo no se pudieron leer, así que no están en ella; no se cambió nada, y una restauración nunca borra elegidos.</string>
+    <string name="backup_saved">Copia de seguridad guardada.</string>
+    <string name="backup_unreadable_saved_library">No se pudo crear una copia de seguridad: las recetas y rutinas guardadas de este dispositivo no se pueden leer, y una copia sin ellas las perdería. No se escribió nada.</string>
+    <string name="backup_failed">No se pudo crear una copia de seguridad: %1$s</string>
+    <string name="backup_cant_access_file">No se pudo acceder a ese archivo.</string>
+    <string name="backup_not_valid">Eso no parece un archivo de copia de seguridad válido.</string>
+    <string name="backup_restore_failed">No se pudo restaurar esa copia de seguridad: %1$s Tu lista de clientes no cambió.</string>
+    <plurals name="backup_restored_recipes_failed">
+        <item quantity="one">Se restauró %1$d cliente, pero no se pudieron guardar las recetas de esta copia: %2$s</item>
+        <item quantity="many">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas de esta copia: %2$s</item>
+        <item quantity="other">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas de esta copia: %2$s</item>
+    </plurals>
+    <plurals name="backup_restored_set_aside">
+        <item quantity="one">Se restauró %1$d cliente. Las recetas y rutinas que este dispositivo tenía guardadas no se pudieron leer y se apartaron, no se borraron.</item>
+        <item quantity="many">Se restauraron %1$d clientes. Las recetas y rutinas que este dispositivo tenía guardadas no se pudieron leer y se apartaron, no se borraron.</item>
+        <item quantity="other">Se restauraron %1$d clientes. Las recetas y rutinas que este dispositivo tenía guardadas no se pudieron leer y se apartaron, no se borraron.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">Se restauró %1$d cliente.</item>
+        <item quantity="many">Se restauraron %1$d clientes.</item>
+        <item quantity="other">Se restauraron %1$d clientes.</item>
+    </plurals>
+    <plurals name="backup_restored_library_failed">
+        <item quantity="one">Se restauró %1$d cliente, pero no se pudieron guardar las recetas y rutinas de esta copia: %2$s</item>
+        <item quantity="many">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas y rutinas de esta copia: %2$s</item>
+        <item quantity="other">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas y rutinas de esta copia: %2$s</item>
+    </plurals>
+
 </resources>

@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import kotlin.math.abs
 
 /**
@@ -25,7 +29,13 @@ object CookPlanWeek {
     /** Coach iOS's `CookPlanView.servingOptions`, so both apps offer the same menu. */
     val SERVING_OPTIONS: List<Double> = listOf(0.5, 1.0, 1.5, 2.0, 3.0, 4.0)
 
-    fun slotLabel(slot: String): String = slot.replaceFirstChar { it.uppercase() }
+    fun slotLabel(slot: String): String = when (slot) {
+        "breakfast" -> str(R.string.meal_breakfast)
+        "lunch" -> str(R.string.meal_lunch)
+        "dinner" -> str(R.string.meal_dinner)
+        "snack" -> str(R.string.meal_snack)
+        else -> slot.replaceFirstChar { it.uppercase() }
+    }
 
     /** The slot a stored meal belongs to; an unknown name reads as dinner, as the encoder does. */
     fun slotOf(meal: PlannedMeal): String = SLOTS[CookPlanEncoder.slot(meal.meal)]
@@ -79,15 +89,16 @@ object CookPlanWeek {
     }
 
     /** What TalkBack hears after a move: "Moved Turkey chili to Dec 8, dinner." -- the day as the plan labels it. */
-    fun movedLine(name: String, dayLabel: String, slot: String): String = "Moved $name to $dayLabel, ${slot.lowercase()}."
+    fun movedLine(name: String, dayLabel: String, slot: String): String =
+        str(R.string.cook_moved_line, name, dayLabel, slotLabel(slot).lowercase())
 
     /** The Move dialog's title. */
-    fun moveTitle(name: String): String = "Move $name"
+    fun moveTitle(name: String): String = str(R.string.cook_move_title, name)
 
     /** "1 serving", "1.5 servings". */
     fun servingsLabel(servings: Double): String {
         val number = if (abs(servings - Math.rint(servings)) < 1e-9) servings.toLong().toString()
         else servings.toString()
-        return "$number serving${if (servings == 1.0) "" else "s"}"
+        return plural(R.plurals.servings_count, if (servings == 1.0) 1 else 2, number)
     }
 }

@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 /**
  * How a set follows the one before it (PLAN-FORMAT "Set types"). Null is straight, everywhere:
  * absent is how straight is spelt, in storage, in a backup and on the wire.
@@ -9,11 +13,17 @@ package com.dugcanlift.coach.data
  * @property displayName the editor's control: "Drop", "Rest-pause".
  * @property bits flags bits 3-4: 1 drop, 2 rest-pause. 0 is straight; 3 is never written.
  */
-enum class SetKind(val wire: String, val label: String, val displayName: String, val bits: Int) {
+enum class SetKind(val wire: String, private val labelId: Int, private val displayNameId: Int, val bits: Int) {
     /** Done straight after the set before it, with no rest; normally lighter. */
-    DROP("drop", "drop", "Drop", 1),
+    DROP("drop", R.string.set_kind_drop, R.string.set_kind_drop_name, 1),
     /** Done after a short pause, about 15 seconds; normally the same weight. */
-    REST_PAUSE("restPause", "rest-pause", "Rest-pause", 2);
+    REST_PAUSE("restPause", R.string.set_kind_rest_pause, R.string.set_kind_rest_pause_name, 2);
+
+    /** "drop", after a set's numbers. Never stored: [wire] is what travels. */
+    val label: String get() = str(labelId)
+
+    /** "Drop", on the editor's control. */
+    val displayName: String get() = str(displayNameId)
 
     companion object {
         /**
@@ -194,7 +204,7 @@ object PrescriptionTypes {
             val n = (seen[g] ?: 0) + 1
             seen[g] = n
             val size = sizes[g] ?: 0
-            GroupLabel(group = (if (size >= 3) "Circuit " else "Superset ") + letter,
+            GroupLabel(group = str(if (size >= 3) R.string.group_circuit else R.string.group_superset, letter),
                 member = letter + n, first = n == 1, size = size)
         }
     }

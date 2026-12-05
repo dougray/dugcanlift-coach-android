@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.DayKey
 
 /**
@@ -22,7 +26,7 @@ data class PlanWeek(val startDayKey: String) {
     fun label(today: String = DayKey.today()): String {
         val all = days
         val first = all.firstOrNull() ?: return startDayKey
-        if (all.contains(today)) return "This week"
+        if (all.contains(today)) return str(R.string.this_week)
         return "$first – ${all.last()}"
     }
 
@@ -77,7 +81,7 @@ data class TrainPlanSend(
 
     /** What is in this link, in words -- Coach web's `planContents`, training half. */
     val contents: String
-        get() = "${sessions.size} session${if (sessions.size == 1) "" else "s"}"
+        get() = plural(R.plurals.sessions_count, sessions.size)
 
     /**
      * The line under the button: what is in the link and roughly how much email
@@ -85,11 +89,11 @@ data class TrainPlanSend(
      */
     val note: String
         get() {
-            if (!isSendable) return "Nothing booked for this client this week yet."
+            if (!isSendable) return str(R.string.train_send_nothing_booked)
             val kb = link.length / 1024.0
-            return "$contents · about ${"%.1f".format(kb)} KB of email." +
+            return str(R.string.plan_send_size, contents, "%.1f".format(kb)) +
                 if (link.length > PlanEnvelope.RISKY_LINK_LENGTH)
-                    " That is long enough that some mail apps will break it — send fewer days."
+                    " " + str(R.string.plan_send_too_long)
                 else ""
         }
 
@@ -99,7 +103,7 @@ data class TrainPlanSend(
      * drops the training silently, and the covering message is what makes that
      * a visible mismatch rather than a puzzle.
      */
-    val message: String get() = "Here's your training — $contents.\n\n$link"
+    val message: String get() = str(R.string.train_send_message, contents) + "\n\n$link"
 
     /**
      * The row to file when the coach actually sends this, or null when there is nothing to send.
@@ -164,6 +168,6 @@ data class TrainPlanSend(
          * Coach iOS's `PlanLinkEncoder.coachName` applies, and the same default
          * this app's Cook Send already uses.
          */
-        fun coachName(stored: String?): String = stored?.takeIf { it.isNotBlank() } ?: "Your coach"
+        fun coachName(stored: String?): String = stored?.takeIf { it.isNotBlank() } ?: str(R.string.your_coach)
     }
 }
