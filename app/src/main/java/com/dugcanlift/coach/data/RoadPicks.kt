@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -90,7 +94,7 @@ object RoadPicks {
     }
 
     const val SNACKS_PLACE_ID = "snacks"
-    const val SNACKS_PLACE_NAME = "Gas station"
+    val SNACKS_PLACE_NAME: String get() = str(R.string.road_gas_station)
 
     /** The same, keyed by id, for a lookup that runs per row. */
     fun index(data: RoadFoodData?): Map<String, Entry> = catalogue(data).associateBy { it.id }
@@ -137,8 +141,8 @@ object RoadPicks {
         val found = normalise(ids).mapNotNull { have[it] }
         if (found.isEmpty()) return ""
         val places = found.map { it.placeId }.distinct().size
-        return "${found.size} ${if (found.size == 1) "item" else "items"} at " +
-            "$places ${if (places == 1) "place" else "places"}"
+        return str(R.string.road_summary, plural(R.plurals.items_count, found.size),
+            plural(R.plurals.places_count, places))
     }
 }
 

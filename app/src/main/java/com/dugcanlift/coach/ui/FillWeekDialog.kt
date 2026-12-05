@@ -1,5 +1,8 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,7 +146,7 @@ internal fun FillWeekDialog(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.horizontalScroll(rememberScrollState())
                             ) {
-                                FilterChip(selected = chip == null, onClick = { chip = null }, label = { Text("All") })
+                                FilterChip(selected = chip == null, onClick = { chip = null }, label = { Text(stringResource(R.string.fill_all)) })
                                 tagChips.forEach { tag ->
                                     FilterChip(selected = chip == tag, onClick = { chip = if (chip == tag) null else tag }, label = { Text(tag) })
                                 }
@@ -228,11 +231,11 @@ private fun ReviewDay(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 here.forEach { meal ->
-                    val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: "Deleted recipe" }
+                    val name = meal.recipeName.ifBlank { recipesById[meal.recipeId]?.name ?: stringResource(R.string.deleted_recipe) }
                     Text("${FillWeekReview.ALREADY_PLANNED} $name", style = MaterialTheme.typography.bodyMedium)
                 }
                 picked.forEach { s ->
-                    val name = recipesById[s.recipeId]?.name?.ifBlank { "Untitled" } ?: "Deleted recipe"
+                    val name = recipesById[s.recipeId]?.name?.ifBlank { stringResource(R.string.untitled) } ?: stringResource(R.string.deleted_recipe)
                     Text(name, style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SuggestionServingsMenu(s.servings, name) { onSuggestions(FillWeekReview.withServings(suggestions, s.key, it)) }
@@ -241,14 +244,14 @@ private fun ReviewDay(
                         AddMealMenu(
                             recipes = recipes,
                             description = FillWeekReview.changeName(dayLabel, slot),
-                            label = "Change",
+                            label = stringResource(R.string.change),
                             onBook = { onSuggestions(FillWeekReview.withRecipe(suggestions, s.key, it.id)) }
                         )
                         TextButton(
                             onClick = { onSuggestions(FillWeekReview.without(suggestions, s.key)) },
                             modifier = Modifier.semantics { contentDescription = FillWeekReview.removeName(name) },
                             colors = dclTextButtonColors()
-                        ) { Text("Remove") }
+                        ) { Text(stringResource(R.string.fill_remove)) }
                     }
                 }
             }

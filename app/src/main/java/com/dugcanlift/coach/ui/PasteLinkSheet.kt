@@ -1,5 +1,8 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,12 +38,12 @@ fun PasteLinkSheet(onSubmit: (String) -> Unit, onDismissRequest: () -> Unit = {}
 
     ModalBottomSheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.padding(24.dp).fillMaxWidth()) {
-            Text("Import Log", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.paste_import_log), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
-                label = { Text("Paste the link a client sent you") },
+                label = { Text(stringResource(R.string.paste_paste_the_link_a_client)) },
                 singleLine = false,
                 modifier = Modifier.fillMaxWidth(),
                 colors = dclTextFieldColors()
@@ -51,7 +54,7 @@ fun PasteLinkSheet(onSubmit: (String) -> Unit, onDismissRequest: () -> Unit = {}
                 enabled = text.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Import")
+                Text(stringResource(R.string.paste_import))
             }
             Spacer(modifier = Modifier.height(8.dp))
         }

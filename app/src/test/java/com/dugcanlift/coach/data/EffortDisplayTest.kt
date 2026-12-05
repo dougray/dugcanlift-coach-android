@@ -117,7 +117,9 @@ class EffortDisplayTest {
 
     @Test fun `Connect says what RIR is, in Coach web's words`() {
         val connect = File(NoAppConnection.mainSources(), "java/com/dugcanlift/coach/ui/ConnectScreen.kt").readText()
-        assertTrue(connect.contains("\"Show effort as RIR\""))
+        assertTrue(connect.contains("R.string.connect_show_effort_as_rir"))
+        assertTrue(File(NoAppConnection.mainSources(), "res/values/strings.xml").readText()
+            .contains(">Show effort as RIR<"))
         assertTrue(connect.contains("EffortStore.FOOTER"))
         assertEquals(
             "RIR is reps in reserve: how many more they could have done. Coach shows it as 10 − RPE " +

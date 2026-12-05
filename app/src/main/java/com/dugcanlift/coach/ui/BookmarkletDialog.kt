@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Column
@@ -38,19 +42,19 @@ import com.dugcanlift.coach.ui.theme.dclTextButtonColors
  * Safari line are not Android's. Change them in every build or in none.
  */
 internal object BookmarkletText {
-    const val OFFER = "Send recipes from your browser"
-    const val INTRO = "Save this as a bookmark once. On any recipe page, tap the bookmark and the " +
-        "recipe opens here for you to check. Coach never visits the page."
-    const val LINK_LABEL = "Send to Coach"
-    const val COPY = "Copy"
-    const val COPIED = "Copied"
-    val STEPS = listOf(
-        "1. Tap Copy.",
-        "2. Bookmark any page.",
-        "3. Edit the bookmark. Name it Send to Coach, and paste over its address.",
-        "4. On a recipe page, type Send to Coach in the address bar and tap the bookmark."
-    )
-    const val DONE = "Done"
+    val OFFER: String get() = str(R.string.bookmarklet_send_recipes_from_your_browser)
+    val INTRO: String get() = str(R.string.bookmarklet_save_this_as_a_bookmark)
+    val LINK_LABEL: String get() = str(R.string.bookmarklet_send_to_coach)
+    val COPY: String get() = str(R.string.bookmarklet_copy)
+    val COPIED: String get() = str(R.string.bookmarklet_copied)
+    val STEPS: List<String>
+        get() = listOf(
+            str(R.string.bookmarklet_step_1),
+            str(R.string.bookmarklet_step_2),
+            str(R.string.bookmarklet_step_3),
+            str(R.string.bookmarklet_step_4)
+        )
+    val DONE: String get() = str(R.string.bookmarklet_done)
 }
 
 /**

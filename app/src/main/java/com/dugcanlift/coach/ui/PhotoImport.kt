@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 /**
  * "Import from a photo" in the recipe editor, as a value with no Android in it (this repo has no
  * Compose harness): up to four pictures from the system Photo Picker, read on the device by the
@@ -44,9 +48,9 @@ data class PhotoImport(val phase: Phase = Phase.Idle) {
     val canPick: Boolean get() = phase != Phase.Reading
 
     companion object {
-        const val ACTION = "Import from a photo"
-        const val READING = "Reading the photo…"
-        const val NOTHING_READ = "Couldn't read any text in that photo. Try a clearer or closer one."
-        const val CHECK_NUMBERS = "Check the numbers. A photo can misread them."
+        val ACTION: String get() = str(R.string.photo_import_from_a_photo)
+        val READING: String get() = str(R.string.photo_reading_the_photo)
+        val NOTHING_READ: String get() = str(R.string.photo_couldn_t_read_any_text)
+        val CHECK_NUMBERS: String get() = str(R.string.photo_check_the_numbers_a_photo)
     }
 }

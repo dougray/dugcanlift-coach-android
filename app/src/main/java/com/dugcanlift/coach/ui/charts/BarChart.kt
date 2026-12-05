@@ -1,5 +1,8 @@
 package com.dugcanlift.coach.ui.charts
 
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,14 +35,14 @@ fun BarChart(
     description: String? = null
 ) {
     val dateLabel = rememberDayLabeler(values.map { it.first })
-    val spokenDescription = description ?: chartSummary("Chart", values, dateLabel = dateLabel)
+    val spokenDescription = description ?: chartSummary(stringResource(R.string.chart_default_title), values, dateLabel = dateLabel)
     val gridColor = MaterialTheme.colorScheme.outline
     val maxValue = values.maxOfOrNull { it.second } ?: 0.0
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (values.isEmpty() || maxValue <= 0.0) {
             Text(
-                text = "Not enough logged yet to chart.",
+                text = stringResource(R.string.chart_not_enough),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

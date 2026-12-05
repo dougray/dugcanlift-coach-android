@@ -1,6 +1,9 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.R
 import com.dugcanlift.coach.data.ExerciseSet
+import com.dugcanlift.coach.data.ImbalanceTrend
+import com.dugcanlift.coach.str
 import com.dugcanlift.coach.data.LiftProgression
 import com.dugcanlift.coach.data.SetSide
 import com.dugcanlift.coach.data.SideBalance
@@ -78,7 +81,7 @@ fun liftDisplayName(key: String): String {
  * sets, which is what an unmarked set has always meant. Only ever shown on a lift that has a limb
  * to distinguish; a two-sided lift's single line needs no name at all.
  */
-fun sideSeriesLabel(side: SetSide?): String = side?.label ?: "Both"
+fun sideSeriesLabel(side: SetSide?): String = side?.label ?: str(R.string.side_both)
 
 /**
  * The two lines a per-limb lift's chart carries under it: a short [headline] for the figure and a
@@ -126,15 +129,20 @@ fun imbalanceLines(progression: LiftProgression): ImbalanceLines? {
         val (left, right) = SideBalance.sessionCounts(progression.sessions)
         return ImbalanceLines(
             headline = "—",
-            detail = "Needs ${SideBalance.MIN_SESSIONS} sessions a side · $left left, $right right so far"
+            detail = str(R.string.imbalance_needs_sessions, SideBalance.MIN_SESSIONS, left, right)
         )
     }
-    val trend = imbalance.trend.wire?.let { " · gap $it" }.orEmpty()
+    val trend = when (imbalance.trend) {
+        ImbalanceTrend.WIDENING -> str(R.string.imbalance_gap_widening)
+        ImbalanceTrend.CLOSING -> str(R.string.imbalance_gap_closing)
+        ImbalanceTrend.STEADY -> str(R.string.imbalance_gap_steady)
+        ImbalanceTrend.UNKNOWN -> null
+    }?.let { " · $it" }.orEmpty()
     return ImbalanceLines(
         headline = imbalance.stronger
-            ?.let { "${it.label} ahead by ${imbalancePercentText(imbalance.fraction)}%" }
-            ?: "Sides level",
-        detail = "Mean estimated 1RM of the last ${SideBalance.MIN_SESSIONS} sessions each$trend"
+            ?.let { str(R.string.imbalance_ahead_by, it.label, imbalancePercentText(imbalance.fraction)) }
+            ?: str(R.string.imbalance_sides_level),
+        detail = str(R.string.imbalance_mean, SideBalance.MIN_SESSIONS) + trend
     )
 }
 
@@ -171,7 +179,7 @@ fun formatSetLine(set: ExerciseSet, unit: String, effort: EffortScale = EffortSc
 
     val base: String? = when {
         reps != null && weight != null -> "${formatWeight(weight, unit)} × $reps"
-        reps != null -> "$reps reps"
+        reps != null -> str(R.string.reps_short, reps)
         duration != null -> formatDuration(duration)
         weight != null -> formatWeight(weight, unit)
         else -> null

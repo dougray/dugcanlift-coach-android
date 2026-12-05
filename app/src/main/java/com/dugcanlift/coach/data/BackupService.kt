@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -56,24 +60,21 @@ class BackupService(
             val roster = repo.load()
             if (roster.unreadableFiles.isNotEmpty()) {
                 return@withContext BackupOutcome(
-                    "Couldn't create a backup: ${roster.unreadableFiles.size} client file(s) on this " +
-                        "device can't be read, and a backup without them would lose them. Nothing was written.",
+                    plural(R.plurals.backup_unreadable_clients, roster.unreadableFiles.size),
                     true
                 )
             }
             val trainLibrary = train.load()
             if (trainLibrary.isUnreadable) {
                 return@withContext BackupOutcome(
-                    "Couldn't create a backup: this device's routines and scheduled sessions " +
-                        "can't be read, and a backup without them would lose them. Nothing was written.",
+                    str(R.string.backup_unreadable_routines),
                     true
                 )
             }
             val library = cook.load()
             if (library.isUnreadable) {
                 return@withContext BackupOutcome(
-                    "Couldn't create a backup: this device's recipes and meal plans can't be read, " +
-                        "and a backup without them would lose them. Nothing was written.",
+                    str(R.string.backup_unreadable_recipes),
                     true
                 )
             }
@@ -103,25 +104,23 @@ class BackupService(
                 library.shopping.items,
                 library.shopping.notes
             )
-            val stream = openOutput() ?: throw IllegalStateException("Couldn't open that location.")
+            val stream = openOutput() ?: throw IllegalStateException(str(R.string.backup_cant_open_location))
             stream.use { it.write(json.toByteArray()) }
             if (storedPicks.isUnreadable) {
                 BackupOutcome(
-                    "Backup saved. This device's road picks couldn't be read, so they aren't in " +
-                        "it; nothing was changed, and a restore never deletes picks.",
+                    str(R.string.backup_saved_without_picks),
                     false
                 )
             } else {
-                BackupOutcome("Backup saved.", false)
+                BackupOutcome(str(R.string.backup_saved), false)
             }
         } catch (e: PreservedLibraryUnreadableException) {
             BackupOutcome(
-                "Couldn't create a backup: this device's saved recipes and routines can't be read, " +
-                    "and a backup without them would lose them. Nothing was written.",
+                str(R.string.backup_unreadable_saved_library),
                 true
             )
         } catch (e: Exception) {
-            BackupOutcome("Couldn't create a backup: ${e.message}", true)
+            BackupOutcome(str(R.string.backup_failed, e.message.toString()), true)
         }
     }
 
@@ -136,10 +135,10 @@ class BackupService(
     suspend fun restore(openInput: () -> InputStream?): BackupOutcome = withContext(io) {
         val decoded = try {
             val json = openInput()?.bufferedReader()?.readText()
-                ?: throw IllegalStateException("Couldn't access that file.")
+                ?: throw IllegalStateException(str(R.string.backup_cant_access_file))
             BackupCodec.restore(json)
         } catch (e: Exception) {
-            return@withContext BackupOutcome("That doesn't look like a valid backup file.", true)
+            return@withContext BackupOutcome(str(R.string.backup_not_valid), true)
         }
 
         try {
@@ -147,7 +146,7 @@ class BackupService(
         } catch (e: Exception) {
             // replaceAll is transactional: the previous roster is still exactly as it was.
             return@withContext BackupOutcome(
-                "Couldn't restore that backup: ${e.message} Your existing roster is unchanged.",
+                str(R.string.backup_restore_failed, e.message.toString()),
                 true
             )
         }
@@ -177,8 +176,8 @@ class BackupService(
             }
         } catch (e: Exception) {
             return@withContext BackupOutcome(
-                "Restored ${decoded.clients.size} clients, but couldn't save this backup's recipes: " +
-                    "${e.message}",
+                plural(R.plurals.backup_restored_recipes_failed, decoded.clients.size,
+                    decoded.clients.size, e.message.toString()),
                 true
             )
         }
@@ -187,17 +186,16 @@ class BackupService(
             val update = PreservedLibraryStore.update(libraryFile, decoded.preservedLibrary)
             if (update.quarantinedCorruptCache) {
                 BackupOutcome(
-                    "Restored ${decoded.clients.size} clients. This device's previously saved recipes " +
-                        "and routines couldn't be read and were set aside, not deleted.",
+                    plural(R.plurals.backup_restored_set_aside, decoded.clients.size),
                     false
                 )
             } else {
-                BackupOutcome("Restored ${decoded.clients.size} clients.", false)
+                BackupOutcome(plural(R.plurals.backup_restored, decoded.clients.size), false)
             }
         } catch (e: Exception) {
             BackupOutcome(
-                "Restored ${decoded.clients.size} clients, but couldn't save this backup's recipes " +
-                    "and routines: ${e.message}",
+                plural(R.plurals.backup_restored_library_failed, decoded.clients.size,
+                    decoded.clients.size, e.message.toString()),
                 true
             )
         }

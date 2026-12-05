@@ -1,5 +1,11 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -96,18 +102,18 @@ internal fun DoughSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Save as recipe") }
+                Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.dough_save_as_recipe)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = { onShare(DoughFormula.text(input, unit)) },
-                        modifier = Modifier.semantics { contentDescription = "Share this dough" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.dough_share_this) },
                         colors = dclOutlinedButtonColors()
-                    ) { Text("Share") }
+                    ) { Text(stringResource(R.string.dough_share)) }
                     OutlinedButton(
                         onClick = { onPrint(DoughFormula.recipeTitle(input, unit), DoughFormula.text(input, unit)) },
-                        modifier = Modifier.semantics { contentDescription = "Print this dough" },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.dough_print_this) },
                         colors = dclOutlinedButtonColors()
-                    ) { Text("Print") }
+                    ) { Text(stringResource(R.string.dough_print)) }
                 }
             }
         }
@@ -143,7 +149,7 @@ private fun DoughInputs(
     var editingPercents by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier) {
-        Label("Style")
+        Label(stringResource(R.string.dough_style))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DoughStyles.all.forEach { style ->
                 FilterChip(
@@ -155,12 +161,12 @@ private fun DoughInputs(
         }
 
         Spacer(Modifier.height(8.dp))
-        Label("Pieces")
+        Label(stringResource(R.string.dough_pieces))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
                 onClick = { onForm(form.withPieces(form.pieces - 1)) },
                 enabled = form.pieces > DoughForm.MIN_PIECES,
-                modifier = Modifier.semantics { contentDescription = "One piece fewer" },
+                modifier = Modifier.semantics { contentDescription = str(R.string.dough_one_piece_fewer) },
                 colors = dclOutlinedButtonColors()
             ) { Text("−") }
             Text(
@@ -169,12 +175,12 @@ private fun DoughInputs(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .width(56.dp)
-                    .semantics { contentDescription = "${form.pieces} ${if (form.pieces == 1) "piece" else "pieces"}" }
+                    .semantics { contentDescription = plural(R.plurals.dough_pieces_count, form.pieces) }
             )
             OutlinedButton(
                 onClick = { onForm(form.withPieces(form.pieces + 1)) },
                 enabled = form.pieces < DoughForm.MAX_PIECES,
-                modifier = Modifier.semantics { contentDescription = "One piece more" },
+                modifier = Modifier.semantics { contentDescription = str(R.string.dough_one_piece_more) },
                 colors = dclOutlinedButtonColors()
             ) { Text("+") }
         }
@@ -183,19 +189,19 @@ private fun DoughInputs(
         // weight to its suggestion, and typing a weight unpicks it.
         if (form.style.isPizza) {
             Spacer(Modifier.height(8.dp))
-            Label("Diameter")
+            Label(stringResource(R.string.dough_diameter))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DoughStyles.diameters.forEach { inches ->
                     FilterChip(
                         selected = form.diameter == inches,
                         onClick = { onForm(form.withDiameter(inches, unit)) },
-                        label = { Text("$inches in") },
-                        modifier = Modifier.semantics { contentDescription = "$inches inches" }
+                        label = { Text(stringResource(R.string.dough_inches_short, inches)) },
+                        modifier = Modifier.semantics { contentDescription = str(R.string.dough_inches, inches) }
                     )
                 }
             }
             Text(
-                "A size sets a suggested piece weight. You can change it.",
+                stringResource(R.string.dough_size_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -203,7 +209,7 @@ private fun DoughInputs(
 
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Label("Piece weight", Modifier.weight(1f))
+            Label(stringResource(R.string.dough_piece_weight), Modifier.weight(1f))
             RecipeWeightUnit.entries.forEach { option ->
                 TextButton(
                     onClick = {
@@ -213,7 +219,7 @@ private fun DoughInputs(
                         onWeightUnit(option)
                     },
                     modifier = Modifier.semantics {
-                        stateDescription = if (option == weightUnit) "Selected" else "Not selected"
+                        stateDescription = if (option == weightUnit) str(R.string.selected) else str(R.string.not_selected)
                     },
                     colors = dclTextButtonColors()
                 ) { Text(if (option == weightUnit) "✓ ${option.label}" else option.label) }
@@ -222,7 +228,7 @@ private fun DoughInputs(
         OutlinedTextField(
             value = form.weightText,
             onValueChange = { onForm(form.typingWeight(it, unit)) },
-            label = { Text("Piece weight (${weightUnit.abbreviation})") },
+            label = { Text(stringResource(R.string.dough_piece_weight_unit, weightUnit.abbreviation)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
@@ -230,7 +236,7 @@ private fun DoughInputs(
         )
 
         Spacer(Modifier.height(8.dp))
-        Label("Yeast")
+        Label(stringResource(R.string.dough_yeast))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DoughYeastType.entries.forEach { type ->
                 FilterChip(
@@ -242,7 +248,7 @@ private fun DoughInputs(
         }
 
         Spacer(Modifier.height(8.dp))
-        Label("Fermentation")
+        Label(stringResource(R.string.dough_fermentation))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DoughFermentation.entries.forEach { ferment ->
                 FilterChip(
@@ -257,13 +263,13 @@ private fun DoughInputs(
         TextButton(
             onClick = { editingPercents = !editingPercents },
             modifier = Modifier.semantics {
-                stateDescription = if (editingPercents) "Expanded" else "Collapsed"
+                stateDescription = if (editingPercents) str(R.string.expanded) else str(R.string.collapsed)
             },
             colors = dclTextButtonColors()
-        ) { Text((if (editingPercents) "▾ " else "▸ ") + "Edit percentages") }
+        ) { Text((if (editingPercents) "▾ " else "▸ ") + stringResource(R.string.dough_edit_percentages)) }
         if (editingPercents) {
             Text(
-                "Each is a share of the flour's weight, which is 100%. A blank field counts as 0.",
+                stringResource(R.string.dough_percent_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -287,7 +293,7 @@ private fun DoughInputs(
                 Spacer(Modifier.height(4.dp))
             }
             TextButton(onClick = { onForm(form.withStylePercents()) }, colors = dclTextButtonColors()) {
-                Text("Use the style's percentages")
+                Text(stringResource(R.string.dough_use_the_style_s_percentages))
             }
         }
     }
@@ -298,10 +304,10 @@ private fun DoughInputs(
 private fun DoughTable(input: com.dugcanlift.kit.DoughInput, unit: DoughUnit) {
     val head = MaterialTheme.typography.labelMedium
     Row(Modifier.fillMaxWidth()) {
-        Text("Ingredient", style = head, modifier = Modifier.weight(1f))
-        Text(if (unit == DoughUnit.OUNCES) "Ounces" else "Grams", style = head,
+        Text(stringResource(R.string.dough_ingredient), style = head, modifier = Modifier.weight(1f))
+        Text(if (unit == DoughUnit.OUNCES) stringResource(R.string.weight_unit_ounces) else stringResource(R.string.weight_unit_grams), style = head,
              textAlign = TextAlign.End, modifier = Modifier.width(88.dp))
-        Text("Baker's %", style = head, textAlign = TextAlign.End, modifier = Modifier.width(80.dp))
+        Text(stringResource(R.string.dough_baker_s), style = head, textAlign = TextAlign.End, modifier = Modifier.width(80.dp))
     }
     HorizontalDivider(Modifier.padding(vertical = 4.dp))
     DoughFormula.rows(input).forEach { row ->

@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.Effort
 import com.dugcanlift.kit.EffortScale
 import com.dugcanlift.kit.trimZeros
@@ -121,7 +125,7 @@ object PrescriptionSides {
         val reps = set.targetReps
         when {
             kg != null && reps != null -> bits += "${kilos(kg)} × $reps"
-            reps != null -> bits += "$reps reps"
+            reps != null -> bits += str(R.string.reps_short, reps)
             kg != null -> bits += "${kilos(kg)} kg"
         }
         set.targetDistanceMeters?.let { bits += "${whole(it)} m" }
@@ -130,7 +134,7 @@ object PrescriptionSides {
             bits += if (minutes > 0) "$minutes:${(sec % 60).toString().padStart(2, '0')}" else "${sec}s"
         }
         set.targetRpe?.let { bits += Effort.inline(it, effort) }
-        return bits.joinToString(" · ").ifEmpty { "as written" }
+        return bits.joinToString(" · ").ifEmpty { str(R.string.plan_log_as_written) }
     }
 
     /** " drop", " rest-pause", or nothing for a straight set (PLAN-FORMAT "Set types"). */
@@ -161,7 +165,7 @@ object PrescriptionSides {
      */
     fun summary(exercise: RoutineExercise, effort: EffortScale = EffortScale.RPE): String {
         val sets = exercise.sets
-        if (sets.isEmpty()) return "no sets yet"
+        if (sets.isEmpty()) return str(R.string.prescription_no_sets)
         val plain = sets.filter { it.side == null }
         if (!exercise.eachSide || plain.isEmpty()) return listText(sets) { setText(it, effort) }
 
@@ -183,6 +187,6 @@ object PrescriptionSides {
             if (g.text + g.kind == sameText) " + ${g.count} ${g.side.short}"
             else " + " + (if (g.count > 1) "${g.count} × " else "") + "${g.text} ${g.side.short}${g.kind}"
         }
-        return "$plainText each side$extras"
+        return "$plainText " + str(R.string.each_side) + extras
     }
 }

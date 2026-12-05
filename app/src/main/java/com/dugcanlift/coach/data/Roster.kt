@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import com.dugcanlift.kit.DayKey
 
 /** One roster row: a client plus the days since they last logged and the label rendered under their name. */
@@ -24,10 +28,10 @@ object Roster {
 
     /** "Nothing logged yet" / "Logged today" / "Logged yesterday" / "Logged N days ago". */
     fun label(daysSinceLastLogged: Int?): String = when {
-        daysSinceLastLogged == null -> "Nothing logged yet"
-        daysSinceLastLogged <= 0 -> "Logged today"
-        daysSinceLastLogged == 1 -> "Logged yesterday"
-        else -> "Logged $daysSinceLastLogged days ago"
+        daysSinceLastLogged == null -> str(R.string.roster_nothing_logged_yet)
+        daysSinceLastLogged <= 0 -> str(R.string.roster_logged_today)
+        daysSinceLastLogged == 1 -> str(R.string.roster_logged_yesterday)
+        else -> plural(R.plurals.roster_logged_days_ago, daysSinceLastLogged)
     }
 
     fun buildViewState(clients: List<Client>, today: String = DayKey.today()): RosterViewState {

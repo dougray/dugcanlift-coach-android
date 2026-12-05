@@ -1,0 +1,761 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-pass Spanish, needs review by Coach's testers (2026-12-05).
+     Not reviewed: every entry below is a first pass until a tester's correction or OK lands.
+     Terms and the sentences that must read the same in every build come from the LIFT
+     superproject's docs/superpowers/specs/2026-12-05-languages-glossary-es.md. -->
+<resources>
+    <!-- Palabras compartidas -->
+    <string name="meal_breakfast">Desayuno</string>
+    <string name="meal_lunch">Almuerzo</string>
+    <string name="meal_dinner">Cena</string>
+    <string name="meal_snack">Refrigerio</string>
+    <string name="side_left">Izquierda</string>
+    <string name="side_right">Derecha</string>
+    <string name="side_short_left">I</string>
+    <string name="side_short_right">D</string>
+    <string name="side_both">Ambos</string>
+    <string name="side_word_left">izquierda</string>
+    <string name="side_word_right">derecha</string>
+    <string name="each_side">por lado</string>
+    <string name="reps_short">%1$d reps</string>
+    <plurals name="servings_count">
+        <item quantity="one">%1$s porción</item>
+        <item quantity="many">%1$s porciones</item>
+        <item quantity="other">%1$s porciones</item>
+    </plurals>
+    <plurals name="sets_count">
+        <item quantity="one">%1$d serie</item>
+        <item quantity="many">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+
+    <!-- Reservado: lo que enviaste junto a lo que registraron (PlanLog) -->
+    <string name="plan_log_spoken_day">%1$s %2$d de %3$s</string>
+    <string name="plan_log_spoken_day_month">%1$d de %2$s</string>
+    <string name="plan_log_spoken_range_same_month">del %1$d al %2$d de %3$s</string>
+    <string name="plan_log_spoken_range">del %1$d de %2$s al %3$d de %4$s</string>
+    <string name="plan_log_exercise_fallback">Ejercicio</string>
+    <string name="plan_log_session_fallback">Sesión</string>
+    <string name="plan_log_recipe_fallback">Receta</string>
+    <string name="plan_log_spoken_weight_by_reps">%1$s por %2$d</string>
+    <string name="plan_log_as_written">tal como está escrito</string>
+    <string name="plan_log_no_equipment">sin equipo</string>
+    <string name="plan_log_both_count">%1$d ambos</string>
+    <string name="plan_log_spoken_side_counts">izquierda %1$d de %2$d, derecha %3$d de %4$d</string>
+    <string name="plan_log_substitution">Pedido %1$s · registrado %2$s</string>
+    <plurals name="plan_log_count_line">
+        <item quantity="one">Pedida %1$d serie · registradas %2$d</item>
+        <item quantity="many">Pedidas %1$d series · registradas %2$d</item>
+        <item quantity="other">Pedidas %1$d series · registradas %2$d</item>
+    </plurals>
+    <string name="plan_log_asked">Pedido</string>
+    <string name="plan_log_logged_row">Registrado</string>
+    <string name="plan_log_logged">registrado</string>
+    <string name="plan_log_not_logged">sin registrar</string>
+    <string name="plan_log_outside">fuera del registro que enviaron</string>
+    <string name="plan_log_not_booked">sin reservar</string>
+    <string name="plan_log_footer">Esto es lo que compartiste. Si llegó, y si lo abrieron, solo ellos lo saben.</string>
+    <string name="plan_log_meal_note">Una fila de comida dice lo que el registro tiene en esa comida. Si fue este plato, solo ellos lo saben.</string>
+    <string name="plan_log_food_totals_only">Comida registrada ese día, sin detallar</string>
+    <string name="plan_log_no_food">No se registró comida ese día</string>
+    <plurals name="plan_log_foods_logged">
+        <item quantity="one">%1$d alimento registrado ese día</item>
+        <item quantity="many">%1$d alimentos registrados ese día</item>
+        <item quantity="other">%1$d alimentos registrados ese día</item>
+    </plurals>
+    <string name="plan_log_not_tied_to_meal">%1$d sin asignar a una comida</string>
+    <string name="plan_log_nothing_logged_at">Nada registrado en %1$s</string>
+    <string name="plan_log_logged_at">Registrado en: %1$s</string>
+    <plurals name="plan_log_booked_days">
+        <item quantity="one">Reservado %1$d día, %2$s</item>
+        <item quantity="many">Reservados %1$d días, %2$s</item>
+        <item quantity="other">Reservados %1$d días, %2$s</item>
+    </plurals>
+    <plurals name="plan_log_meals_booked">
+        <item quantity="one">%1$d comida reservada</item>
+        <item quantity="many">%1$d comidas reservadas</item>
+        <item quantity="other">%1$d comidas reservadas</item>
+    </plurals>
+    <string name="plan_log_no_log_covering">ningún registro los cubre</string>
+    <string name="plan_log_logged_count">registrados %1$d</string>
+    <plurals name="plan_log_training_days">
+        <item quantity="one">%1$d día de entrenamiento, %2$d registrados</item>
+        <item quantity="many">%1$d días de entrenamiento, %2$d registrados</item>
+        <item quantity="other">%1$d días de entrenamiento, %2$d registrados</item>
+    </plurals>
+    <string name="plan_log_outside_count">%1$d fuera del registro que enviaron</string>
+    <plurals name="plan_log_other_days">
+        <item quantity="one">%1$d otro día registrado</item>
+        <item quantity="many">%1$d otros días registrados</item>
+        <item quantity="other">%1$d otros días registrados</item>
+    </plurals>
+    <string name="plan_log_also_logged">También registrado</string>
+    <string name="plan_log_meals">Comidas</string>
+    <string name="plan_log_by_lift">Por levantamiento</string>
+
+    <!-- Desequilibrio por lado (imbalanceLines de Coach web) -->
+    <string name="imbalance_needs_sessions">Necesita %1$d sesiones por lado · %2$d izquierda, %3$d derecha hasta ahora</string>
+    <string name="imbalance_gap_widening">la brecha se abre</string>
+    <string name="imbalance_gap_closing">la brecha se cierra</string>
+    <string name="imbalance_gap_steady">la brecha se mantiene</string>
+    <string name="imbalance_ahead_by">%1$s adelante por %2$s%%</string>
+    <string name="imbalance_sides_level">Lados parejos</string>
+    <string name="imbalance_mean">Media del 1RM estimado de las últimas %1$d sesiones de cada lado</string>
+
+    <!-- Grasa saturada, azúcar y sodio -->
+    <string name="nutrient_saturated_fat">Grasa saturada</string>
+    <string name="nutrient_sugar">Azúcar</string>
+    <string name="nutrient_sodium">Sodio</string>
+    <string name="nutrient_from_foods">de %1$d de %2$d alimentos</string>
+    <string name="nutrient_partial_days">%1$d con solo algunos alimentos</string>
+    <string name="nutrient_average_line">%1$s %2$s al día · %3$s</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+
+    <!-- Apariencia y esfuerzo -->
+    <string name="appearance_system">Sistema</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Oscuro</string>
+    <string name="effort_footer">RIR son las repeticiones en reserva: cuántas más podrían haber hecho. Coach lo muestra como 10 − RPE y sigue guardando y enviando RPE, así que tú y tus clientes leen el mismo registro.</string>
+
+    <!-- Clientes -->
+    <string name="roster_nothing_logged_yet">Todavía no hay nada registrado</string>
+    <string name="roster_logged_today">Registró hoy</string>
+    <string name="roster_logged_yesterday">Registró ayer</string>
+    <plurals name="roster_logged_days_ago">
+        <item quantity="one">Registró hace %1$d día</item>
+        <item quantity="many">Registró hace %1$d días</item>
+        <item quantity="other">Registró hace %1$d días</item>
+    </plurals>
+
+    <!-- Quitar un cliente -->
+    <string name="removal_this_client">Este cliente</string>
+    <string name="removal_failed">No se pudo quitar a %1$s. No se cambió nada.</string>
+    <string name="removal_part_planned_meals">comidas planeadas</string>
+    <string name="removal_part_booked_sessions">sesiones reservadas</string>
+    <string name="removal_part_road_picks">elegidos en ruta</string>
+    <string name="removal_part_sent_plans">planes enviados</string>
+    <string name="removal_done">Se quitó a %1$s.</string>
+    <string name="removal_done_partly">Se quitó a %1$s. No se pudieron quitar sus %2$s, porque esa parte de la biblioteca de este dispositivo no se puede leer.</string>
+    <string name="list_and">y</string>
+    <plurals name="removal_logged_days">
+        <item quantity="one">%1$d día registrado</item>
+        <item quantity="many">%1$d días registrados</item>
+        <item quantity="other">%1$d días registrados</item>
+    </plurals>
+    <plurals name="removal_planned_meals">
+        <item quantity="one">%1$d comida planeada</item>
+        <item quantity="many">%1$d comidas planeadas</item>
+        <item quantity="other">%1$d comidas planeadas</item>
+    </plurals>
+    <plurals name="removal_booked_sessions">
+        <item quantity="one">%1$d sesión reservada</item>
+        <item quantity="many">%1$d sesiones reservadas</item>
+        <item quantity="other">%1$d sesiones reservadas</item>
+    </plurals>
+    <string name="removal_confirm_also">", y las %1$s que preparaste para esta persona"</string>
+    <string name="removal_confirm">Se quitarán de este dispositivo sus %1$s%2$s. Tus recetas y rutinas se quedan. Un archivo de copia de seguridad que guardaste antes todavía los tiene. Esto no se puede deshacer.</string>
+
+    <!-- Fechas de Road Food -->
+    <string name="road_published_checked">Publicado %1$s · revisado %2$s</string>
+    <string name="road_published">Publicado %1$s</string>
+    <string name="road_checked">Revisado %1$s</string>
+
+    <!-- Al aire libre -->
+    <string name="outdoor_run">Carrera</string>
+    <string name="outdoor_walk">Caminata</string>
+    <string name="outdoor_hike">Senderismo</string>
+    <string name="outdoor_activity">Actividad</string>
+    <plurals name="outdoor_activities">
+        <item quantity="one">%1$d actividad</item>
+        <item quantity="many">%1$d actividades</item>
+        <item quantity="other">%1$d actividades</item>
+    </plurals>
+    <string name="outdoor_farthest">Más lejos</string>
+    <string name="outdoor_longest">Más larga</string>
+    <string name="outdoor_fastest_pace">Ritmo más rápido</string>
+
+    <!-- Prescripciones y tipos de serie -->
+    <string name="prescription_no_sets">todavía sin series</string>
+    <string name="set_kind_drop">descendente</string>
+    <string name="set_kind_rest_pause">descanso-pausa</string>
+    <string name="set_kind_drop_name">Descendente</string>
+    <string name="set_kind_rest_pause_name">Descanso-pausa</string>
+    <string name="set_kind_straight">Normal</string>
+    <string name="group_superset">Superserie %1$s</string>
+    <string name="group_circuit">Circuito %1$s</string>
+
+    <!-- Enviar una semana -->
+    <string name="this_week">Esta semana</string>
+    <plurals name="sessions_count">
+        <item quantity="one">%1$d sesión</item>
+        <item quantity="many">%1$d sesiones</item>
+        <item quantity="other">%1$d sesiones</item>
+    </plurals>
+    <string name="train_send_nothing_booked">Todavía no hay nada reservado para este cliente esta semana.</string>
+    <string name="plan_send_size">%1$s · unos %2$s KB de correo.</string>
+    <string name="plan_send_too_long">Es tan largo que algunas apps de correo lo van a cortar; envía menos días.</string>
+    <string name="train_send_message">Aquí está tu entrenamiento: %1$s.</string>
+    <string name="your_coach">Tu entrenador</string>
+
+    <!-- La semana impresa -->
+    <string name="removed_workout">Entrenamiento eliminado</string>
+    <string name="untitled">Sin título</string>
+    <string name="printout_plan">Plan</string>
+    <string name="printout_week_of">Semana del %1$s</string>
+    <string name="printout_from">de %1$s</string>
+    <string name="printout_nothing_booked">No hay nada reservado esta semana.</string>
+    <string name="printout_file_name">%1$s – semana del %2$s.pdf</string>
+
+    <!-- El plan de Cocina -->
+    <string name="cook_moved_line">Se movió %1$s a %2$s, %3$s.</string>
+    <string name="cook_move_title">Mover %1$s</string>
+
+    <string name="fill_fill_this_week">Llenar esta semana</string>
+    <string name="fill_none_of_your_recipes_has">Ninguna de tus recetas tiene macros todavía.</string>
+    <string name="fill_meals_to_fill">Comidas por llenar</string>
+    <string name="fill_recipes">Recetas</string>
+    <string name="fill_suggest">Sugerir</string>
+    <string name="fill_already_planned">Ya planeado:</string>
+    <string name="fill_back">Atrás</string>
+    <string name="fill_cancel">Cancelar</string>
+    <string name="fill_rule_empty_meals">Solo se llenan las comidas vacías. Una receta se usa como máximo una vez al día y dos veces por semana.</string>
+    <string name="fill_rule_tagged">Una receta con la etiqueta desayuno, almuerzo, cena o refrigerio se usa solo para esa comida.</string>
+    <string name="fill_no_goal">%1$s no ha enviado un objetivo, así que no hay nada a qué apuntar.</string>
+    <string name="fill_intro_picks">Elige entre tus recetas para acercarse al objetivo de %1$s cada día.</string>
+    <string name="fill_intro_nothing_planned">No hay nada planeado hasta que lo agregues.</string>
+    <plurals name="fill_add_meals">
+        <item quantity="one">Agregar %1$d comida al plan</item>
+        <item quantity="many">Agregar %1$d comidas al plan</item>
+        <item quantity="other">Agregar %1$d comidas al plan</item>
+    </plurals>
+    <string name="fill_servings_of">Porciones de %1$s</string>
+    <string name="fill_change_slot">Cambiar %1$s %2$s</string>
+    <string name="fill_remove_suggestion">Quitar %1$s de las sugerencias</string>
+
+    <string name="shopping_group_by_aisle">Agrupar por pasillo</string>
+    <string name="shopping_ticked_items_you_added_are">Se quitan los artículos marcados que agregaste.</string>
+    <string name="shopping_add_a_client_first">Primero agrega un cliente.</string>
+    <string name="shopping_add_all_to_the_list">Agregar todo a la lista</string>
+    <string name="shopping_no_ingredients">Sin ingredientes</string>
+    <plurals name="shopping_added_items">
+        <item quantity="one">Se agregó %1$d artículo a la lista</item>
+        <item quantity="many">Se agregaron %1$d artículos a la lista</item>
+        <item quantity="other">Se agregaron %1$d artículos a la lista</item>
+    </plurals>
+    <plurals name="recipes_count">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="many">%1$d recetas</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <plurals name="items_count">
+        <item quantity="one">%1$d artículo</item>
+        <item quantity="many">%1$d artículos</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
+    <plurals name="places_count">
+        <item quantity="one">%1$d lugar</item>
+        <item quantity="many">%1$d lugares</item>
+        <item quantity="other">%1$d lugares</item>
+    </plurals>
+    <string name="road_summary">%1$s en %2$s</string>
+    <string name="road_gas_station">Gasolinera</string>
+    <string name="catalog_kcal_per_serving">%1$d kcal por porción</string>
+    <string name="catalog_macros_whole_dish">Macros del plato completo</string>
+    <string name="catalog_no_macros">Sin macros</string>
+    <string name="catalog_ingredients_count">%1$d ingredientes</string>
+    <string name="catalog_per_serving_at">Por porción con %1$s.</string>
+    <string name="catalog_per_serving_published">Por porción, según lo publicado.</string>
+    <string name="catalog_no_yield_macros">Este libro no indica el rendimiento, así que los macros son del plato completo. Indica cuántas porciones rinde antes de enviarla a alguien.</string>
+    <string name="catalog_no_yield">Este libro no indica el rendimiento. Indica cuántas porciones rinde antes de enviarla a alguien.</string>
+    <string name="weight_unit_grams">Gramos</string>
+    <string name="weight_unit_ounces">Onzas</string>
+    <string name="dough_water_percent">Agua %</string>
+    <string name="dough_salt_percent">Sal %</string>
+    <string name="dough_oil_percent">Aceite de oliva %</string>
+    <string name="dough_sugar_percent">Azúcar %</string>
+    <string name="dough_yeast_percent">Levadura %</string>
+
+    <string name="recipe_link_that_recipe_link_could_not">No se pudo leer ese enlace de receta, así que no se agregó nada. Abre la página de la receta y toca Send to Coach otra vez.</string>
+    <string name="recipe_link_that_page_has_no_recipe">Esa página no tiene una receta que Coach pueda leer. Copia el texto de la receta y usa Pegar una receta.</string>
+
+    <string name="photo_import_from_a_photo">Importar desde una foto</string>
+    <string name="photo_reading_the_photo">Leyendo la foto…</string>
+    <string name="photo_couldn_t_read_any_text">No se pudo leer texto en esa foto. Prueba con una más clara o más cercana.</string>
+    <string name="photo_check_the_numbers_a_photo">Revisa los números. Una foto puede leerlos mal.</string>
+
+    <string name="bookmarklet_send_recipes_from_your_browser">Enviar recetas desde tu navegador</string>
+    <string name="bookmarklet_save_this_as_a_bookmark">Guarda esto como marcador una vez. En cualquier página de receta, toca el marcador y la receta se abre aquí para que la revises. Coach nunca visita la página.</string>
+    <string name="bookmarklet_send_to_coach">Send to Coach</string>
+    <string name="bookmarklet_copy">Copiar</string>
+    <string name="bookmarklet_copied">Copiado</string>
+    <string name="bookmarklet_done">Listo</string>
+    <string name="bookmarklet_step_1">1. Toca Copiar.</string>
+    <string name="bookmarklet_step_2">2. Agrega cualquier página a tus marcadores.</string>
+    <string name="bookmarklet_step_3">3. Edita el marcador. Ponle de nombre Send to Coach y pega encima de su dirección.</string>
+    <string name="bookmarklet_step_4">4. En una página de recetas, escribe Send to Coach en la barra de direcciones y toca el marcador.</string>
+
+    <!-- Copias de seguridad -->
+    <plurals name="backup_unreadable_clients">
+        <item quantity="one">No se pudo crear una copia de seguridad: %1$d archivo de cliente en este dispositivo no se puede leer, y una copia sin él lo perdería. No se escribió nada.</item>
+        <item quantity="many">No se pudo crear una copia de seguridad: %1$d archivos de clientes en este dispositivo no se pueden leer, y una copia sin ellos los perdería. No se escribió nada.</item>
+        <item quantity="other">No se pudo crear una copia de seguridad: %1$d archivos de clientes en este dispositivo no se pueden leer, y una copia sin ellos los perdería. No se escribió nada.</item>
+    </plurals>
+    <string name="backup_unreadable_routines">No se pudo crear una copia de seguridad: las rutinas y sesiones programadas de este dispositivo no se pueden leer, y una copia sin ellas las perdería. No se escribió nada.</string>
+    <string name="backup_unreadable_recipes">No se pudo crear una copia de seguridad: las recetas y planes de comidas de este dispositivo no se pueden leer, y una copia sin ellos los perdería. No se escribió nada.</string>
+    <string name="backup_cant_open_location">No se pudo abrir esa ubicación.</string>
+    <string name="backup_saved_without_picks">Copia de seguridad guardada. Los elegidos en ruta de este dispositivo no se pudieron leer, así que no están en ella; no se cambió nada, y una restauración nunca borra elegidos.</string>
+    <string name="backup_saved">Copia de seguridad guardada.</string>
+    <string name="backup_unreadable_saved_library">No se pudo crear una copia de seguridad: las recetas y rutinas guardadas de este dispositivo no se pueden leer, y una copia sin ellas las perdería. No se escribió nada.</string>
+    <string name="backup_failed">No se pudo crear una copia de seguridad: %1$s</string>
+    <string name="backup_cant_access_file">No se pudo acceder a ese archivo.</string>
+    <string name="backup_not_valid">Eso no parece un archivo de copia de seguridad válido.</string>
+    <string name="backup_restore_failed">No se pudo restaurar esa copia de seguridad: %1$s Tu lista de clientes no cambió.</string>
+    <plurals name="backup_restored_recipes_failed">
+        <item quantity="one">Se restauró %1$d cliente, pero no se pudieron guardar las recetas de esta copia: %2$s</item>
+        <item quantity="many">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas de esta copia: %2$s</item>
+        <item quantity="other">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas de esta copia: %2$s</item>
+    </plurals>
+    <plurals name="backup_restored_set_aside">
+        <item quantity="one">Se restauró %1$d cliente. Las recetas y rutinas que este dispositivo tenía guardadas no se pudieron leer y se apartaron, no se borraron.</item>
+        <item quantity="many">Se restauraron %1$d clientes. Las recetas y rutinas que este dispositivo tenía guardadas no se pudieron leer y se apartaron, no se borraron.</item>
+        <item quantity="other">Se restauraron %1$d clientes. Las recetas y rutinas que este dispositivo tenía guardadas no se pudieron leer y se apartaron, no se borraron.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">Se restauró %1$d cliente.</item>
+        <item quantity="many">Se restauraron %1$d clientes.</item>
+        <item quantity="other">Se restauraron %1$d clientes.</item>
+    </plurals>
+    <plurals name="backup_restored_library_failed">
+        <item quantity="one">Se restauró %1$d cliente, pero no se pudieron guardar las recetas y rutinas de esta copia: %2$s</item>
+        <item quantity="many">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas y rutinas de esta copia: %2$s</item>
+        <item quantity="other">Se restauraron %1$d clientes, pero no se pudieron guardar las recetas y rutinas de esta copia: %2$s</item>
+    </plurals>
+
+    <string name="remove_client_not_found">No se encontró el cliente</string>
+    <string name="remove_this_client_is_no_longer">Este cliente ya no está en este dispositivo.</string>
+    <string name="remove_ok">OK</string>
+    <string name="remove_remove">Quitar</string>
+    <string name="remove_keep">Conservar</string>
+    <string name="roster_roster">Clientes</string>
+    <string name="roster_paste_a_link">Pegar un enlace</string>
+    <string name="roster_train">Entrenar</string>
+    <string name="roster_cook">Cocina</string>
+    <string name="roster_connect">Conectar</string>
+    <string name="roster_remove_client">Quitar cliente</string>
+    <string name="paste_import_log">Importar registro</string>
+    <string name="paste_paste_the_link_a_client">Pega el enlace que te envió un cliente</string>
+    <string name="paste_import">Importar</string>
+    <string name="maps_map_credits">Créditos del mapa</string>
+    <string name="maps_map_licences">Licencias del mapa</string>
+    <string name="maps_close">Cerrar</string>
+    <string name="discard_what_you_typed_here_has">Lo que escribiste aquí no se ha guardado.</string>
+    <string name="discard_discard">Descartar</string>
+    <string name="discard_keep_editing">Seguir editando</string>
+    <string name="connect_replace_everything_on_this_device">¿Reemplazar todo en este dispositivo?</string>
+    <string name="connect_choose_backup">Elegir copia de seguridad</string>
+    <string name="connect_save_backup_first">Guardar copia primero</string>
+    <string name="connect_cancel">Cancelar</string>
+    <string name="connect_connect">Conectar</string>
+    <string name="connect_appearance">Apariencia</string>
+    <string name="connect_training">Entrenamiento</string>
+    <string name="connect_show_effort_as_rir">Mostrar el esfuerzo como RIR</string>
+    <string name="connect_your_info">Tu información</string>
+    <string name="connect_name">Nombre</string>
+    <string name="connect_email">Correo electrónico</string>
+    <string name="connect_invite_a_client">Invitar a un cliente</string>
+    <string name="connect_share_invite">Compartir invitación</string>
+    <string name="connect_backup">Copia de seguridad</string>
+    <string name="connect_save_backup">Guardar copia de seguridad</string>
+    <string name="connect_restore_from_backup">Restaurar desde una copia de seguridad</string>
+    <string name="fill_all">Todas</string>
+    <string name="fill_remove">Quitar</string>
+    <string name="cookweek_move">Mover</string>
+    <string name="cookweek_cancel">Cancelar</string>
+    <string name="cookweek_whose_list">¿La lista de quién?</string>
+    <string name="cookweek_add">Agregar</string>
+    <string name="cookmode_close">Cerrar</string>
+    <string name="cookmode_edit">Editar</string>
+    <string name="cookmode_back">Atrás</string>
+    <string name="cookmode_ingredients">Ingredientes</string>
+    <string name="cookmode_next">Siguiente</string>
+    <string name="dough_save_as_recipe">Guardar como receta</string>
+    <string name="dough_share">Compartir</string>
+    <string name="dough_print">Imprimir</string>
+    <string name="dough_use_the_style_s_percentages">Usar los porcentajes del estilo</string>
+    <string name="dough_ingredient">Ingrediente</string>
+    <string name="dough_baker_s" formatted="false">% de panadero</string>
+    <string name="catalog_add">Agregar</string>
+    <string name="catalog_search_600_recipes">Buscar entre más de 600 recetas</string>
+    <string name="catalog_credits">Créditos</string>
+    <string name="client_cook">Cocina</string>
+    <string name="client_this_client_s_data_couldn">No se pudieron cargar los datos de este cliente.</string>
+    <string name="client_ok">OK</string>
+    <string name="client_by_day">Por día</string>
+    <string name="client_by_lift">Por levantamiento</string>
+    <string name="client_remove_this_client">Quitar este cliente</string>
+    <string name="client_download_streets_for_this_route">Descargar las calles de esta ruta</string>
+
+    <!-- Pantallas: compartido y diálogos pequeños -->
+    <string name="remove_client_title">¿Quitar a %1$s?</string>
+    <plurals name="roster_imported_days">
+        <item quantity="one">Se importó %1$d día de %2$s</item>
+        <item quantity="many">Se importaron %1$d días de %2$s</item>
+        <item quantity="other">Se importaron %1$d días de %2$s</item>
+    </plurals>
+    <string name="roster_link_newer">Ese enlace es de un LIFT más nuevo; actualiza Coach.</string>
+    <string name="roster_link_malformed">Eso no parece un enlace de registro de LIFT válido. Revisa que lo hayas copiado completo.</string>
+    <string name="roster_pick_a_client">Elige un cliente para ver su entrenamiento.</string>
+    <plurals name="roster_silent">
+        <item quantity="one">%1$d cliente no registró nada en una semana: %2$s</item>
+        <item quantity="many">%1$d clientes no registraron nada en una semana: %2$s</item>
+        <item quantity="other">%1$d clientes no registraron nada en una semana: %2$s</item>
+    </plurals>
+    <string name="roster_client_actions">Acciones del cliente</string>
+    <string name="roster_no_clients_yet">Todavía no hay clientes</string>
+    <string name="roster_paste_to_start">Pega el enlace de registro de un cliente para empezar.</string>
+    <string name="discard_title">¿Descartar los cambios en %1$s?</string>
+    <string name="invite_intro_unnamed">Soy tu entrenador en LIFT</string>
+    <string name="invite_intro_named">Soy %1$s, tu entrenador en LIFT</string>
+    <string name="invite_email_placeholder">[escribe tu correo electrónico arriba]</string>
+    <string name="invite_text">¡Hola! %1$s. Para compartir conmigo tu registro de entrenamiento y nutrición, abre LIFT, ve a Ajustes y usa \"Enviar al entrenador\" con este correo electrónico: %2$s</string>
+    <string name="restore_warning">Restaurar reemplaza tus %1$s, %2$s y %3$s, con sus planes y reservas, con lo que hay en la copia de seguridad. Esto no se puede deshacer, así que primero guarda una copia de este dispositivo si podrías quererlo de vuelta.</string>
+    <plurals name="clients_count">
+        <item quantity="one">%1$d cliente</item>
+        <item quantity="many">%1$d clientes</item>
+        <item quantity="other">%1$d clientes</item>
+    </plurals>
+    <plurals name="routines_count">
+        <item quantity="one">%1$d rutina</item>
+        <item quantity="many">%1$d rutinas</item>
+        <item quantity="other">%1$d rutinas</item>
+    </plurals>
+    <string name="connect_system_follows">Sistema sigue el ajuste claro u oscuro de tu teléfono.</string>
+    <string name="connect_everything_stays">Todo se queda en este dispositivo. No hay cuenta ni servidor: un archivo de copia de seguridad es la única forma de pasar tus clientes, tus recetas y tus entrenamientos a otro dispositivo.</string>
+    <string name="chart_default_title">Gráfica</string>
+    <string name="chart_not_enough">Todavía no hay suficientes registros para graficar.</string>
+    <string name="chart_summary_empty">%1$s, nada registrado todavía.</string>
+    <string name="chart_summary_one">%1$s, un punto: %2$s el %3$s.</string>
+    <string name="chart_summary">%1$s, %2$d puntos, de %3$s el %4$s a %5$s el %6$s. Máximo %7$s, mínimo %8$s.</string>
+    <string name="route_map_description">Mapa de la ruta</string>
+    <string name="nav_roster">Clientes</string>
+    <string name="nav_train">Entrenar</string>
+    <string name="nav_cook">Cocina</string>
+    <string name="nav_connect">Conectar</string>
+    <string name="back">Atrás</string>
+    <string name="deleted_recipe">Receta eliminada</string>
+    <string name="change">Cambiar</string>
+    <string name="cookweek_day">Día</string>
+    <string name="cookweek_meal">Comida</string>
+    <string name="to_clients_list">A la lista de %1$s.</string>
+    <string name="fewer_servings_of">Menos porciones de %1$s</string>
+    <string name="more_servings_of">Más porciones de %1$s</string>
+    <string name="fewer_servings">Menos porciones</string>
+    <string name="more_servings">Más porciones</string>
+
+    <!-- Conectar: el idioma propio de Coach -->
+    <string name="connect_language">Idioma</string>
+    <string name="connect_language_open">Elegir el idioma de Coach</string>
+    <string name="connect_language_body">Coach puede usar un idioma propio, aparte del idioma del teléfono. Esto abre el ajuste de Android para Coach.</string>
+
+    <!-- Pantallas: Cocina -->
+    <string name="cook_cook">Cocina</string>
+    <string name="cook_couldn_t_read_that_recipe">No se pudo leer esa receta</string>
+    <string name="cook_ok">OK</string>
+    <string name="cook_clear">Borrar</string>
+    <string name="cook_keep">Conservar</string>
+    <string name="cook_delete">Eliminar</string>
+    <string name="cook_write_a_recipe">Escribir una receta</string>
+    <string name="cook_search_by_name_or_ingredient">Buscar por nombre o ingrediente</string>
+    <string name="cook_all">Todas</string>
+    <string name="cook_edit">Editar</string>
+    <string name="cook_share">Compartir</string>
+    <string name="cook_duplicate">Duplicar</string>
+    <string name="cook_print">Imprimir</string>
+    <string name="cook_add_ingredients_to_the_list">Agregar ingredientes a la lista</string>
+    <string name="cook_planning_for">Planeando para</string>
+    <string name="cook_pick_a_client_to_plan">Elige un cliente para planear.</string>
+    <string name="cook_earlier">‹ Antes</string>
+    <string name="cook_later">Después ›</string>
+    <string name="cook_move">Mover</string>
+    <string name="cook_remove">Quitar</string>
+    <string name="cook_picking_for">Eligiendo para</string>
+    <string name="cook_pick_a_client_to_mark">Elige un cliente para marcar sus elegidos.</string>
+    <string name="cook_clear_these_picks">Quitar estos elegidos</string>
+    <string name="cook_pick_all">Elegir todo</string>
+    <string name="cook_shopping_for">Compras para</string>
+    <string name="cook_pick_a_client_to_see">Elige un cliente para ver su lista.</string>
+    <string name="cook_add_an_item">Agregar un artículo</string>
+    <string name="cook_add">Agregar</string>
+    <string name="cook_nothing_planned_for_this_week">Todavía no hay nada planeado esta semana, así que no hay nada que comprar.</string>
+    <string name="cook_clear_ticks">Quitar marcas</string>
+    <string name="cook_note">Nota</string>
+    <string name="cook_add_a_note">Agregar una nota</string>
+    <string name="cook_save">Guardar</string>
+    <string name="cook_cancel">Cancelar</string>
+    <string name="cook_whose_list">¿La lista de quién?</string>
+    <string name="cook_this_recipe_has_no_ingredients">Esta receta no tiene ingredientes para agregar.</string>
+    <string name="cook_paste_a_recipe">Pegar una receta</string>
+    <string name="cook_from_the_catalog">Del catálogo</string>
+    <string name="cook_paste_the_recipe_s_text">Pega el texto de la receta</string>
+    <string name="cook_read_it">Leerla</string>
+    <string name="cook_name">Nombre</string>
+    <string name="cook_serves">Porciones</string>
+    <string name="cook_total_weight_of_the_finished">Peso total del plato terminado</string>
+    <string name="cook_ingredients_one_per_line">Ingredientes, uno por línea</string>
+    <string name="cook_steps_one_per_line">Pasos, uno por línea</string>
+    <string name="cook_macros_per_serving">Macros, por porción</string>
+    <string name="cook_also_per_serving">También por porción</string>
+    <string name="cook_tags">Etiquetas</string>
+    <string name="cook_add_tag">Agregar etiqueta</string>
+    <string name="cook_section_recipes">Recetas</string>
+    <string name="cook_section_plan">Plan</string>
+    <string name="cook_section_shopping">Compras</string>
+    <string name="cook_section_road">En ruta</string>
+    <string name="cook_section_dough">Masa</string>
+    <string name="cook_couldnt_save_shopping">No se pudo guardar la lista de compras. No se cambió nada.</string>
+    <string name="cook_unreadable">Las recetas de este dispositivo no se pueden leer. No se borró nada: restaura una copia de seguridad desde Conectar, o envía el archivo de este dispositivo a Doug antes de agregar algo nuevo.</string>
+    <string name="share_name">Compartir %1$s</string>
+    <string name="print_name">Imprimir %1$s</string>
+    <string name="remove_name">Quitar %1$s</string>
+    <string name="cook_cook_name">Cocinar %1$s</string>
+    <string name="cook_this_recipe">esta receta</string>
+    <string name="cook_this_client">este cliente</string>
+    <string name="cook_send_message">Aquí está tu semana.</string>
+    <string name="cook_shopping_caption">Para %1$s, %2$s. Los artículos que agregues se quedan hasta que los quites.</string>
+    <string name="cook_share_this_list">Compartir esta lista</string>
+    <string name="cook_shopping_list_title">Lista de compras, %1$s</string>
+    <string name="cook_couldnt_save_recipe">No se pudo guardar la receta. No se cambió nada.</string>
+    <string name="cook_couldnt_save_plan">No se pudo guardar el plan. No se cambió nada.</string>
+    <string name="cook_clear_picks_title">¿Quitar todos los elegidos en ruta de %1$s?</string>
+    <string name="cook_clear_picks_body">Sus elegidos dejan de ir en el enlace del plan. Un enlace que ya enviaste no cambia: salió como enlace, y borrarlos aquí no llega a la copia en su teléfono.</string>
+    <plurals name="cook_delete_removes_meals">
+        <item quantity="one">Esto también quita %1$d comida planeada hecha con ella. Una semana que ya enviaste a un cliente no cambia: salió como enlace.</item>
+        <item quantity="many">Esto también quita %1$d comidas planeadas hechas con ella. Una semana que ya enviaste a un cliente no cambia: salió como enlace.</item>
+        <item quantity="other">Esto también quita %1$d comidas planeadas hechas con ella. Una semana que ya enviaste a un cliente no cambia: salió como enlace.</item>
+    </plurals>
+    <string name="cook_no_recipes">Todavía no hay recetas. Escribe las que de verdad les das a tus clientes: con ellas se arma una semana, y también la lista de compras.</string>
+    <string name="cook_no_match">Ninguna receta coincide con \"%1$s\".</string>
+    <string name="cook_add_ingredients_of">Agregar los ingredientes de %1$s a la lista</string>
+    <string name="cook_card_serves">Rinde %1$s</string>
+    <plurals name="cook_card_ingredients">
+        <item quantity="one">%1$d ingrediente</item>
+        <item quantity="many">%1$d ingredientes</item>
+        <item quantity="other">%1$d ingredientes</item>
+    </plurals>
+    <string name="cook_card_kcal">%1$d kcal/porción</string>
+    <string name="cook_estimated">estimado</string>
+    <string name="cook_link_from_site">De %1$s. Revísala y luego toca Guardar.</string>
+    <string name="cook_link_no_yield">La página no decía cuántas porciones rinde; indícalo antes de guardar.</string>
+    <string name="cook_paste_website_note">La dirección de un sitio de recetas no funciona aquí. Para un sitio web, usa Enviar recetas desde tu navegador.</string>
+    <string name="cook_estimated_note">Estimados a partir de una importación: revísalos antes de enviar.</string>
+    <string name="cook_plan_no_clients">Todavía no hay clientes. Una semana se planea para alguien, así que primero importa un cliente desde la lista de clientes; las recetas de arriba son tuyas de todos modos.</string>
+    <plurals name="cook_send_road_picks">
+        <item quantity="one">Enviar %1$d elegido en ruta a %2$s</item>
+        <item quantity="many">Enviar %1$d elegidos en ruta a %2$s</item>
+        <item quantity="other">Enviar %1$d elegidos en ruta a %2$s</item>
+    </plurals>
+    <plurals name="cook_road_picks_same_link">
+        <item quantity="one">El %1$d elegido en ruta que marcaste para %2$s va en el mismo enlace.</item>
+        <item quantity="many">Los %1$d elegidos en ruta que marcaste para %2$s van en el mismo enlace.</item>
+        <item quantity="other">Los %1$d elegidos en ruta que marcaste para %2$s van en el mismo enlace.</item>
+    </plurals>
+    <string name="cook_plan_no_recipes_picks">Todavía no hay recetas: una semana se arma con ellas. Los elegidos en ruta que marcaste igual van en el enlace.</string>
+    <string name="cook_plan_write_first">Primero escribe una receta: una semana se arma con ellas.</string>
+    <string name="cook_add_slot_on_day">Agregar %1$s el %2$s</string>
+    <string name="cook_change_servings_description">%1$s, %2$s. Cambiar porciones</string>
+    <string name="cook_road_no_clients">Todavía no hay clientes. Los elegidos son para una persona, así que primero importa un cliente desde la lista de clientes.</string>
+    <string name="cook_road_unreadable">Los elegidos en ruta de este dispositivo no se pueden leer. No se borró nada: restaura una copia de seguridad desde Conectar antes de marcar algo nuevo.</string>
+    <string name="cook_road_explainer">Se marcan aquí y se envían con el enlace del plan. En LIFT aparecen arriba en la lista de ese lugar, marcados como tuyos. La clasificación de abajo no cambia, y no se oculta nada que encaje.</string>
+    <string name="cook_road_load_failed">No se pudo cargar la lista de Road Food. Es parte de la app, así que es una instalación dañada y no un problema de conexión (%1$s).</string>
+    <string name="cook_road_loading">Cargando la lista de Road Food...</string>
+    <string name="cook_road_nothing_picked">Todavía no hay nada elegido para %1$s.</string>
+    <string name="cook_road_picked_for">%1$s elegidos para %2$s.</string>
+    <plurals name="cook_road_missing">
+        <item quantity="one">%1$d elegido más no está en los menús que tiene esta copia. Igual se envía; una app omite lo que no encuentra.</item>
+        <item quantity="many">%1$d elegidos más no están en los menús que tiene esta copia. Igual se envían; una app omite lo que no encuentra.</item>
+        <item quantity="other">%1$d elegidos más no están en los menús que tiene esta copia. Igual se envían; una app omite lo que no encuentra.</item>
+    </plurals>
+    <string name="cook_road_picked_of">%1$d de %2$d elegidos</string>
+    <string name="cook_road_kcal_not_listed">kcal sin indicar</string>
+    <string name="cook_road_protein_not_listed">proteína sin indicar</string>
+    <string name="cook_shopping_no_clients">Todavía no hay clientes. Una lista de compras es para una persona, así que primero importa un cliente desde la lista de clientes.</string>
+    <string name="cook_note_on">Nota sobre %1$s</string>
+    <string name="cook_new_recipe">Nueva receta</string>
+    <string name="cook_edit_recipe">Editar receta</string>
+    <string name="cook_split_nothing">Nada de eso parece una receta. Pega los ingredientes y los pasos como texto.</string>
+    <string name="cook_split_labelled">Se dividió según los encabezados del texto: revisa que los haya leído bien.</string>
+    <string name="cook_split_inferred">El texto marcaba una sección y el resto se dedujo, así que revisa la división.</string>
+    <string name="cook_split_unsorted">El texto no tenía encabezados, así que todo quedó en Ingredientes: corta los pasos y pégalos abajo.</string>
+    <string name="cook_split_no_servings">No decía cuántas porciones rinde; indícalo abajo.</string>
+    <string name="cook_total_weight_unit">Peso total (%1$s)</string>
+    <string name="cook_weight_note">Opcional. Con él, una porción tiene un peso que un cliente puede poner en una báscula, algo que un número de porciones nunca le da.</string>
+    <string name="cook_macros_note">Déjalos en blanco si no los sabes. En blanco queda como desconocido: no se registrará como cero en el teléfono de tu cliente.</string>
+    <string name="macro_calories">Calorías</string>
+    <string name="macro_protein">Proteína</string>
+    <string name="macro_carbs">Carbohidratos</string>
+    <string name="macro_fat">Grasa</string>
+    <string name="macro_fiber">Fibra</string>
+    <string name="cook_also_per_serving_note">Opcional, y solo se registra: no hay objetivo para estos. Cada uno que dejes en blanco queda como desconocido.</string>
+    <string name="cook_weight_each">%1$s %2$s cada una</string>
+
+    <!-- Pantallas: Entrenar -->
+    <string name="train_train">Entrenar</string>
+    <string name="train_delete">Eliminar</string>
+    <string name="train_keep">Conservar</string>
+    <string name="train_write_a_routine">Escribir una rutina</string>
+    <string name="train_edit">Editar</string>
+    <string name="train_duplicate">Duplicar</string>
+    <string name="train_booking_for">Reservando para</string>
+    <string name="train_pick_a_client_to_book">Elige un cliente para reservar.</string>
+    <string name="train_write_a_routine_first_a">Primero escribe una rutina: una sesión se reserva a partir de una.</string>
+    <string name="train_earlier">‹ Antes</string>
+    <string name="train_later">Después ›</string>
+    <string name="train_print_or_save_as_pdf">Imprimir o guardar como PDF</string>
+    <string name="train_rest">Descanso.</string>
+    <string name="train_remove">Quitar</string>
+    <string name="train_book">Reservar</string>
+    <string name="train_name">Nombre</string>
+    <string name="train_one_exercise_per_line_weights">Un ejercicio por línea, pesos en kg</string>
+    <string name="train_bench_barbell_3_x_8">"Press de banca | Barra | 3 x 8 @ 60 kg  (o @ 135 lb)"</string>
+    <string name="train_save">Guardar</string>
+    <string name="train_cancel">Cancelar</string>
+    <string name="train_each_side">Por lado</string>
+    <string name="train_superset_with_next">Superserie con el siguiente</string>
+    <string name="train_set_a_side">Elegir un lado</string>
+    <string name="train_drop_rest_pause">Descendente / descanso-pausa</string>
+    <string name="train_find_an_exercise">Buscar un ejercicio</string>
+    <string name="train_loading_the_exercise_library">Cargando la biblioteca de ejercicios...</string>
+    <string name="train_all">Todos</string>
+    <string name="train_nothing_matches_that">Nada coincide con eso.</string>
+    <string name="train_routines">Rutinas</string>
+    <string name="train_schedule">Calendario</string>
+    <string name="train_unreadable">Las rutinas de este dispositivo no se pueden leer. No se borró nada: restaura una copia de seguridad desde Conectar antes de agregar algo nuevo, o el próximo guardado escribirá encima de lo que todavía está ahí.</string>
+    <string name="couldnt_save_copy">No se pudo guardar la copia. No se cambió nada.</string>
+    <string name="send_this_week">Enviar esta semana</string>
+    <string name="send_this_week_to">Enviar esta semana a %1$s</string>
+    <string name="saved_name">Se guardó %1$s.</string>
+    <string name="delete_name_title">¿Eliminar %1$s?</string>
+    <string name="cannot_be_undone">Esto no se puede deshacer.</string>
+    <plurals name="train_delete_removes_sessions">
+        <item quantity="one">Esto también quita %1$d sesión reservada hecha con ella. Un plan que ya enviaste a un cliente no cambia: salió como enlace.</item>
+        <item quantity="many">Esto también quita %1$d sesiones reservadas hechas con ella. Un plan que ya enviaste a un cliente no cambia: salió como enlace.</item>
+        <item quantity="other">Esto también quita %1$d sesiones reservadas hechas con ella. Un plan que ya enviaste a un cliente no cambia: salió como enlace.</item>
+    </plurals>
+    <string name="train_no_routines">Todavía no hay rutinas. Escribe las que de verdad prescribes: la semana de un cliente se reserva con ellas.</string>
+    <plurals name="train_exercise_count">
+        <item quantity="one">%1$d ejercicio</item>
+        <item quantity="many">%1$d ejercicios</item>
+        <item quantity="other">%1$d ejercicios</item>
+    </plurals>
+    <plurals name="train_set_count">
+        <item quantity="one">%1$d serie</item>
+        <item quantity="many">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+    <string name="duplicate_name">Duplicar %1$s</string>
+    <string name="train_no_clients">Todavía no hay clientes. Una sesión se reserva para alguien, así que primero importa un cliente desde la lista de clientes; las rutinas de arriba son tuyas de todos modos.</string>
+    <plurals name="train_removed_bookings">
+        <item quantity="one">%1$d reserva de esta semana apunta a un entrenamiento eliminado; no se envía. Quítala o vuelve a armar la rutina antes de enviar.</item>
+        <item quantity="many">%1$d reservas de esta semana apuntan a un entrenamiento eliminado; no se envían. Quítalas o vuelve a armar la rutina antes de enviar.</item>
+        <item quantity="other">%1$d reservas de esta semana apuntan a un entrenamiento eliminado; no se envían. Quítalas o vuelve a armar la rutina antes de enviar.</item>
+    </plurals>
+    <string name="train_this_routine">esta rutina</string>
+    <string name="train_new_routine">Nueva rutina</string>
+    <string name="train_edit_routine">Editar rutina</string>
+    <string name="train_each_side_on">Cada serie se hace con los dos lados</string>
+    <string name="train_each_side_off">Las series se cuentan una vez</string>
+    <string name="train_grouped_on">Se hace ronda por ronda con el siguiente ejercicio, y luego el resto</string>
+    <string name="train_grouped_off">No está agrupado con el siguiente ejercicio</string>
+    <string name="train_set_side_description">Serie %1$d, %2$s</string>
+    <string name="train_both_sides">ambos lados</string>
+    <string name="train_kind_straight_description">serie normal</string>
+    <string name="train_kind_drop_description">serie descendente: sin descanso antes</string>
+    <string name="train_kind_rest_pause_description">descanso-pausa: una pausa corta antes</string>
+    <string name="train_library_failed">No se pudo cargar la biblioteca de ejercicios (%1$s). Igual puedes escribir ejercicios a mano arriba.</string>
+    <string name="train_add_to_routine">Agregar a la rutina</string>
+
+    <!-- Pantallas: compartido, Masa, catálogo, cliente -->
+    <string name="selected">Seleccionado</string>
+    <string name="not_selected">Sin seleccionar</string>
+    <string name="expanded">Expandido</string>
+    <string name="collapsed">Contraído</string>
+    <string name="expand">Expandir</string>
+    <string name="collapse">Contraer</string>
+    <string name="done">Listo</string>
+    <string name="dough_share_this">Compartir esta masa</string>
+    <string name="dough_print_this">Imprimir esta masa</string>
+    <string name="dough_style">Estilo</string>
+    <string name="dough_pieces">Piezas</string>
+    <string name="dough_one_piece_fewer">Una pieza menos</string>
+    <string name="dough_one_piece_more">Una pieza más</string>
+    <plurals name="dough_pieces_count">
+        <item quantity="one">%1$d pieza</item>
+        <item quantity="many">%1$d piezas</item>
+        <item quantity="other">%1$d piezas</item>
+    </plurals>
+    <string name="dough_diameter">Diámetro</string>
+    <string name="dough_inches_short">%1$s in</string>
+    <string name="dough_inches">%1$s pulgadas</string>
+    <string name="dough_size_note">Un tamaño fija un peso sugerido por pieza. Puedes cambiarlo.</string>
+    <string name="dough_piece_weight">Peso por pieza</string>
+    <string name="dough_piece_weight_unit">Peso por pieza (%1$s)</string>
+    <string name="dough_yeast">Levadura</string>
+    <string name="dough_fermentation">Fermentación</string>
+    <string name="dough_edit_percentages">Editar porcentajes</string>
+    <string name="dough_percent_note">Cada uno es una parte del peso de la harina, que es el 100%. Un campo en blanco cuenta como 0.</string>
+    <string name="catalog_could_not_open">No se pudo abrir el catálogo de recetas.</string>
+    <string name="catalog_nothing_matches">Nada coincide con eso.</string>
+    <string name="catalog_title">Catálogo de recetas</string>
+    <string name="catalog_add_recipe">Agregar receta</string>
+    <string name="catalog_search_description">Buscar en el catálogo de recetas</string>
+    <string name="catalog_footer">Viene con Coach; no necesita conexión. No se agrega nada a tu biblioteca hasta que toques Agregar.</string>
+    <string name="catalog_recipe">Receta</string>
+    <string name="catalog_macros">Macros</string>
+    <string name="catalog_none">Ninguno.</string>
+    <string name="catalog_source">Fuente</string>
+    <string name="catalog_one_serving_fewer">Una porción menos</string>
+    <string name="catalog_one_serving_more">Una porción más</string>
+    <string name="catalog_ingredients_heading">Ingredientes (%1$d)</string>
+    <string name="catalog_method_heading">Preparación (%1$d)</string>
+    <string name="client_training_volume">Volumen de entrenamiento</string>
+    <string name="client_volume_by_week">Volumen de entrenamiento por semana</string>
+    <string name="client_fuel_vs_goal">Comida frente al objetivo</string>
+    <string name="client_calories_by_week">Calorías por semana</string>
+    <string name="client_goal_kcal">Objetivo %1$d kcal.</string>
+    <string name="client_protein_goal_hit">Objetivo de proteína alcanzado en %1$s de las semanas registradas</string>
+    <string name="client_bodyweight">Peso corporal</string>
+    <string name="client_e1rm_title">1RM estimado</string>
+    <string name="client_weekly_summary">Resumen semanal</string>
+    <string name="client_outdoor">Al aire libre</string>
+    <string name="client_booked">Reservado</string>
+    <string name="client_session_log">Registro de sesiones</string>
+    <string name="client_no_sessions">Todavía no hay sesiones registradas.</string>
+    <string name="client_close_day">Cerrar este día</string>
+    <string name="client_open_day">Abrir este día</string>
+    <string name="client_tape">Medidas con cinta</string>
+    <string name="client_last_route">Última ruta</string>
+    <string name="client_route_name">Ruta de %1$s</string>
+    <string name="client_route_note">Esto pide el área alrededor de la ruta de tu cliente.</string>
+    <string name="client_distance">Distancia</string>
+    <string name="client_time">Tiempo</string>
+    <string name="client_pace">Ritmo</string>
+    <string name="client_route_trimmed">La app del cliente deja fuera los primeros y los últimos 200 m.</string>
+    <string name="client_personal_bests">Marcas personales</string>
+    <string name="client_recent">Recientes</string>
+    <string name="client_latest_day">Último día registrado, %1$s</string>
+    <string name="client_last_7_days">Últimos 7 días, promedio</string>
+    <string name="client_last_4_weeks">Últimas 4 semanas, promedio</string>
+    <string name="table_week">Semana</string>
+    <string name="table_sessions">Sesiones</string>
+    <string name="table_sets">Series</string>
+    <string name="table_volume">Volumen</string>
+    <string name="table_kcal">Kcal</string>
+    <string name="table_protein">Proteína</string>
+    <string name="table_protein_percent">Proteína %</string>
+    <string name="table_steps">Pasos</string>
+
+</resources>

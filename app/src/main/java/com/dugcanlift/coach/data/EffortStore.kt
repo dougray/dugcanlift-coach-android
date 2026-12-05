@@ -1,5 +1,9 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.R
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
 import android.content.Context
 import com.dugcanlift.kit.EffortScale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,8 +39,7 @@ class EffortStore internal constructor(context: Context) {
         private const val KEY = "effort"
 
         /** Connect's footer under the toggle: Coach web's words. */
-        const val FOOTER = "RIR is reps in reserve: how many more they could have done. Coach shows it as " +
-            "10 − RPE and still saves and sends RPE, so you and your clients read the same log."
+        val FOOTER: String get() = str(R.string.effort_footer)
 
         @Volatile
         private var instance: EffortStore? = null

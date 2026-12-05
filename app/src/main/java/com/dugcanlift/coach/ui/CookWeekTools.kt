@@ -1,5 +1,10 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.str
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import android.content.ClipData
 import android.content.ClipDescription
 import androidx.compose.foundation.border
@@ -131,15 +136,15 @@ internal fun MoveMealDialog(
         title = { Text(CookPlanWeek.moveTitle(name)) },
         text = {
             Column {
-                PickerRow("Day", formatShortDay(day), days, { formatShortDay(it) }) { day = it }
+                PickerRow(stringResource(R.string.cookweek_day), formatShortDay(day), days, { formatShortDay(it) }) { day = it }
                 Spacer(Modifier.height(8.dp))
-                PickerRow("Meal", CookPlanWeek.slotLabel(slot), CookPlanWeek.SLOTS, CookPlanWeek::slotLabel) { slot = it }
+                PickerRow(stringResource(R.string.cookweek_meal), CookPlanWeek.slotLabel(slot), CookPlanWeek.SLOTS, CookPlanWeek::slotLabel) { slot = it }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onMove(day, slot) }, enabled = changed, colors = dclTextButtonColors()) { Text("Move") }
+            TextButton(onClick = { onMove(day, slot) }, enabled = changed, colors = dclTextButtonColors()) { Text(stringResource(R.string.cookweek_move)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text(stringResource(R.string.cookweek_cancel)) } }
     )
 }
 
@@ -191,15 +196,15 @@ internal fun AddAllDialog(
                 Text(CoachShopping.addAllHeading(tag, recipes.size), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 if (client == null) {
-                    Text("Whose list?", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.cookweek_whose_list), style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                         clients.forEach { c -> FilterChip(selected = false, onClick = { onPickClient(c.id) }, label = { Text(c.name) }) }
                     }
                 } else {
-                    Text("To ${client.name}'s list.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.to_clients_list, client.name), style = MaterialTheme.typography.bodyMedium)
                 }
                 recipes.forEach { recipe ->
-                    val name = recipe.name.ifBlank { "Untitled" }
+                    val name = recipe.name.ifBlank { stringResource(R.string.untitled) }
                     val count = servings[recipe.id] ?: CoachShopping.startingServings(recipe)
                     Spacer(Modifier.height(8.dp))
                     // "No ingredients" beside the name of a recipe that adds nothing, as the spec lays it out.
@@ -218,13 +223,13 @@ internal fun AddAllDialog(
                         OutlinedButton(
                             onClick = { servings[recipe.id] = CoachShopping.stepServings(count, up = false) },
                             enabled = count > CoachShopping.SERVINGS_STEP,
-                            modifier = Modifier.semantics { contentDescription = "Fewer servings of $name" },
+                            modifier = Modifier.semantics { contentDescription = str(R.string.fewer_servings_of, name) },
                             colors = dclOutlinedButtonColors()
                         ) { Text("−") }
                         Text(CookPlanWeek.servingsLabel(count), modifier = Modifier.padding(horizontal = 12.dp))
                         OutlinedButton(
                             onClick = { servings[recipe.id] = CoachShopping.stepServings(count, up = true) },
-                            modifier = Modifier.semantics { contentDescription = "More servings of $name" },
+                            modifier = Modifier.semantics { contentDescription = str(R.string.more_servings_of, name) },
                             colors = dclOutlinedButtonColors()
                         ) { Text("+") }
                     }
@@ -236,8 +241,8 @@ internal fun AddAllDialog(
                 onClick = { client?.let { onAdd(it.id, texts) } },
                 enabled = client != null && texts.isNotEmpty(),
                 colors = dclTextButtonColors()
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.cookweek_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss, colors = dclTextButtonColors()) { Text(stringResource(R.string.cookweek_cancel)) } }
     )
 }

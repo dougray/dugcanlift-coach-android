@@ -1,5 +1,10 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.str
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import com.dugcanlift.coach.ui.adaptive.BackArrowButton
 
 import androidx.compose.foundation.clickable
@@ -142,7 +147,7 @@ fun ClientScreen(clientId: String, repo: ClientRepository, onBack: () -> Unit,
                 // Cook is reached from a client rather than from the roster: a
                 // week is planned for someone, and the recipe library is shared
                 // across clients but the week is never.
-                actions = { TextButton(onClick = onCook, colors = dclTextButtonColors()) { Text("Cook") } }
+                actions = { TextButton(onClick = onCook, colors = dclTextButtonColors()) { Text(stringResource(R.string.client_cook)) } }
             )
         }
     ) { padding ->
@@ -151,7 +156,7 @@ fun ClientScreen(clientId: String, repo: ClientRepository, onBack: () -> Unit,
             // before either; avoids a spurious flash of the "couldn't be loaded" message below.
             !loaded -> Unit
             client == null -> Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-                Text("This client's data couldn't be loaded.", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.client_this_client_s_data_couldn), style = MaterialTheme.typography.bodyLarge)
             }
             else -> ClientDetail(
                 client = client!!,
@@ -180,7 +185,7 @@ fun ClientScreen(clientId: String, repo: ClientRepository, onBack: () -> Unit,
         AlertDialog(
             onDismissRequest = { removalError = null },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { removalError = null }, colors = dclTextButtonColors()) { Text("OK") } }
+            confirmButton = { TextButton(onClick = { removalError = null }, colors = dclTextButtonColors()) { Text(stringResource(R.string.client_ok)) } }
         )
     }
 }
@@ -323,13 +328,13 @@ private fun ClientDetailContent(
     val tapeLines = remember(client, unit) { Tape.lines(client.days, unit) { formatShortDay(it) } }
 
     val volumeSection: @Composable () -> Unit = {
-        SectionTitle("Training Volume")
+        SectionTitle(stringResource(R.string.client_training_volume))
         Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
             BarChart(
                 values = volumeBars,
                 barColor = DclAccent,
                 description = chartSummary(
-                    "Training volume by week", volumeBars,
+                    stringResource(R.string.client_volume_by_week), volumeBars,
                     dateLabel = rememberDayLabeler(volumeBars.map { it.first })
                 ),
                 modifier = Modifier.width(weeklyChartWidth).padding(horizontal = 16.dp)
@@ -340,28 +345,28 @@ private fun ClientDetailContent(
     // Saturated fat, sugar and sodium: stacked under the fuel chart on a phone, and side by side
     // under both charts when there are two columns, rather than lengthening one column alone.
     val nutrientBlocks: List<Pair<String, List<String>>> = listOfNotNull(
-        latestNutrientDay?.let { day -> "Latest day recorded, ${day.dayKey}" to dayNutrientLines(day.nutrientTotals) },
-        nutrientWeek.takeIf { it.isNotEmpty() }?.let { "Last 7 days, average" to it.map(::nutrientAverageLine) },
-        nutrientFourWeeks.takeIf { it.isNotEmpty() }?.let { "Last 4 weeks, average" to it.map(::nutrientAverageLine) }
+        latestNutrientDay?.let { day -> stringResource(R.string.client_latest_day, day.dayKey) to dayNutrientLines(day.nutrientTotals) },
+        nutrientWeek.takeIf { it.isNotEmpty() }?.let { str(R.string.client_last_7_days) to it.map(::nutrientAverageLine) },
+        nutrientFourWeeks.takeIf { it.isNotEmpty() }?.let { str(R.string.client_last_4_weeks) to it.map(::nutrientAverageLine) }
     ).filter { it.second.isNotEmpty() }
 
     val fuelSection: @Composable (Boolean) -> Unit = { withNutrients ->
-        SectionTitle("Fuel vs Goal")
+        SectionTitle(stringResource(R.string.client_fuel_vs_goal))
         Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
             LineChart(
                 points = fuelPoints,
                 lineColor = DclAccent,
                 goal = goalCalories,
                 description = chartSummary(
-                    "Calories by week", fuelPoints, "kcal",
+                    stringResource(R.string.client_calories_by_week), fuelPoints, "kcal",
                     dateLabel = rememberDayLabeler(fuelPoints.map { it.first })
                 ) +
-                    (goalCalories?.let { " Goal ${Math.round(it)} kcal." } ?: ""),
+                    (goalCalories?.let { " " + str(R.string.client_goal_kcal, Math.round(it)) } ?: ""),
                 modifier = Modifier.width(weeklyChartWidth).padding(horizontal = 16.dp)
             )
         }
         Text(
-            text = "Protein goal hit ${formatPercentOrDash(avgProteinHitRate)} of logged weeks",
+            text = stringResource(R.string.client_protein_goal_hit, formatPercentOrDash(avgProteinHitRate)),
             style = MaterialTheme.typography.bodyMedium,
             color = DclMuted,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -370,7 +375,7 @@ private fun ClientDetailContent(
     }
 
     val bodyweightSection: @Composable () -> Unit = {
-        SectionTitle("Bodyweight")
+        SectionTitle(stringResource(R.string.client_bodyweight))
         // Fitted to the weights, not drawn from zero: from zero, a few pounds over a month is a
         // flat line. The guides carry their values so the fit cannot exaggerate unseen.
         LineChart(
@@ -378,7 +383,7 @@ private fun ClientDetailContent(
             lineColor = DclAccent,
             fitToData = true,
             description = chartSummary(
-                "Bodyweight", bodyweightPoints, unit,
+                stringResource(R.string.client_bodyweight), bodyweightPoints, unit,
                 dateLabel = rememberDayLabeler(bodyweightPoints.map { it.first })
             ),
             modifier = Modifier.padding(horizontal = 16.dp)
@@ -386,10 +391,10 @@ private fun ClientDetailContent(
     }
 
     val e1rmHeading: @Composable () -> Unit = {
-        SectionTitle("Estimated One-Rep Max")
+        SectionTitle(stringResource(R.string.client_e1rm_title))
         if (e1rmByLift.isEmpty()) {
             Text(
-                text = "Not enough logged yet to chart.",
+                text = stringResource(R.string.chart_not_enough),
                 style = MaterialTheme.typography.bodyMedium,
                 color = DclMuted,
                 modifier = Modifier.padding(horizontal = 16.dp)
@@ -459,7 +464,7 @@ private fun ClientDetailContent(
     ) {
         item {
             Column(wide) {
-                SectionTitle("Weekly Summary")
+                SectionTitle(stringResource(R.string.client_weekly_summary))
                 WeeklySummaryTable(weeks = weeksChronological.sortedByDescending { it.endKey }, unit = unit)
             }
         }
@@ -513,9 +518,9 @@ private fun ClientDetailContent(
         }
 
         // Shown only when there is something: most clients never record a run, and an empty
-        // "Outdoor" heading would read as though they had and it was lost.
+        // stringResource(R.string.client_outdoor) heading would read as though they had and it was lost.
         if (hasOutdoor) {
-            item { Column(wide) { SectionTitle("Outdoor") } }
+            item { Column(wide) { SectionTitle(stringResource(R.string.client_outdoor)) } }
             if (columns == 1) {
                 client.lastRoute?.let { route -> item { Column(wide) { LastRouteCard(route, distanceUnitFor(unit), client.name) } } }
                 client.outdoorBests?.let { bests -> item { Column(wide) { PersonalBestsCard(bests, distanceUnitFor(unit)) } } }
@@ -542,7 +547,7 @@ private fun ClientDetailContent(
             val byLiftMode = bookedByLift && booked.byLift.isNotEmpty()
             item {
                 Column(wide) {
-                    SectionTitle("Booked")
+                    SectionTitle(stringResource(R.string.client_booked))
                     if (booked.byLift.isNotEmpty()) {
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -551,12 +556,12 @@ private fun ClientDetailContent(
                             FilterChip(
                                 selected = !byLiftMode,
                                 onClick = { bookedByLift = false },
-                                label = { Text("By day") }
+                                label = { Text(stringResource(R.string.client_by_day)) }
                             )
                             FilterChip(
                                 selected = byLiftMode,
                                 onClick = { bookedByLift = true },
-                                label = { Text("By lift") }
+                                label = { Text(stringResource(R.string.client_by_lift)) }
                             )
                         }
                     }
@@ -600,10 +605,10 @@ private fun ClientDetailContent(
 
         item {
             Column(wide) {
-                SectionTitle("Session Log")
+                SectionTitle(stringResource(R.string.client_session_log))
                 if (sessionDays.isEmpty()) {
                     Text(
-                        text = "No sessions logged yet.",
+                        text = stringResource(R.string.client_no_sessions),
                         style = MaterialTheme.typography.bodyMedium,
                         color = DclMuted,
                         modifier = Modifier.padding(horizontal = 16.dp)
@@ -626,7 +631,7 @@ private fun ClientDetailContent(
                     onClick = onRemove,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
                     colors = dclOutlinedButtonColors()
-                ) { Text("Remove this client") }
+                ) { Text(stringResource(R.string.client_remove_this_client)) }
             }
         }
     }
@@ -698,7 +703,7 @@ private fun BookedMeals(day: PlanLog.DayRow) {
     if (day.meals.isEmpty()) return
     Column(Modifier.padding(top = 8.dp)) {
         Text(
-            text = "Meals",
+            text = stringResource(R.string.plan_log_meals),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold
         )
@@ -750,13 +755,13 @@ private fun BookedDay(day: PlanLog.DayRow) {
                 // line after the sentence.
                 .then(
                     if (hasDetail) Modifier.clickable(
-                        onClickLabel = if (expanded) "Close this day" else "Open this day"
+                        onClickLabel = if (expanded) stringResource(R.string.client_close_day) else stringResource(R.string.client_open_day)
                     ) { expanded = !expanded } else Modifier
                 )
                 .semantics(mergeDescendants = true) {
                     contentDescription = day.spoken
                     if (hasDetail) {
-                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                        stateDescription = if (expanded) str(R.string.expanded) else str(R.string.collapsed)
                     }
                 },
             horizontalArrangement = Arrangement.SpaceBetween
@@ -780,7 +785,7 @@ private fun BookedDay(day: PlanLog.DayRow) {
             day.exercises.forEach { BookedExercise(it, it.title) }
             if (day.alsoLogged.isNotEmpty()) {
                 Text(
-                    text = "Also logged",
+                    text = stringResource(R.string.plan_log_also_logged),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 8.dp)
@@ -880,7 +885,12 @@ private val TABLE_COLUMN_WIDTH = 76.dp
 private fun WeeklySummaryTable(weeks: List<WeekStats>, unit: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState())) {
         TableRow(
-            listOf("Week", "Sessions", "Sets", "Volume", "Kcal", "Protein", "Protein %", "Steps"),
+            listOf(
+                stringResource(R.string.table_week), stringResource(R.string.table_sessions),
+                stringResource(R.string.table_sets), stringResource(R.string.table_volume),
+                stringResource(R.string.table_kcal), stringResource(R.string.table_protein),
+                stringResource(R.string.table_protein_percent), stringResource(R.string.table_steps)
+            ),
             bold = true
         )
         HorizontalDivider()
@@ -945,7 +955,7 @@ private fun DayLogCard(day: TrainingDay, unit: String, effort: EffortScale, modi
             day.sets.forEach { set -> SetLine(set = set, unit = unit, effort = effort) }
             day.outdoor.forEach { activity ->
                 Text(
-                    text = "${outdoorTypeLabel(activity.type) ?: "Activity"} · ${activitySummary(activity, distanceUnitFor(unit))}",
+                    text = "${outdoorTypeLabel(activity.type) ?: stringResource(R.string.outdoor_activity)} · ${activitySummary(activity, distanceUnitFor(unit))}",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(vertical = 2.dp)
                 )
@@ -979,7 +989,7 @@ private fun SetLine(set: ExerciseSet, unit: String, effort: EffortScale, modifie
  */
 @Composable
 private fun TapeCard(lines: List<String>) {
-    SectionTitle("Tape measurements")
+    SectionTitle(stringResource(R.string.client_tape))
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), border = dclCardBorder()) {
         Column(Modifier.padding(16.dp)) {
             lines.forEach { line ->
@@ -1022,7 +1032,7 @@ private fun LastRouteCard(route: LastRoute, distanceUnit: String, clientName: St
     val revision = store?.revision?.collectAsState()?.value
     val writing = store?.writing?.collectAsState()?.value ?: false
     var downloading by rememberSaveable { mutableStateOf(false) }
-    OutdoorCard("Last route") {
+    OutdoorCard(stringResource(R.string.client_last_route)) {
         // The route over streets the coach downloaded; the hand-drawn line when no area covers it.
         RouteMap(points, aspectRatio = aspectRatio, fallback = { m -> RouteCanvas(points, m, aspectRatio) })
         // Offered only while the route is the plain line, and never while a write has maps paused.
@@ -1033,30 +1043,30 @@ private fun LastRouteCard(route: LastRoute, distanceUnit: String, clientName: St
         }
         if (store != null && offersStreetDownload(points.size, bounds != null, decision == RouteMapDecision.LINE, writing)) {
             TextButton(onClick = { downloading = true }, colors = dclTextButtonColors()) {
-                Text("Download streets for this route")
+                Text(stringResource(R.string.client_download_streets_for_this_route))
             }
         }
         if (downloading && store != null && bounds != null) {
             StreetsSheet(
                 plan = StreetAreaPlan.forRoute(bounds),
-                name = "$clientName's route",
+                name = stringResource(R.string.client_route_name, clientName),
                 store = store,
-                note = "This asks for the area around your client's route.",
+                note = stringResource(R.string.client_route_note),
                 onDone = { downloading = false },
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = outdoorTypeLabel(route.type) ?: "Activity", style = MaterialTheme.typography.bodyMedium)
+            Text(text = outdoorTypeLabel(route.type) ?: stringResource(R.string.outdoor_activity), style = MaterialTheme.typography.bodyMedium)
             Text(text = formatRouteDate(route.startedAtEpochSec), style = MaterialTheme.typography.bodyMedium, color = DclMuted)
         }
         OutdoorStats(listOf(
-            "Distance" to formatActivityDistance(route.distanceMeters, distanceUnit),
-            "Time" to formatActivityDuration(route.durationSec),
-            "Pace" to (activityPace(route.distanceMeters, route.durationSec, distanceUnit) ?: "—")
+            stringResource(R.string.client_distance) to formatActivityDistance(route.distanceMeters, distanceUnit),
+            stringResource(R.string.client_time) to formatActivityDuration(route.durationSec),
+            stringResource(R.string.client_pace) to (activityPace(route.distanceMeters, route.durationSec, distanceUnit) ?: "—")
         ))
         Text(
-            text = "The first and last 200 m are left off by the client's app.",
+            text = stringResource(R.string.client_route_trimmed),
             style = MaterialTheme.typography.bodySmall,
             color = DclMuted
         )
@@ -1065,7 +1075,7 @@ private fun LastRouteCard(route: LastRoute, distanceUnit: String, clientName: St
 
 @Composable
 private fun PersonalBestsCard(bests: List<OutdoorBest>, distanceUnit: String) {
-    OutdoorCard("Personal bests") {
+    OutdoorCard(stringResource(R.string.client_personal_bests)) {
         bests.forEach { best ->
             Text(text = bestHeading(best), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             OutdoorStats(bestStats(best, distanceUnit))
@@ -1075,12 +1085,12 @@ private fun PersonalBestsCard(bests: List<OutdoorBest>, distanceUnit: String) {
 
 @Composable
 private fun RecentOutdoorCard(days: List<TrainingDay>, distanceUnit: String) {
-    OutdoorCard("Recent") {
+    OutdoorCard(stringResource(R.string.client_recent)) {
         days.forEach { day ->
             day.outdoor.forEach { activity ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        text = "${formatShortDay(day.dayKey)} · ${outdoorTypeLabel(activity.type) ?: "Activity"}",
+                        text = "${formatShortDay(day.dayKey)} · ${outdoorTypeLabel(activity.type) ?: stringResource(R.string.outdoor_activity)}",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(text = activitySummary(activity, distanceUnit), style = MaterialTheme.typography.bodyMedium, color = DclMuted)

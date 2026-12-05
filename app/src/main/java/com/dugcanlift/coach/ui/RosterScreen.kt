@@ -1,5 +1,12 @@
 package com.dugcanlift.coach.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import com.dugcanlift.coach.str
+import com.dugcanlift.coach.plural
+
+import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -140,13 +147,15 @@ fun RosterScreen(
                 is ImportResult.Imported -> {
                     clients = loader.refresh { withContext(Dispatchers.IO) { repo.all() } }
                     showPasteSheet = false
-                    snackbarHostState.showSnackbar("Imported ${result.daysImported} days for ${result.clientName}")
+                    snackbarHostState.showSnackbar(
+                        plural(R.plurals.roster_imported_days, result.daysImported, result.daysImported, result.clientName)
+                    )
                 }
                 ImportResult.UnsupportedVersion ->
-                    snackbarHostState.showSnackbar("That link is from a newer LIFT — update Coach.")
+                    snackbarHostState.showSnackbar(str(R.string.roster_link_newer))
                 ImportResult.Malformed ->
                     snackbarHostState.showSnackbar(
-                        "That doesn't look like a valid LIFT log link. Double-check you copied the whole thing."
+                        str(R.string.roster_link_malformed)
                     )
             }
         }
@@ -183,9 +192,9 @@ fun RosterScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Roster") },
+                    title = { Text(stringResource(R.string.roster_roster)) },
                     actions = {
-                        TextButton(onClick = { showPasteSheet = true }, colors = dclTextButtonColors()) { Text("Paste a Link") }
+                        TextButton(onClick = { showPasteSheet = true }, colors = dclTextButtonColors()) { Text(stringResource(R.string.roster_paste_a_link)) }
                     }
                 )
             },
@@ -207,9 +216,9 @@ fun RosterScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        TextButton(onClick = onTrain, colors = dclTextButtonColors()) { Text("Train") }
-                        TextButton(onClick = onCook, colors = dclTextButtonColors()) { Text("Cook") }
-                        TextButton(onClick = onConnect, colors = dclTextButtonColors()) { Text("Connect") }
+                        TextButton(onClick = onTrain, colors = dclTextButtonColors()) { Text(stringResource(R.string.roster_train)) }
+                        TextButton(onClick = onCook, colors = dclTextButtonColors()) { Text(stringResource(R.string.roster_cook)) }
+                        TextButton(onClick = onConnect, colors = dclTextButtonColors()) { Text(stringResource(R.string.roster_connect)) }
                     }
                 }
             }
@@ -267,7 +276,7 @@ fun RosterScreen(
                         detail(selectedClientId, clients) { outcome -> handleRemoved(selectedClientId, outcome) }
                     } else {
                         Text(
-                            "Pick a client to see their training.",
+                            stringResource(R.string.roster_pick_a_client),
                             style = MaterialTheme.typography.bodyLarge,
                             color = DclMuted,
                             modifier = Modifier.align(Alignment.Center).padding(32.dp)
@@ -302,9 +311,8 @@ fun RosterScreen(
 
 @Composable
 private fun SilenceBanner(names: List<String>, modifier: Modifier = Modifier) {
-    val noun = if (names.size == 1) "client" else "clients"
     Text(
-        text = "${names.size} $noun logged nothing in a week: ${names.joinToString(", ")}",
+        text = pluralStringResource(R.plurals.roster_silent, names.size, names.size, names.joinToString(", ")),
         style = MaterialTheme.typography.bodyMedium,
         color = DclAccentText,
         modifier = modifier
@@ -331,7 +339,7 @@ private fun RosterRowItem(
                 // A tonal rust fill, as Coach iOS marks the open client (`accentMuted`): `surface`
                 // on `background` was about 1.1:1, so the open client could not be picked out.
                 .then(if (selected) Modifier.background(DclAccent.copy(alpha = 0.18f)) else Modifier)
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = "Client actions")
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = stringResource(R.string.roster_client_actions))
                 .semantics { this.selected = selected }
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
@@ -349,7 +357,7 @@ private fun RosterRowItem(
             )
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = onDismissMenu) {
-            DropdownMenuItem(text = { Text("Remove client") }, onClick = onRemove)
+            DropdownMenuItem(text = { Text(stringResource(R.string.roster_remove_client)) }, onClick = onRemove)
         }
     }
 }
@@ -362,11 +370,11 @@ private fun RosterEmptyState(onPasteClick: () -> Unit, modifier: Modifier = Modi
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "No Clients Yet",
+            text = stringResource(R.string.roster_no_clients_yet),
             style = MaterialTheme.typography.headlineSmall
         )
         Text(
-            text = "Paste a log link from a client to get started.",
+            text = stringResource(R.string.roster_paste_to_start),
             style = MaterialTheme.typography.bodyLarge,
             color = DclMuted,
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
@@ -375,6 +383,6 @@ private fun RosterEmptyState(onPasteClick: () -> Unit, modifier: Modifier = Modi
         // solid accent pill. On an empty roster this is the only thing to do,
         // and a text button reads as optional. The one in the top bar stays a
         // text button -- a filled pill in a toolbar shouts.
-        Button(onClick = onPasteClick) { Text("Paste a Link") }
+        Button(onClick = onPasteClick) { Text(stringResource(R.string.roster_paste_a_link)) }
     }
 }
