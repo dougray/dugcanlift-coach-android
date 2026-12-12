@@ -1,6 +1,7 @@
 package com.dugcanlift.coach.ui
 
 import androidx.compose.ui.res.pluralStringResource
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
 
@@ -880,7 +881,8 @@ internal fun recipeText(recipe: Recipe): String = RecipeText.text(
     servings = recipe.servings,
     ingredients = recipe.rawIngredients,
     steps = recipe.steps,
-    perServing = recipe.nutritionPerServing?.takeIf { it.hasMacros }
+    perServing = recipe.nutritionPerServing?.takeIf { it.hasMacros },
+    words = KitWords.recipeText
 )
 
 /** Plain text out through the system share sheet, as Cook's Send already hands a link over. */
@@ -1621,7 +1623,7 @@ private fun ShoppingList(
                 if (aisle != null) {
                     item(key = "aisle-${aisle.id}") {
                         Text(
-                            aisle.title,
+                            KitWords.aisle(aisle),
                             style = MaterialTheme.typography.titleSmall,
                             color = DclAccentText,
                             modifier = Modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() }
