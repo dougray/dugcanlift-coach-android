@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
 
@@ -92,12 +93,12 @@ internal fun DoughSection(
     val result: @Composable (Modifier) -> Unit = { modifier ->
         Card(modifier.fillMaxWidth(), border = dclCardBorder()) {
             Column(Modifier.padding(12.dp)) {
-                Text(DoughFormula.summary(input, unit), style = MaterialTheme.typography.titleSmall)
+                Text(DoughFormula.summary(input, unit, KitWords.dough), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 DoughTable(input, unit)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    input.fermentation.line,
+                    KitWords.dough.fermentationLine(input.fermentation),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -105,12 +106,15 @@ internal fun DoughSection(
                 Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.dough_save_as_recipe)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        onClick = { onShare(DoughFormula.text(input, unit)) },
+                        onClick = { onShare(DoughFormula.text(input, unit, KitWords.dough)) },
                         modifier = Modifier.semantics { contentDescription = str(R.string.dough_share_this) },
                         colors = dclOutlinedButtonColors()
                     ) { Text(stringResource(R.string.dough_share)) }
                     OutlinedButton(
-                        onClick = { onPrint(DoughFormula.recipeTitle(input, unit), DoughFormula.text(input, unit)) },
+                        onClick = {
+                            val words = KitWords.dough
+                            onPrint(DoughFormula.recipeTitle(input, unit, words), DoughFormula.text(input, unit, words))
+                        },
                         modifier = Modifier.semantics { contentDescription = str(R.string.dough_print_this) },
                         colors = dclOutlinedButtonColors()
                     ) { Text(stringResource(R.string.dough_print)) }
@@ -155,7 +159,7 @@ private fun DoughInputs(
                 FilterChip(
                     selected = form.style.id == style.id,
                     onClick = { if (form.style.id != style.id) onForm(form.withStyle(style, unit)) },
-                    label = { Text(style.name) }
+                    label = { Text(KitWords.dough.styleName(style)) }
                 )
             }
         }
@@ -242,7 +246,7 @@ private fun DoughInputs(
                 FilterChip(
                     selected = form.yeastType == type,
                     onClick = { if (form.yeastType != type) onForm(form.withYeastType(type)) },
-                    label = { Text(type.displayName) }
+                    label = { Text(KitWords.dough.yeastName(type)) }
                 )
             }
         }
@@ -254,7 +258,7 @@ private fun DoughInputs(
                 FilterChip(
                     selected = form.fermentation == ferment,
                     onClick = { if (form.fermentation != ferment) onForm(form.withFermentation(ferment)) },
-                    label = { Text(ferment.displayName) }
+                    label = { Text(KitWords.dough.fermentationName(ferment)) }
                 )
             }
         }
@@ -310,7 +314,7 @@ private fun DoughTable(input: com.dugcanlift.kit.DoughInput, unit: DoughUnit) {
         Text(stringResource(R.string.dough_baker_s), style = head, textAlign = TextAlign.End, modifier = Modifier.width(80.dp))
     }
     HorizontalDivider(Modifier.padding(vertical = 4.dp))
-    DoughFormula.rows(input).forEach { row ->
+    DoughFormula.rows(input, KitWords.dough).forEach { row ->
         val amount = DoughFormula.amountText(row.grams, unit, row.isYeast)
         val percent = DoughFormula.percentText(row.percent, row.isYeast)
         Row(

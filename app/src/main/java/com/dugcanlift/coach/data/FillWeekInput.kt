@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.R
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
@@ -163,7 +164,7 @@ object FillWeekReview {
         suggestions: List<FillSuggestion>,
         recipesById: Map<String, Recipe>,
         goal: PlanDayTotals.Figures?
-    ): List<String> = PlanDayTotals.lines(dayFigures(day, planned, suggestions, recipesById), goal)
+    ): List<String> = PlanDayTotals.lines(dayFigures(day, planned, suggestions, recipesById), goal, KitWords.planDayTotals)
 
     fun withServings(suggestions: List<FillSuggestion>, key: Int, servings: Double): List<FillSuggestion> =
         suggestions.map { if (it.key == key) it.copy(servings = servings) else it }

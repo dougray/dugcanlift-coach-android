@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.R
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
@@ -254,8 +255,9 @@ object CoachShopping {
      */
     fun text(lines: List<ShownShoppingLine>, grouped: Boolean = false): String =
         ShoppingListText.text(
-            sections(lines, grouped).map { (aisle, shown) -> ShoppingListText.Section(aisle?.title, shown.map { it.toTextLine() }) },
-            grouped = grouped
+            sections(lines, grouped).map { (aisle, shown) -> ShoppingListText.Section(aisle?.let(KitWords::aisle), shown.map { it.toTextLine() }) },
+            grouped = grouped,
+            words = KitWords.shoppingText
         )
 
     /** The switch's words, and its `SharedPreferences` key in the `cook` file (on by default, per device, never in a backup). */

@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.ui
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.str
 
 import androidx.compose.ui.res.stringResource
@@ -106,7 +107,7 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(CookMode.NO_STEPS, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.kit_cook_no_steps), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = onEdit) { Text(stringResource(R.string.cookmode_edit)) }
                     }
@@ -119,7 +120,7 @@ fun CookModeScreen(recipe: Recipe, onClose: () -> Unit, onEdit: () -> Unit) {
                 LaunchedEffect(pager.currentPage) { index = mode.goTo(pager.currentPage).index }
                 val moveTo: (CookMode) -> Unit = { next -> scope.launch { pager.animateScrollToPage(next.index) } }
 
-                Text(mode.stepLabel, style = MaterialTheme.typography.labelLarge, color = DclAccentText)
+                Text(mode.stepLabel(KitWords.cookMode), style = MaterialTheme.typography.labelLarge, color = DclAccentText)
                 Spacer(Modifier.height(8.dp))
                 HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
                     // A long step scrolls within its page rather than being cut off.
