@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.R
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
@@ -248,10 +249,11 @@ object DoughSave {
     fun recipe(input: DoughInput, unit: DoughUnit, id: String = UUID.randomUUID().toString()): Recipe =
         Recipe(
             id = id,
-            name = DoughFormula.recipeTitle(input, unit),
+            name = DoughFormula.recipeTitle(input, unit, KitWords.dough),
             servings = input.pieces.toDouble(),
             rawIngredients = editorLines(DoughFormula.recipeLines(input).joinToString("\n")),
-            steps = editorLines(DoughFormula.steps(input).joinToString("\n")),
+            // Title and steps in the app's language; the ingredient lines above stay English for the parser.
+            steps = editorLines(DoughFormula.steps(input, KitWords.dough).joinToString("\n")),
             nutritionPerServing = null,
             totalWeightGrams = input.totalGrams.takeIf { it.isFinite() && it > 0 }
         )
