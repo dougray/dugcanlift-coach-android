@@ -79,6 +79,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.layout.PaddingValues
 import com.dugcanlift.coach.data.Client
 import com.dugcanlift.coach.data.EQUIPMENT_FILTERS
 import com.dugcanlift.coach.data.ExerciseLibraryStore
@@ -643,14 +646,6 @@ private fun RoutineEditor(routine: Routine, onCancel: () -> Unit, onSave: (Routi
         sidesText != RoutineEditing.encode(RoutineEditing.initial(routine))
     var confirmingDiscard by rememberSaveable(routine.id) { mutableStateOf(false) }
     val requestCancel = { if (changed) confirmingDiscard = true else onCancel() }
-    if (confirmingDiscard) {
-        DiscardChangesDialog(
-            what = routine.name.ifBlank { stringResource(R.string.train_this_routine) },
-            onKeepEditing = { confirmingDiscard = false },
-            onDiscard = { confirmingDiscard = false; onCancel() }
-        )
-    }
-
     AlertDialog(
         onDismissRequest = requestCancel,
         properties = EditorDialogProperties,
@@ -718,6 +713,16 @@ private fun RoutineEditor(routine: Routine, onCancel: () -> Unit, onSave: (Routi
         },
         dismissButton = { TextButton(onClick = requestCancel, colors = dclTextButtonColors()) { Text(stringResource(R.string.train_cancel)) } }
     )
+    // After the editor's dialog, so it is stacked on top of it even when both are composed
+    // at once, as after a rotation or a dark-mode change. Before it, it came back underneath,
+    // where nobody could see it, and Cancel and Back did nothing.
+    if (confirmingDiscard) {
+        DiscardChangesDialog(
+            what = routine.name.ifBlank { stringResource(R.string.train_this_routine) },
+            onKeepEditing = { confirmingDiscard = false },
+            onDiscard = { confirmingDiscard = false; onCancel() }
+        )
+    }
 }
 
 /**
@@ -874,6 +879,7 @@ private fun KindControl(setIndex: Int, current: SetKind?, onChoose: (SetKind?) -
                 onClick = { onChoose(kind) },
                 shape = SegmentedButtonDefaults.itemShape(index = c, count = choices.size),
                 icon = {},
+                contentPadding = PaddingValues(horizontal = 4.dp),
                 modifier = Modifier.semantics {
                     contentDescription = str(R.string.train_set_side_description, setIndex + 1, when (kind) {
                         null -> str(R.string.train_kind_straight_description)
@@ -881,7 +887,13 @@ private fun KindControl(setIndex: Int, current: SetKind?, onChoose: (SetKind?) -
                         SetKind.REST_PAUSE -> str(R.string.train_kind_rest_pause_description)
                     })
                 }
-            ) { Text(label, maxLines = 1) }
+            ) {
+                // A third of the dialog each: "Descendente" needs the tight spacing, and
+                // "Descanso-pausa" a second line. The zero-width space puts that break at the
+                // hyphen; without it Android splits the last word ("pau-sa").
+                Text(label.replace("-", "-\u200B"), maxLines = 2, textAlign = TextAlign.Center,
+                    style = LocalTextStyle.current.copy(letterSpacing = 0.sp))
+            }
         }
     }
 }

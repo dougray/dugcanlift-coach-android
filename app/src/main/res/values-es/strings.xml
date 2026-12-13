@@ -269,6 +269,7 @@
     <string name="catalog_ingredients_count">%1$d ingredientes</string>
     <string name="catalog_per_serving_at">Por porción con %1$s.</string>
     <string name="catalog_per_serving_published">Por porción, según lo publicado.</string>
+    <string name="catalog_macro_line">%1$s kcal · P %2$s · C %3$s · G %4$s</string>
     <string name="catalog_no_yield_macros">Este libro no indica el rendimiento, así que los macros son del plato completo. Indica cuántas porciones rinde antes de enviarla a alguien.</string>
     <string name="catalog_no_yield">Este libro no indica el rendimiento. Indica cuántas porciones rinde antes de enviarla a alguien.</string>
     <string name="weight_unit_grams">Gramos</string>
@@ -463,6 +464,7 @@
 
     <!-- Pantallas: Cocina -->
     <string name="cook_cook">Cocina</string>
+    <string name="cook_cook_button">Cocinar</string>
     <string name="cook_couldn_t_read_that_recipe">No se pudo leer esa receta</string>
     <string name="cook_ok">OK</string>
     <string name="cook_clear">Borrar</string>
@@ -475,6 +477,7 @@
     <string name="cook_share">Compartir</string>
     <string name="cook_duplicate">Duplicar</string>
     <string name="cook_print">Imprimir</string>
+    <string name="cook_print_this_list">Imprimir esta lista</string>
     <string name="cook_add_ingredients_to_the_list">Agregar ingredientes a la lista</string>
     <string name="cook_planning_for">Planeando para</string>
     <string name="cook_pick_a_client_to_plan">Elige un cliente para planear.</string>
