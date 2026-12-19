@@ -119,6 +119,8 @@ fun RosterScreen(
 ) {
     var clients by remember { mutableStateOf<List<Client>>(emptyList()) }
     var showPasteSheet by rememberSaveable { mutableStateOf(false) }
+    // Why the last link was refused, while the paste sheet is open to say so.
+    var pasteError by rememberSaveable { mutableStateOf<Int?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     // Serialises this screen's loads of `clients` -- see RosterLoader's doc for why this exists.
@@ -140,7 +142,15 @@ fun RosterScreen(
         clients = loader.refresh { withContext(Dispatchers.IO) { repo.all() } }
     }
 
+    // The sheet is a window over the Scaffold, so a snackbar would be drawn behind it: with the
+    // sheet open the refusal is said inside it, as Coach iOS says it. A tapped or shared link has
+    // no sheet, and keeps the snackbar.
+    suspend fun refused(message: Int) {
+        if (showPasteSheet) pasteError = message else snackbarHostState.showSnackbar(str(message))
+    }
+
     fun handleSubmit(fragment: String) {
+        pasteError = null
         onImport(fragment)
         scope.launch {
             when (val result = withContext(Dispatchers.IO) { ShareLinkImporter.import(fragment, repo) }) {
@@ -151,12 +161,8 @@ fun RosterScreen(
                         plural(R.plurals.roster_imported_days, result.daysImported, result.daysImported, result.clientName)
                     )
                 }
-                ImportResult.UnsupportedVersion ->
-                    snackbarHostState.showSnackbar(str(R.string.roster_link_newer))
-                ImportResult.Malformed ->
-                    snackbarHostState.showSnackbar(
-                        str(R.string.roster_link_malformed)
-                    )
+                ImportResult.UnsupportedVersion -> refused(R.string.roster_link_newer)
+                ImportResult.Malformed -> refused(R.string.roster_link_malformed)
             }
         }
     }
@@ -304,7 +310,11 @@ fun RosterScreen(
     if (showPasteSheet) {
         PasteLinkSheet(
             onSubmit = ::handleSubmit,
-            onDismissRequest = { showPasteSheet = false }
+            onDismissRequest = {
+                showPasteSheet = false
+                pasteError = null
+            },
+            error = pasteError?.let { stringResource(it) }
         )
     }
 }
