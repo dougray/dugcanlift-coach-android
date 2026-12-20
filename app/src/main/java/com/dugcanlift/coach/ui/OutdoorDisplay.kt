@@ -73,9 +73,19 @@ fun bestStats(best: OutdoorBest, distanceUnit: String): List<Pair<String, String
     str(R.string.outdoor_fastest_pace) to (best.fastestSecPerKm?.let { formatPace(it.toDouble(), distanceUnit) } ?: "—")
 )
 
-/** The Last route card's date, e.g. "Wed, Sep 16", in the phone's own zone. */
-fun formatRouteDate(startedAtEpochSec: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
-    DateTimeFormatter.ofPattern("EEE, MMM d", locale).format(Instant.ofEpochSecond(startedAtEpochSec).atZone(zone))
+/**
+ * The Last route card's date in the phone's own zone: "Wed, Sep 16" in en-US, day before month
+ * in Spanish -- the locale's own pattern for [ROUTE_DAY_SKELETON].
+ */
+fun formatRouteDate(
+    startedAtEpochSec: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault(),
+    pattern: String = android.text.format.DateFormat.getBestDateTimePattern(locale, ROUTE_DAY_SKELETON)
+): String = DateTimeFormatter.ofPattern(pattern, locale).format(Instant.ofEpochSecond(startedAtEpochSec).atZone(zone))
+
+/** Weekday, month and day. */
+const val ROUTE_DAY_SKELETON = "MMMEd"
 
 /**
  * A day key as "Sep 13" in en-US, "13. Sept." in German: the locale's own pattern for

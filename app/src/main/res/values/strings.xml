@@ -247,6 +247,7 @@
     <string name="catalog_ingredients_count">%1$d ingredients</string>
     <string name="catalog_per_serving_at">Per serving at %1$s.</string>
     <string name="catalog_per_serving_published">Per serving, as published.</string>
+    <string name="catalog_macro_line">%1$s kcal · P %2$s · C %3$s · F %4$s</string>
     <string name="catalog_no_yield_macros">This book states no yield, so the macros are for the whole dish. Set how many it serves before sending it to anyone.</string>
     <string name="catalog_no_yield">This book states no yield. Set how many it serves before sending it to anyone.</string>
     <string name="weight_unit_grams">Grams</string>
@@ -340,6 +341,7 @@
     <string name="connect_restore_from_backup">Restore from Backup</string>
 
     <string name="cook_cook">Cook</string>
+    <string name="cook_cook_button">Cook</string>
     <string name="cook_couldn_t_read_that_recipe">Couldn\'t read that recipe</string>
     <string name="cook_ok">OK</string>
     <string name="cook_clear">Clear</string>
@@ -352,6 +354,7 @@
     <string name="cook_share">Share</string>
     <string name="cook_duplicate">Duplicate</string>
     <string name="cook_print">Print</string>
+    <string name="cook_print_this_list">Print this list</string>
     <string name="cook_add_ingredients_to_the_list">Add ingredients to the list</string>
     <string name="cook_planning_for">Planning for</string>
     <string name="cook_pick_a_client_to_plan">Pick a client to plan for.</string>
