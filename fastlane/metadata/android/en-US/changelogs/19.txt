@@ -1,0 +1,3 @@
+Spanish fixes: buttons and labels that were cut off now fit, a few English labels are translated, and dates and the fat label read correctly.
+
+A pasted link that cannot be read now says why inside the paste sheet.
