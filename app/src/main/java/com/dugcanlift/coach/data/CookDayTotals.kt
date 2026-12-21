@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.kit.PlanDayTotals
 
 /*
@@ -44,5 +45,5 @@ object CookDayTotals {
         day: String,
         recipes: Map<String, Recipe>,
         goal: PlanDayTotals.Figures?
-    ): List<String> = PlanDayTotals.lines(dayMeals(meals, day, recipes), goal)
+    ): List<String> = PlanDayTotals.lines(dayMeals(meals, day, recipes), goal, KitWords.planDayTotals)
 }

@@ -1,5 +1,6 @@
 package com.dugcanlift.coach.data
 
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.kit.TapeSite
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -66,7 +67,7 @@ object Tape {
         return TapeSite.entries.mapNotNull { site ->
             val readings = sorted.filter { it.tape[site] != null }
             val latest = readings.lastOrNull() ?: return@mapNotNull null
-            val line = "${site.label} ${valueText(latest.tape.getValue(site), unit)} · ${dateText(latest.dayKey)}"
+            val line = "${KitWords.tapeSite(site)} ${valueText(latest.tape.getValue(site), unit)} · ${dateText(latest.dayKey)}"
             if (readings.size < 2) line
             else readings.first().let { first -> "$line (${valueText(first.tape.getValue(site), unit)} · ${dateText(first.dayKey)})" }
         }

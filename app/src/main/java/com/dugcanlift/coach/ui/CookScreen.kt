@@ -1,6 +1,7 @@
 package com.dugcanlift.coach.ui
 
 import androidx.compose.ui.res.pluralStringResource
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.str
 import com.dugcanlift.coach.plural
 
@@ -816,7 +817,7 @@ private fun RecipeList(
                     Button(
                         onClick = { onCook(recipe) },
                         modifier = Modifier.semantics { contentDescription = str(R.string.cook_cook_name, name) }
-                    ) { Text(stringResource(R.string.cook_cook)) }
+                    ) { Text(stringResource(R.string.cook_cook_button)) }
                     OutlinedButton(onClick = { onEdit(recipe) }, colors = dclOutlinedButtonColors()) { Text(stringResource(R.string.cook_edit)) }
                     TextButton(
                         onClick = { onShare(recipe) },
@@ -880,7 +881,8 @@ internal fun recipeText(recipe: Recipe): String = RecipeText.text(
     servings = recipe.servings,
     ingredients = recipe.rawIngredients,
     steps = recipe.steps,
-    perServing = recipe.nutritionPerServing?.takeIf { it.hasMacros }
+    perServing = recipe.nutritionPerServing?.takeIf { it.hasMacros },
+    words = KitWords.recipeText
 )
 
 /** Plain text out through the system share sheet, as Cook's Send already hands a link over. */
@@ -1595,9 +1597,9 @@ private fun ShoppingList(
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onShare, colors = dclOutlinedButtonColors(),
-                            modifier = Modifier.semantics { contentDescription = "Share this list" }) { Text(stringResource(R.string.cook_share)) }
+                            modifier = Modifier.semantics { contentDescription = str(R.string.cook_share_this_list) }) { Text(stringResource(R.string.cook_share)) }
                         OutlinedButton(onClick = onPrint, colors = dclOutlinedButtonColors(),
-                            modifier = Modifier.semantics { contentDescription = "Print this list" }) { Text(stringResource(R.string.cook_print)) }
+                            modifier = Modifier.semantics { contentDescription = str(R.string.cook_print_this_list) }) { Text(stringResource(R.string.cook_print)) }
                     }
                     // Per device, on by default; Share and Print follow it.
                     Row(
@@ -1621,7 +1623,7 @@ private fun ShoppingList(
                 if (aisle != null) {
                     item(key = "aisle-${aisle.id}") {
                         Text(
-                            aisle.title,
+                            KitWords.aisle(aisle),
                             style = MaterialTheme.typography.titleSmall,
                             color = DclAccentText,
                             modifier = Modifier.padding(top = 12.dp, bottom = 2.dp).semantics { heading() }
@@ -1922,14 +1924,6 @@ private fun RecipeEditor(
         pasteText.isNotBlank()
     var confirmingDiscard by rememberSaveable(recipe.id) { mutableStateOf(false) }
     val requestCancel = { if (changed) confirmingDiscard = true else onCancel() }
-    if (confirmingDiscard) {
-        DiscardChangesDialog(
-            what = recipe.name.ifBlank { stringResource(R.string.cook_this_recipe) },
-            onKeepEditing = { confirmingDiscard = false },
-            onDiscard = { confirmingDiscard = false; onCancel() }
-        )
-    }
-
     // The bundled catalogue, Coach iOS's "From the catalogue". It takes the
     // editor's place rather than stacking over it, and Done brings the empty
     // form back. Its Add is this editor's own Save, under this new recipe's id,
@@ -1938,9 +1932,6 @@ private fun RecipeEditor(
     var browsingCatalogue by rememberSaveable(recipe.id) { mutableStateOf(false) }
     // The "Send to Coach" bookmarklet: stacked over the editor, which it does not touch.
     var showingBookmarklet by rememberSaveable(recipe.id) { mutableStateOf(false) }
-    if (showingBookmarklet) {
-        BookmarkletDialog(onDone = { showingBookmarklet = false })
-    }
     if (browsingCatalogue) {
         RecipeCatalogDialog(
             onDone = { browsingCatalogue = false },
@@ -2176,6 +2167,19 @@ private fun RecipeEditor(
         },
         dismissButton = { TextButton(onClick = requestCancel, colors = dclTextButtonColors()) { Text(stringResource(R.string.cook_cancel)) } }
     )
+    // After the editor's dialog, so it is stacked on top of it even when both are composed
+    // at once, as after a rotation or a dark-mode change. Before it, it came back underneath,
+    // where nobody could see it, and Cancel and Back did nothing.
+    if (confirmingDiscard) {
+        DiscardChangesDialog(
+            what = recipe.name.ifBlank { stringResource(R.string.cook_this_recipe) },
+            onKeepEditing = { confirmingDiscard = false },
+            onDiscard = { confirmingDiscard = false; onCancel() }
+        )
+    }
+    if (showingBookmarklet) {
+        BookmarkletDialog(onDone = { showingBookmarklet = false })
+    }
 }
 
 

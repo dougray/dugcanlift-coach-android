@@ -30,10 +30,16 @@ import com.dugcanlift.coach.ui.theme.dclTextFieldColors
  * field takes whatever the client pasted, and Import reduces it with [fragmentFrom] before handing
  * it to [onSubmit], so callers always receive a clean fragment ready for `ShareLinkImporter.import`.
  * Title, field label and button wording match Coach iOS's `PasteLinkView` exactly.
+ *
+ * [error] is why the last link was refused, shown under the field as `PasteLinkView` shows it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PasteLinkSheet(onSubmit: (String) -> Unit, onDismissRequest: () -> Unit = {}) {
+fun PasteLinkSheet(
+    onSubmit: (String) -> Unit,
+    onDismissRequest: () -> Unit = {},
+    error: String? = null
+) {
     var text by rememberSaveable { mutableStateOf("") }
 
     ModalBottomSheet(onDismissRequest = onDismissRequest) {
@@ -48,6 +54,14 @@ fun PasteLinkSheet(onSubmit: (String) -> Unit, onDismissRequest: () -> Unit = {}
                 modifier = Modifier.fillMaxWidth(),
                 colors = dclTextFieldColors()
             )
+            if (error != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             Spacer(modifier = Modifier.height(16.dp))
             Button(
                 onClick = { onSubmit(fragmentFrom(text)) },

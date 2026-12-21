@@ -26,8 +26,8 @@ android {
         applicationId = "com.dugcanlift.coach"
         minSdk = 26
         targetSdk = 37
-        versionCode = 18
-        versionName = "1.16"
+        versionCode = 19
+        versionName = "1.17"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -75,9 +75,17 @@ android {
     // Chromebooks keep working (Doug, 2026-12-03, as on LIFT). No ndk abiFilters anywhere: beside
     // these splits AGP still builds the x86 APKs, but strips x86 from the universal one, which is
     // the APK the website links to (checked on AGP 9.5, 2026-12-03). PhotoImportTest pins it.
+    // Not for an App Bundle: AGP will not split APKs beside R8's resource shrinking there
+    // (issuetracker 402800800), and Play splits a bundle by CPU type itself. So a run that names a
+    // bundle task builds without splits, and the APKs and the bundle are two Gradle runs.
+    val taskNames = gradle.startParameter.taskNames.map { it.substringAfterLast(':') }
+    val buildingBundle = taskNames.any { it.startsWith("bundle") }
+    check(!buildingBundle || taskNames.none { it.startsWith("assemble") }) {
+        "Build the APKs and the App Bundle in two Gradle runs, not one (see splits in app/build.gradle.kts)."
+    }
     splits {
         abi {
-            isEnable = true
+            isEnable = !buildingBundle
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
             isUniversalApk = true
@@ -147,11 +155,11 @@ dependencies {
     implementation(libs.androidx.window)
     // Per-module JitPack coordinates, pinned exactly (never the repo-level one: from 1.11.0 that is
     // an aggregate that pulls liftmap and MapLibre into anything that names it).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.16.0")
-    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.16.0")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftcore:1.17.0")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftmap:1.17.0")
     // Import from a photo: Tesseract on the device (Tesseract4Android and the eng "fast" data, both
     // inside this module). No permission, no request; every CPU type ships it (see splits).
-    implementation("com.github.dougray.dugcanlift-kit-android:liftocr:1.16.0")
+    implementation("com.github.dougray.dugcanlift-kit-android:liftocr:1.17.0")
     testImplementation(libs.junit)
     testImplementation(libs.json)
     testImplementation(libs.robolectric)

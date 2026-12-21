@@ -1,6 +1,7 @@
 package com.dugcanlift.coach.ui
 
 import androidx.compose.ui.res.stringResource
+import com.dugcanlift.coach.KitWords
 import com.dugcanlift.coach.R
 
 import androidx.compose.foundation.horizontalScroll
@@ -168,7 +169,7 @@ internal fun FillWeekDialog(
                             enabled = slots.isNotEmpty()
                         ) { Text(FillWeekInput.SUGGEST) }
                     } else {
-                        FillWeek.summary(shown).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        FillWeek.summary(shown, KitWords.fillWeek).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
                         Spacer(Modifier.height(12.dp))
                         FillWeekReview.days(shown).forEach { day ->
                             ReviewDay(

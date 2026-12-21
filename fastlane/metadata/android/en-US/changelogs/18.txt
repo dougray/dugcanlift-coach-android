@@ -3,3 +3,5 @@ Recipes: Cook mode a step at a time, tags, import from a photo, and a shopping l
 Meal plan: Fill this week toward a client's own goal, move or drag meals, add a tag's recipes to the list, and duplicate recipes and workouts.
 
 Clients: tape measurements they send, and effort shown as RIR if you prefer it.
+
+Coach is now in Spanish.

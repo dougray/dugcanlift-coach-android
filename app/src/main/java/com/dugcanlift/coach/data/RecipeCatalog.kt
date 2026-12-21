@@ -329,10 +329,12 @@ class RecipeCatalog(val recipes: List<CatalogRecipe>) {
         fun whole(value: Double): Long =
             if (value < 0) -Math.floor(-value + 0.5).toLong() else Math.floor(value + 0.5).toLong()
 
-        /** "690 kcal · P 32 · C 62 · F 34", each figure through [whole]. */
-        fun macroLine(facts: RecipeNutrition): String =
-            "${whole(facts.calories)} kcal · P ${whole(facts.proteinG)} · " +
-                "C ${whole(facts.carbsG)} · F ${whole(facts.fatG)}"
+        /** "690 kcal · P 32 · C 62 · F 34", each figure through [whole]. Spanish writes fat as G. */
+        fun macroLine(facts: RecipeNutrition): String = str(
+            R.string.catalog_macro_line,
+            whole(facts.calories).toString(), whole(facts.proteinG).toString(),
+            whole(facts.carbsG).toString(), whole(facts.fatG).toString()
+        )
 
         /** What the Macros section says the figure is per. */
         fun macroBasis(recipe: CatalogRecipe, servings: Double): String =
